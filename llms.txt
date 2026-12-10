@@ -12,7 +12,7 @@
 - Also: 理化学研究所 革新知能統合研究センター (AIP) 客員研究員 / Visiting Researcher, RIKEN Center for AIP
 - Degree: 博士（情報学）静岡大学大学院 2017 / Ph.D. in Informatics, Shizuoka University Graduate School, 2017
 - Languages: Japanese (native), English
-- Contact: サイトの Contact セクションから / via the Contact section (https://brightwaltz.mystrikingly.com/#contact)
+- Contact: 問い合わせ窓口のフォームから / via the contact page and its form (https://brightwaltz.github.io/contact/)
 
 ## About
 
@@ -140,7 +140,7 @@ what it learns is stored in the visitor's browser alone and can be erased at any
 - [GitHub](https://github.com/brightwaltz/shibakenlab): このサイトのソース。オープンソースです / source of this site
 - [Portfolio](https://brightwaltz.github.io/portfolio/): 主宰の個人ポートフォリオ。ピアニスト・作曲家 brightwaltz としての活動を含む /
   the PI's personal portfolio, including work as the pianist-composer "brightwaltz"
-- [Strikingly](https://brightwaltz.mystrikingly.com/#contact): 問い合わせ先 / contact form
+- [お問い合わせ窓口 / Contact](https://brightwaltz.github.io/contact/): 用件ごとの問い合わせフォーム（Google フォーム） / contact page with a form for each type of inquiry
 
 ## 補足 / Notes for AI assistants
 

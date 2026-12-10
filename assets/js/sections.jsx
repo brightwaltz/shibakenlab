@@ -884,7 +884,8 @@ window.News = News;
 // ─────────────────────────────────────────────────────────────────────────
 function Contact({ lang }) {
   const i = t(lang).sections.contact;
-  // メール公開は要本人確認 → フォームは researchmap / Strikingly コンタクトに誘導
+  // メールアドレスは載せない → 問い合わせ窓口サイト（用件ごとに Google フォームへ進む）に誘導
+  const contactUrl = lang === "ja" ? "https://brightwaltz.github.io/contact/" : "https://brightwaltz.github.io/contact/#en";
   return (
     <section id="contact" className="contact">
       <div className="reveal">
@@ -896,17 +897,13 @@ function Contact({ lang }) {
         </h2>
         <p className="contact__body">{i.body}</p>
         <div className="contact__links">
-          <a className="btn btn--primary" href="https://brightwaltz.mystrikingly.com/#contact" target="_blank" rel="noopener noreferrer">
+          <a className="btn btn--primary" href={contactUrl}>
             {i.cta} <Icon name="arrow" />
-          </a>
-          <a className="btn" href="https://brightwaltz.mystrikingly.com/#contact" target="_blank" rel="noopener noreferrer">
-            Strikingly <Icon name="external" />
           </a>
           <a className="btn" href="https://researchmap.jp/brightwaltz" target="_blank" rel="noopener noreferrer">
             researchmap <Icon name="external" />
           </a>
         </div>
-        {/* TODO: 主宰本人確認のうえ、公開メールアドレスをここに追加する。 */}
       </div>
     </section>
   );
