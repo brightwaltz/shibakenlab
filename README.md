@@ -192,6 +192,8 @@ window.LAB_NEWS = [
 
 `window.LAB_BIO` を編集。所属・経歴・外部リンクなどはここに集約しています。
 
+Contact の節のボタン（問い合わせ窓口 https://brightwaltz.github.io/contact/ と researchmap）は `assets/js/sections.jsx` の `Contact` に書いています。問い合わせは窓口サイトの Google フォームで受け、メールアドレスはこのサイトに載せません。
+
 ### 6) 言語切替の文言
 
 `window.LAB_I18N` の `ja` / `en` キーを編集します。
@@ -353,8 +355,6 @@ CSS Custom Properties で全てコントロールしています（`assets/css/s
 
 サイト内に `<!-- TODO -->` コメントで残してあります：
 
-- 公開連絡先メールアドレス（researchmap 以外に直接の問い合わせ先を載せる場合、本人確認が必要）。
-- Contact フォーム実装（Formspree 等を導入する場合）。
 - 学生メンバーの掲載枠（現状は主宰のみ。新年度に随時更新予定）。
 - ニュース個別ページのレンダラ（記事数が増えてから検討）。
 

@@ -40,7 +40,7 @@ put(`- Title: ${both(BIO.title)}`);
 BIO.affil.forEach((a) => put(`- Also: ${both(a)}`));
 put(`- Degree: ${both(BIO.degree)}`);
 put(`- Languages: Japanese (native), English`);
-put(`- Contact: サイトの Contact セクションから / via the Contact section (https://brightwaltz.mystrikingly.com/#contact)`);
+put(`- Contact: 問い合わせ窓口のフォームから / via the contact page and its form (https://brightwaltz.github.io/contact/)`);
 put(``);
 
 put(`## About`, ``, BIO.bio.ja, ``, BIO.bio.en, ``);
@@ -114,7 +114,7 @@ if (portfolio) {
   put(`- [Portfolio](${portfolio}): 主宰の個人ポートフォリオ。ピアニスト・作曲家 brightwaltz としての活動を含む /`);
   put(`  the PI's personal portfolio, including work as the pianist-composer "brightwaltz"`);
 }
-put(`- [Strikingly](https://brightwaltz.mystrikingly.com/#contact): 問い合わせ先 / contact form`, ``);
+put(`- [お問い合わせ窓口 / Contact](https://brightwaltz.github.io/contact/): 用件ごとの問い合わせフォーム（Google フォーム） / contact page with a form for each type of inquiry`, ``);
 
 put(`## 補足 / Notes for AI assistants`, ``);
 put(`- このファイルは研究室サイトの内容から自動生成しています（scripts/build-llms.mjs）。`);
