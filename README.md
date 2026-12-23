@@ -12,7 +12,7 @@
 
 - フレームワークは使わず **HTML + 素の CSS + JSX（ブラウザ Babel）** で構成。
 - 主宰本人が Claude と GitHub だけで継続的に更新できるよう、編集ポイントは **`assets/js/data.js` と `assets/css/style.css`** に集約。文言はコードではなく `data.js` にあります。
-- ビルド不要。`python -m http.server` で即プレビュー可能。
+- 手元ではビルド不要。`python -m http.server` で即プレビュー可能。公開する写しだけ、デプロイのときに軽くします（後述の「[公開時の軽量化](#公開時の軽量化)」）。
 - トップのヒーローは、研究の主張を動く機構として見せる **Personal Field**（Canvas 2D）。後述の「[ヒーロー図解](#ヒーロー図解-personal-field)」を参照。
 
 ---
@@ -26,7 +26,8 @@ shibakenlab/                       # ← このリポジトリ。リポジトリ
 ├─ llms.txt                        # AI 向けのサイト要約（自動生成。手で編集しない）
 ├─ robots.txt / sitemap.xml        # SEO 用
 ├─ scripts/
-│  └─ build-llms.mjs               # data.js から llms.txt を生成（デプロイ時にも実行）
+│  ├─ build-llms.mjs               # data.js から llms.txt を生成（デプロイ時にも実行）
+│  └─ build-site.mjs               # 公開する写しを軽くする（デプロイ時だけ実行）
 ├─ .github/workflows/deploy.yml    # GitHub Pages への自動デプロイ
 ├─ assets/
 │  ├─ css/
@@ -34,7 +35,7 @@ shibakenlab/                       # ← このリポジトリ。リポジトリ
 │  ├─ js/
 │  │  ├─ data.js                   # i18n, 業績, 研究テーマ, ニュース, インフォグラフィック, 図解の語彙
 │  │  ├─ tweaks-panel.jsx          # 右下「Tweaks」パネルの共通シェル
-│  │  ├─ hero.jsx                  # Three.js Hero（粒子/幾何/流体 の 3 モード）
+│  │  ├─ hero.jsx                  # Three.js Hero（粒子/幾何/流体。Tweaks で選んだときだけ three.js を読む）
 │  │  ├─ hero-field.jsx            # Hero「Personal Field」図解（Canvas 2D・既定モード）
 │  │  ├─ ask-ai.jsx                # 「AI に聞く」— 外部 AI へのリンク集
 │  │  ├─ research-map.jsx          # D3 フォースグラフ
@@ -86,6 +87,22 @@ python3 -m http.server 8000
 
 - `scripts/build-llms.mjs` を実行して `llms.txt` を生成（コミットし忘れても本番の内容がずれない）
 - `sitemap.xml` の `<lastmod>` をデプロイ時の日付に書き換え
+- `scripts/build-site.mjs` で、公開する写しを軽くする（次の節）
+
+### 公開時の軽量化
+
+ブラウザの Babel（圧縮後 640KB）で JSX を変換する今の作りは、手元では手軽ですが、スマートフォンの回線では見出しが出るまで 9 秒ほどかかっていました。`scripts/build-site.mjs` は、公開する写し（`_site`）に対してだけ次の 3 つを行い、これを 1〜2 秒にします。リポジトリのファイルは変えません。
+
+1. `index.html` が指す CDN のファイルを取り、`integrity` と照合して写しに同梱する
+2. ブラウザで使うのと同じ Babel・同じ設定で、JSX を先に変換しておく（Babel は配らない）
+3. ページの HTML を書き込んでおく（JS が届く前から文字が読め、届くと同じ中身で動き出す）
+
+照合・変換・書き込みのどれかに失敗すると公開は止まり、前の版が残ります。CDN のファイルの版を上げるときは `index.html` の URL と `integrity` を一緒に変えてください。手元で公開用の写しを見るには：
+
+```bash
+mkdir -p /tmp/_site && rsync -a --exclude=.git --exclude=research_infographic ./ /tmp/_site/
+node scripts/build-site.mjs /tmp/_site && python3 -m http.server 8001 -d /tmp/_site
+```
 
 ---
 
@@ -363,7 +380,7 @@ CSS Custom Properties で全てコントロールしています（`assets/css/s
 ## ライセンス / クレジット
 
 - コンテンツ著作権: 柴田研究室 / 玉川大学
-- フレームワーク: React 18, Three.js, D3.js（CDN ロード）。ヒーロー図解は素の Canvas 2D で、外部ライブラリを使っていません。
+- フレームワーク: React 18, Three.js, D3.js（手元では CDN ロード、公開時は同梱）。ヒーロー図解は素の Canvas 2D で、外部ライブラリを使っていません。
 - フォント: Geist, Noto Sans JP（Google Fonts）
 
 不明点や追加要望は、リポジトリの Issue または主宰までご連絡ください。

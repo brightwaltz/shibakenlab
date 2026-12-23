@@ -49,6 +49,11 @@ jobs:
             --exclude='scripts' \
             ./ _site/
 
+      # 訪問者に配る写しだけを軽くする（JSX の変換・CDN の同梱・最初の画面の書き込み）。
+      # 失敗したら公開は止まり、前の版が残る。
+      - name: Precompile JSX and prerender the page
+        run: node scripts/build-site.mjs _site
+
       - name: Stamp sitemap lastmod with today's date (UTC)
         run: |
           if [ -f _site/sitemap.xml ]; then

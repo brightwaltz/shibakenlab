@@ -323,9 +323,16 @@ function App() {
   }, [tw.cursor]);
 
   // Reveal-on-scroll
-  //   Uses IntersectionObserver where possible, plus a viewport-rect sweep
-  //   triggered by Lenis's own scroll event (Lenis's instant scrolls don't
-  //   always re-trigger IO callbacks in all engines).
+  //   開いた時点で画面に入っている物はそのまま見せ、残りを隠してから、見張りを始める。
+  React.useLayoutEffect(() => {
+    document.querySelectorAll(".reveal").forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("is-in", "is-still");
+    });
+    document.documentElement.classList.add("js-reveal");
+  }, []);
+
+  //   Uses IntersectionObserver where possible, plus a viewport-rect sweep on
+  //   scroll (instant scrolls don't always re-trigger IO callbacks in all engines).
   React.useEffect(() => {
     const sweep = () => {
       document.querySelectorAll(".reveal:not(.is-in)").forEach((el) => {
@@ -350,8 +357,8 @@ function App() {
 
     const t0 = setTimeout(sweep, 200);
     const t1 = setTimeout(sweep, 700);
-    // Heartbeat sweep: catches throttled/backgrounded contexts where Lenis's
-    // rAF loop never advances and IO callbacks don't trigger.
+    // Heartbeat sweep: catches throttled/backgrounded contexts where IO
+    // callbacks don't trigger.
     const heartbeat = setInterval(sweep, 1500);
     const onVis = () => { if (document.visibilityState === "visible") sweep(); };
     document.addEventListener("visibilitychange", onVis);

@@ -1549,23 +1549,19 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
 }
 
 /* ── Reveal animations (scroll-driven) ────────────────────────────────────── */
-/* Final state (opacity:1, transform:none) is asserted explicitly on .is-in so
-   the page is readable even when the browser pauses CSS animations (hidden
-   tabs, preview iframes, prefers-reduced-motion).  The keyframes are pure
-   visual sugar layered on top. */
+/* 何もしなければ見えている。隠すのは app.jsx が出現を受け持っている間（html.js-reveal）だけなので、
+   JS が届く前や動かない環境でも、書き込まれたページをそのまま読める。
+   開いた時点で画面に入っていた要素（.is-still）は動かさない。 */
 @keyframes revealIn {
   from { opacity: 0; transform: translateY(28px); }
   to   { opacity: 1; transform: none; }
 }
-.reveal {
+.js-reveal .reveal:not(.is-in) {
   opacity: 0;
   transform: translateY(28px);
 }
-.reveal.is-in {
-  opacity: 1;
-  transform: none;
-  animation: revealIn 0.85s var(--ease-out);
-}
+.reveal.is-in { animation: revealIn 0.85s var(--ease-out); }
+.reveal.is-still { animation: none; }
 .reveal[data-d="1"].is-in { animation-delay:  80ms; }
 .reveal[data-d="2"].is-in { animation-delay: 160ms; }
 .reveal[data-d="3"].is-in { animation-delay: 240ms; }
@@ -1579,7 +1575,7 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
     animation: none !important;
     transition-property: opacity, color, background-color, border-color !important;
   }
-  .reveal { opacity: 1; transform: none; }
+  .js-reveal .reveal:not(.is-in) { opacity: 1; transform: none; }
 }
 
 /* ── Cursor follower (subtle) ─────────────────────────────────────────────── */
