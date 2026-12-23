@@ -58,8 +58,8 @@ DOC.sentences.forEach((s) => {
   put(`- ${s.rel.ja}、${s.ja.join("")}（${s.name.ja}）`);
   put(`  ${cap(s.rel.en)} ${s.en.join(" ")} (${s.name.en})`);
 });
-put(``, `トップページでは、この方針を 5 人の架空の例（${DOC.cases.map((c) => c.what.ja).join("・")}）で説明しています。もとになった研究は、下の「進行中のプロジェクト」にあります。`);
-put(`The home page explains this with five fictional people (${DOC.cases.map((c) => c.what.en).join(", ")}). The research behind them is listed under Active projects.`, ``);
+put(``, `トップページでは、この方針を 5 人の架空の例（${DOC.cases.map((c) => c.what.ja).join("・")}）で説明しています。もとになった研究は、下の「プロジェクトの一覧」にあります。`);
+put(`The home page explains this with five fictional people (${DOC.cases.map((c) => c.what.en).join(", ")}). The research behind them is listed under Projects.`, ``);
 
 const enPolicy = I18N.en.sections.policy;
 put(`## 研究方針 / ${enPolicy.title}`, ``, ja.policy.lead, ``, enPolicy.lead, ``);
@@ -71,14 +71,14 @@ ja.policy.items.forEach((it, i) => {
 
 put(`## 研究テーマ / Research themes`, ``);
 THEMES.forEach((t) => {
-  put(`### ${t.no}. ${t.ja.title}`);
+  put(`### ${t.no}. ${t.ja.title} / ${t.en.title}`);
   put(`- 一言 / In one line: ${t.ja.sub} — ${t.en.sub}`);
   put(`- ${t.ja.body}`);
   put(`- ${t.en.body}`);
   put(`- Keywords: ${t.kw.join(", ")}`, ``);
 });
 
-put(`## 進行中のプロジェクト / Active projects`, ``);
+put(`## プロジェクトの一覧 / Projects`, ``);
 PILLARS.forEach((pillar) => {
   put(`### ${pillar.ja.title} / ${pillar.en.title}`, `${pillar.ja.sub} / ${pillar.en.sub}`, ``);
   PROJECTS.filter((p) => p.pillar === pillar.id).forEach((p) => {

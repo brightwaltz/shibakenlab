@@ -354,9 +354,12 @@ function ProjectItem({ p, lang }) {
 // Tiny inline diagram for the Personal AI feature card.
 //   user (person) ─ PDS (distributed dots) ─ SLM agent ─ services
 // Pure SVG, no external deps. Animates a "data → agent" pulse.
+// 図の幅が狭いと中の字が 12px を切るので、そのときは名前を図の下に出す（style.css の @container）。
 function PaiDiagram({ lang }) {
+  const names = lang === "ja" ? ["本人", "PDS", "パーソナル AI", "支援サービス"] : ["Person", "PDS", "Personal AI", "Services"];
   return (
-    <svg className="theme__diagram" viewBox="0 0 520 180" aria-hidden="true">
+    <div className="theme__figure" aria-hidden="true">
+    <svg className="theme__diagram" viewBox="0 0 520 180">
       {/* Backdrop grid */}
       <rect x="0" y="0" width="520" height="180" fill="none"/>
 
@@ -365,8 +368,8 @@ function PaiDiagram({ lang }) {
         <circle r="22" fill="var(--c-surface)" stroke="var(--c-line-strong)" strokeWidth="1.2"/>
         <circle cy="-6" r="6" fill="var(--c-ink-2)"/>
         <path d="M -10 10 Q 0 4 10 10 L 10 14 Q 0 8 -10 14 Z" fill="var(--c-ink-2)"/>
-        <text x="0" y="44" fill="var(--c-ink-2)" fontSize="10"
-              textAnchor="middle" letterSpacing="0.1em">{lang === "ja" ? "本人" : "Person"}</text>
+        <text x="0" y="44" fill="var(--c-ink-2)" fontSize="12"
+              textAnchor="middle" letterSpacing="0.1em">{names[0]}</text>
       </g>
 
       {/* PDS — scattered data points */}
@@ -380,18 +383,18 @@ function PaiDiagram({ lang }) {
                   fill={i % 3 === 0 ? "var(--c-a1)" : i % 3 === 1 ? "var(--c-a2)" : "var(--c-a3)"}
                   opacity="0.85"/>
         ))}
-        <text x="0" y="62" fill="var(--c-ink-2)" fontSize="10"
-              textAnchor="middle" letterSpacing="0.1em">PDS</text>
+        <text x="0" y="62" fill="var(--c-ink-2)" fontSize="12"
+              textAnchor="middle" letterSpacing="0.1em">{names[1]}</text>
       </g>
 
       {/* SLM agent — central node */}
       <g transform="translate(330, 90)">
         <circle r="36" fill="none"/>
         <circle r="22" fill="var(--c-ui)" stroke="var(--c-ui)" strokeWidth="1.6"/>
-        <text x="0" y="4" fill="var(--c-on-ui)" fontSize="11" fontWeight="600"
+        <text x="0" y="4" fill="var(--c-on-ui)" fontSize="12" fontWeight="600"
               textAnchor="middle" letterSpacing="0.06em">SLM</text>
-        <text x="0" y="56" fill="var(--c-ink-2)" fontSize="10"
-              textAnchor="middle" letterSpacing="0.1em">{lang === "ja" ? "パーソナル AI" : "Personal AI"}</text>
+        <text x="0" y="56" fill="var(--c-ink-2)" fontSize="12"
+              textAnchor="middle" letterSpacing="0.1em">{names[2]}</text>
       </g>
 
       {/* Services — three small endpoints on the right */}
@@ -402,8 +405,8 @@ function PaiDiagram({ lang }) {
                   fill="var(--c-surface)" stroke="var(--c-line-strong)"/>
           </g>
         ))}
-        <text x="-30" y="58" fill="var(--c-ink-2)" fontSize="10"
-              textAnchor="middle" letterSpacing="0.1em">{lang === "ja" ? "支援サービス" : "Services"}</text>
+        <text x="-30" y="58" fill="var(--c-ink-2)" fontSize="12"
+              textAnchor="middle" letterSpacing="0.1em">{names[3]}</text>
       </g>
 
       {/* Connecting lines + animated pulse */}
@@ -413,23 +416,25 @@ function PaiDiagram({ lang }) {
         <line x1="362" y1="90" x2="420" y2="90" stroke="var(--c-line-strong)"/>
         <line x1="430" y1="62" x2="430" y2="118" stroke="var(--c-line)"/>
         {/* Pulses */}
-        <circle r="3" fill="var(--c-a1)">
+        <circle className="theme__pulse" r="3" fill="var(--c-a1)" opacity="0">
           <animate attributeName="cx" values="80;142" dur="2.4s" repeatCount="indefinite"/>
           <animate attributeName="opacity" values="0;1;0" dur="2.4s" repeatCount="indefinite"/>
           <animate attributeName="cy" values="90;90" dur="2.4s" repeatCount="indefinite"/>
         </circle>
-        <circle r="3" fill="var(--c-a2)">
+        <circle className="theme__pulse" r="3" fill="var(--c-a2)" opacity="0">
           <animate attributeName="cx" values="220;298" dur="2.4s" begin="0.4s" repeatCount="indefinite"/>
           <animate attributeName="opacity" values="0;1;0" dur="2.4s" begin="0.4s" repeatCount="indefinite"/>
           <animate attributeName="cy" values="90;90" dur="2.4s" repeatCount="indefinite"/>
         </circle>
-        <circle r="3" fill="var(--c-a3)">
+        <circle className="theme__pulse" r="3" fill="var(--c-a3)" opacity="0">
           <animate attributeName="cx" values="362;420" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
           <animate attributeName="opacity" values="0;1;0" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
           <animate attributeName="cy" values="90;90" dur="2.4s" repeatCount="indefinite"/>
         </circle>
       </g>
     </svg>
+    <p className="theme__flow">{names.map((n) => <span key={n}>{n}</span>)}</p>
+    </div>
   );
 }
 

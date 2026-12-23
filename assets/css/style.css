@@ -159,7 +159,7 @@ button { font: inherit; color: inherit; }
   display: flex; gap: 22px; align-items: center;
   font-size: var(--type-small); color: var(--c-ink-2);
 }
-.nav__menu a { position: relative; padding: 4px 0; transition: color .25s; }
+.nav__menu a { position: relative; padding: 4px 0; white-space: nowrap; transition: color .25s; }
 .nav__menu a::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px;
   background: var(--c-ui); transform: scaleX(0); transform-origin: left;
@@ -182,11 +182,13 @@ button { font: inherit; color: inherit; }
   color: var(--c-on-ui); background: var(--c-ui);
 }
 
+/* 狭い PC とタブレットの横：項目が 9 つあるので、名前は印だけにして場所を空ける */
+@media (max-width: 1080px) { .nav__brand span:last-child { display: none; } }
+
 .nav__burger { display: none; }
 .nav__panel { display: none; }
 @media (max-width: 880px) {
   .nav { padding: 12px 16px; gap: 10px; }
-  .nav__brand span:last-child { display: none; }
   .nav__menu { display: none; }
   .nav__lang { margin-left: auto; }
   .nav__burger {
@@ -617,24 +619,25 @@ button { font: inherit; color: inherit; }
 }
 
 /* ── Hero：研究方針を「グラフ文書」で書く（hero-doc.jsx） ──────────────────────
-   横が文、縦が関係。見出しの句から線を下ろし、関係の語を通して次の文へつなぐ。
-   組みは 2 つ。横長の画面は、見出しを 1 行の梁にして線を吊るす。
-   縦長の画面は、関係の語が行の頭に立つ字下げの文書にする。切り替えは下の @media だけ。
-   文字は 4 段：見出し --fs-h ／文 --fs-s（関係の語は細い字なので少し大きい --fs-r）
-   ／人と中身 --fs-t ／断り 13px。
+   見出しの句から線を下ろし、関係の語を通して方針の文へつなぐ。「たとえば」の先は 5 人の一日。
+   ページの組みは 2 つ（横長の画面・縦長の画面）で、@media で切り替える。
+   一日の図の組みも 2 つ（広いとき・狭いとき）で、こちらは幅だけで切り替える。
+   文字は 4 段：見出し --fs-h ／文 --fs-s（関係の語は細い字なので少し大きい --fs-r、
+   用事の名前は --fs-w）／人と中身 --fs-t ／注 --fs-n。
    cqi は縦書きの中で向きが変わるので、幅の単位は cqw を使う。 */
 .hero--doc {
   --gd-line: color-mix(in srgb, var(--c-ink) 52%, var(--c-bg));
   display: block; min-height: 0; padding: 0 var(--pad-x); overflow: clip;
 }
-.gd { container: gd / inline-size; }
+.gd { container: gd / inline-size; --fs-n: 13px; }
 .gd :is(p, ul, dl, dd) { margin: 0; padding: 0; list-style: none; }
 .gd :is(.gd__btn, .gd__back) {
   appearance: none; border: 0; background: none; padding: 0; margin: 0; color: inherit; font: inherit;
   letter-spacing: inherit; text-align: left; cursor: pointer;
 }
-.gd :is(.gd__s, .gd__ph, .gd__c, .gd__txt) { position: relative; }
-.gd :is(.gd__btn, .gd__ln, .gd__who, .gd__what, .gd__sent, .gd__rec) { display: block; }
+.gd :is(.gd__s, .gd__ph, .gd__fig) { position: relative; }
+.gd :is(.gd__btn, .gd__ln, .gd__who, .gd__what, .gd__sent) { display: block; }
+.gd__nb { white-space: nowrap; }
 .gd__sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
@@ -642,300 +645,307 @@ button { font: inherit; color: inherit; }
 .gd__h1 { margin: 0; font-size: var(--fs-h); line-height: 1.25; font-weight: 700; letter-spacing: 0; }
 .gd__rel { font-size: var(--fs-r); line-height: 1.15; letter-spacing: 0; font-weight: 300; white-space: nowrap; }
 .gd__sent { font-size: var(--fs-s); line-height: 1.5; font-weight: 600; margin-top: -.16em; }
-.gd__what { font-size: var(--fs-s); line-height: 1.4; font-weight: 600; }
-.gd :is(.gd__head, .gd__hint, .gd__who, .gd__cell, .gd__case, .gd__under, .gd__links) { font-size: var(--fs-t); line-height: 1.65; }
-.gd :is(.gd__head, .gd__hint, .gd__who, .gd__cell, .gd__name) { color: var(--c-ink-2); }
-.gd :is(.gd__from, .gd__notes) span { display: inline-block; }
+.gd__what { font-size: var(--fs-w); line-height: 1.3; font-weight: 600; }
+.gd :is(.gd__from, .gd__name, .gd__who, .gd__cell, .gd__more, .gd__list, .gd__links) { font-size: var(--fs-t); line-height: 1.5; }
+.gd :is(.gd__from, .gd__name, .gd__who, .gd__cell, .gd__with) { color: var(--c-ink-2); }
+.gd :is(.gd__cap, .gd__more dt, .gd__hint, .gd__key, .gd__note) { font-size: var(--fs-n); line-height: 1.6; color: var(--c-ink-3); }
+.gd__from span { display: inline-block; }
 .gd__from span:first-child { margin-right: 1em; }
-.gd__foot { font-size: 13px; line-height: 1.65; color: var(--c-ink-3); }
-.gd__links { display: flex; flex: none; gap: 24px; color: var(--c-ink); }
-
-/* 押せる物は下線（--u が線の色）。方針の文は重いので、指したときだけ引く */
-.gd :is(.gd__go, .gd__back, .gd__what, .gd__sent, .gd__links a, .gd__name a) {
-  text-decoration-line: underline; text-decoration-thickness: 1px; text-decoration-color: var(--u); text-underline-offset: .34em;
-  transition: text-decoration-color .2s var(--ease-out);
-}
-.gd .gd__go, .gd .gd__back, .gd .gd__links a, .gd .gd__name a { --u: currentColor; padding: 3px 0; }
-.gd .gd__name a, .gd .gd__what { --u: var(--gd-line); }
-.gd .gd__sent { --u: transparent; }
-@media (hover: hover) {
-  .gd .gd__name a:hover, .gd__c[data-open="false"] .gd__btn:hover .gd__what { --u: currentColor; }
-  .gd__s[data-open="false"] > .gd__txt > .gd__btn:hover .gd__sent { --u: var(--gd-line); }
-}
-.gd__c[data-open="true"] .gd__what { --u: transparent; }
-
-.hero--doc[data-lang="ja"] .gd__rel { writing-mode: vertical-rl; }
-.gd__nb { white-space: nowrap; }
+.gd__links { display: flex; gap: 24px; }
 .hero--doc[data-lang="en"] .gd__h1 { font-weight: 600; letter-spacing: -0.025em; }
-.hero--doc[data-lang="en"] .gd__sent { line-height: 1.4; margin-top: 0; }
+.hero--doc[data-lang="en"] .gd__sent { line-height: 1.4; margin-top: 0; text-wrap: balance; }
+.hero--doc[data-lang="en"] .gd__ln { display: inline; }
 
-/* 記録：色の印に、種類の名前を添える */
-.gd__kind { font-style: normal; font-size: .85em; color: var(--k); margin-right: .3em; }
-.gd__kind::before { content: ""; display: inline-block; width: .62em; height: .62em; margin-right: .4em; background: var(--k); }
-/* その人の一日。四角が記録、白い印が AI の支え */
-.gd__day { position: relative; }
-.gd__day svg { display: block; width: 100%; height: auto; overflow: visible; shape-rendering: crispEdges; }
-.gd__day path { fill: none; stroke: var(--gd-line); vector-effect: non-scaling-stroke; }
-.gd__day .gd__off { fill: var(--c-bg); stroke: var(--gd-line); vector-effect: non-scaling-stroke; }
-.gd__day path.gd__at { stroke: var(--c-ink); stroke-width: 2; }
-.gd__day rect.gd__at { fill: var(--c-ink); }
-.gd :is(.gd__time, .gd__tick) { color: var(--c-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.gd__time { margin-right: .3em; }
-.gd__lgd { margin-right: .4em; }
-.gd__key .gd__kind { display: inline-block; font-size: 1em; margin: 0 .8em 0 0; }
-/* 記録どうしを線でつなぐ。折り返した行は、印のぶん字下げする */
-.gd .gd__rec { position: relative; padding-left: .87em; text-indent: -.87em; }
-.gd__rec + .gd__rec::before { content: ""; position: absolute; left: .26em; bottom: calc(100% - .52em); height: .86em; border-left: 1px solid var(--gd-line); }
-
-/* ── 横長の組み ── */
-@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
-  .gd :is(.gd__list, .gd__foot .gd__hint) { display: none; }
-  .gd :is(.gd__dup, .gd__case dt, .gd__time) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .gd .gd__sheet {
-    --fs-h: calc(100cqw / 22.1);
-    --fs-s: clamp(17px, min(2cqw, 2.95svh), 42px);
-    --fs-r: calc(var(--fs-s) * 1.18);
-    --fs-t: clamp(14px, min(1.28cqw, 1.9svh), 25px);
-    --w: calc(var(--fs-r) * 1.15);                 /* 縦書きの語 1 行の幅 */
-    --ax: calc(var(--w) / 2);                      /* 線の通る所 */
-    --gap: calc(var(--fs-s) * .5);
-    --d1: clamp(28px, 11svh - 48px, 110px);        /* 見出しから 1 段目まで */
-    --d2: clamp(40px, 13.5svh - 57px, 130px);      /* 文から次の文まで（余りがあれば、ここが広がる） */
-    --low: calc(var(--sent) + var(--rec) + 10px);  /* 2 段目の文と、その下に空けておく所 */
-    --sent: calc(var(--fs-s) * 2.84);              /* 2 行の文の高さ */
-    --rec: calc(var(--fs-t) * 4.6);                /* 記録 3 行ぶん。選んでもほかの物が動かないように空けておく */
-    --day: min(100%, 300px, 30svh);                /* 一日の図の幅 */
-    min-height: 100svh; padding: clamp(68px, 9.2svh, 100px) 0 clamp(8px, 4.4svh - 22px, 20px);
-    display: grid; justify-content: start;
-    grid-template-columns: repeat(4, max-content);
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-  }
-  /* 列の幅は見出しの句だけで決める（ほかの物は口を出さない） */
-  .gd :is(.gd__head, .gd__foot, .gd__s--eg) { grid-column: 1 / -1; width: 0; min-width: 100%; }
-  .gd .gd__head { display: flex; justify-content: space-between; }
-  .gd .gd__back { margin: -3px 0; }
-
-  .gd .gd__h1 { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin-top: 4px; white-space: pre; }
-  .gd .gd__ph { padding: 0 .12em .2em 0; }
-  .gd .gd__ph:last-child { padding-right: 0; }
-  .gd .gd__ph::after { content: ""; position: absolute; left: 0; right: .3em; bottom: 0; height: 1px; background: var(--gd-line); transform-origin: 0 0; }
-  .gd .gd__ph:last-child::after { right: 0; }
-
-  .gd .gd__doc { grid-column: 1 / -1; grid-row: 3 / span 2; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; }
-  .gd .gd__s { display: grid; grid-template-columns: var(--w) max-content; column-gap: var(--gap); padding-top: var(--drop); }
-  .gd .gd__doc > .gd__s:not(.gd__s--eg) { grid-row: 1; width: 0; }
-  .gd .gd__s--why { grid-column: 1; --drop: var(--d1); }
-  .gd .gd__s--so  { grid-column: 2; --drop: calc(var(--d1) + var(--sent) + var(--d2)); }
-  .gd .gd__s--but { grid-column: 3; --drop: var(--d1); }
-  .gd .gd__s--how { --drop: var(--d2); }
-  /* 下りてくる線 */
-  .gd .gd__s::before { content: ""; position: absolute; left: var(--ax); top: 0; height: calc(var(--drop) - 8px); border-left: 1px solid var(--gd-line); transform-origin: 0 0; }
-  /* 2 段目（だから・そのために）は下にそろえ、画面の高さの余りを線の長さに回す */
-  .hero--doc[data-lang="ja"] .gd :is(.gd__s--so, .gd__s--how) { align-content: end; }
-  .hero--doc[data-lang="ja"] .gd :is(.gd__s--so, .gd__s--how) .gd__txt { min-height: var(--low); }
-  .hero--doc[data-lang="ja"] .gd :is(.gd__s--so, .gd__s--how)::before { height: auto; bottom: calc(var(--low) + 8px); }
-  /* 選ぶと、語の下から「たとえば」の線まで伸びる */
-  .gd .gd__stem, .gd .gd__s--but > .gd__txt { display: flex; flex-direction: column; }
-  .gd .gd__s--but > .gd__txt > .gd__btn { align-self: flex-start; }
-  .gd .gd__sub { flex: 1; display: grid; }
-  .gd .gd__ext { flex: 1; margin: 8px 0 0 var(--ax); width: 0; border-left: 1px solid var(--gd-line); transform: scaleY(0); transform-origin: 0 0; transition: transform .4s var(--ease-out); }
-  .gd[data-sel="c"] .gd__ext, .gd .gd__s[data-open="true"] > .gd__stem > .gd__ext { transform: none; }
-  @media (hover: hover) {   /* 指しただけでも、つながる先まで線が伸びる */
-    .gd .gd__s:has(> .gd__txt > .gd__btn:hover) > .gd__stem > .gd__ext, .gd .gd__c:has(> .gd__btn:hover)::before { transform: none; }
-  }
-  /* 文の下：ふだんは考え方の名前、人を選ぶとその人の場合に替わる。同じ 1 行なので、ほかの物は動かない */
-  .gd .gd__under { position: absolute; z-index: 1; left: 0; top: calc(var(--sent) + 7px); width: max-content; max-width: 21em; font-weight: 500; }
-  .hero--doc[data-lang="ja"] .gd .gd__s--why .gd__under { max-width: min(21em, var(--fs-h) * 6.6); }  /* 次の線の手前まで */
-  .hero--doc[data-lang="ja"] .gd .gd__s--how::before { top: calc(var(--fs-t) * 1.65 + 15px); }
-
-  /* 「研究する。」の線は右の端を下り、行を折り返して左の「たとえば」へ戻る */
-  .gd .gd__doc::after { content: ""; grid-row: 1; grid-column: 4; justify-self: end; border-right: 1px solid var(--gd-line); transform-origin: 0 0; }
-  .gd .gd__s--eg { grid-row: 2; grid-template-columns: var(--w) minmax(0, 1fr); --drop: 30px; }
-  .gd .gd__s--eg::before { right: 0; height: 22px; border: solid var(--gd-line); border-width: 1px 0 0 1px; }
-  .gd .gd__cases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 20px; }
-  .gd .gd__c::before { content: ""; position: absolute; left: 6px; bottom: calc(100% + 2px); height: 27px; border-left: 1px solid var(--gd-line); transform: scaleY(0); transform-origin: 0 0; transition: transform .3s var(--ease-out) .1s; }
-  .gd:not([data-sel=""]) .gd__c[data-on="true"]::before { transform: none; }
-  .gd .gd__who { white-space: nowrap; }
-  .gd .gd__day { width: var(--day); margin: 9px 0 21px; }
-  .gd :is(.gd__cell, .gd__case) { min-height: var(--rec); }
-  .gd :is(.gd__cell, .gd__case, .gd__now) { line-height: 1.53; }
-  .gd .gd__tick { position: absolute; top: calc(100% + 1px); font-size: 13px; line-height: 1.4; transform: translateX(-50%); }  /* 白い印の真下 */
-  .gd .gd__c:first-child .gd__rec { white-space: nowrap; }  /* 列よりわずかに長い。折らずに、列のすき間へ出す */
-  .gd .gd__c:not(:last-child) .gd__case { width: max-content; max-width: 20em; }  /* 右どなりの中身は引いてある */
-
-  .gd .gd__foot { grid-row: 5; margin-top: clamp(0px, 7svh - 50px, 28px); display: flex; align-items: baseline; gap: 40px; padding-right: calc(160px - var(--pad-x)); }
-
-  /* 横長・英語：語順が違うので、線の下りる順も変わる。関係の語は横に書き、文の上に置く */
-  .hero--doc[data-lang="en"] .gd .gd__sheet {
-    --fs-h: calc(100cqw / 30.3);
-    --fs-s: clamp(16px, min(1.7cqw, 2.5svh), 37px);
-    --fs-t: clamp(14px, min(1.28cqw, 1.8svh), 25px);
-    --fs-r: calc(var(--fs-s) * 1.3);
-    --ax: calc(var(--fs-r) * .3);
-    --word: calc(var(--fs-r) * 1.3);
-    --sent: calc(var(--fs-s) * 2.8);
-    --d1: clamp(20px, 12svh - 66px, 100px);
-    --d2: clamp(26px, 11svh - 56px, 100px);
-    --day: min((100cqw - 80px) * .18, 30svh);           /* 5 人の列の幅が違うので、いちばん狭い列にそろえる */
-  }
-  .hero--doc[data-lang="en"] .gd .gd__ph { padding-right: 0; }
-  .hero--doc[data-lang="en"] .gd .gd__s:not(.gd__s--eg) { display: flex; flex-direction: column; align-items: flex-start; }
-  .hero--doc[data-lang="en"] .gd .gd__s--why { grid-column: 3; }
-  .hero--doc[data-lang="en"] .gd .gd__s--so  { grid-column: 4; --drop: var(--d1); }
-  .hero--doc[data-lang="en"] .gd .gd__s--but { grid-column: 2; --drop: calc(var(--d1) + var(--word) + var(--sent) + var(--d2)); }
-  .hero--doc[data-lang="en"] .gd .gd__stem { display: contents; }
-  .hero--doc[data-lang="en"] .gd .gd__rel { line-height: 1.3; }
-  .hero--doc[data-lang="en"] .gd .gd__txt { width: max-content; }
-  .hero--doc[data-lang="en"] .gd .gd__s--but { justify-content: flex-end; }
-  .hero--doc[data-lang="en"] .gd .gd__s--but > .gd__txt { min-height: var(--low); }
-  .hero--doc[data-lang="en"] .gd .gd__s--but::before { height: auto; bottom: calc(var(--word) + var(--low) + 8px); }
-  .hero--doc[data-lang="en"] .gd .gd__cell { text-wrap: balance; }
-  /* 真下に別の文があるので、線は「たとえば」まで伸ばさず、出てくる中身へつなぐ */
-  .hero--doc[data-lang="en"] .gd .gd__ext { display: none; }
-  .hero--doc[data-lang="en"] .gd .gd__under { left: var(--ax); top: calc(var(--sent) + 6px); padding-left: calc(var(--fs-t) * .8); border-left: 1px solid var(--gd-line); }
-  /* that is why は but の右どなり。so と頭をそろえる */
-  .hero--doc[data-lang="en"] .gd .gd__sub { position: absolute; left: calc(var(--fs-h) * 11.04); top: calc(var(--word) * -1); }
-  .hero--doc[data-lang="en"] .gd .gd__s--how { --drop: 0px; }
-  .hero--doc[data-lang="en"] .gd .gd__s--how::before { left: calc(var(--fs-h) * -11.04 + var(--fs-r) * 2); right: calc(100% + 10px); top: calc(var(--word) / 2 + 2px); height: 0; border-width: 1px 0 0; border-top: 1px solid var(--gd-line); }
-  /* We research の線は左の端をまっすぐ下りる */
-  .hero--doc[data-lang="en"] .gd .gd__doc::after { grid-column: 1; justify-self: start; margin-left: var(--ax); }
-  .hero--doc[data-lang="en"] .gd .gd__s--eg { display: block; --drop: 6px; }
-  .hero--doc[data-lang="en"] .gd .gd__s--eg::before { left: calc(var(--fs-r) * 5.75); top: calc(var(--word) / 2 + 8px); height: 0; border-width: 1px 0 0; }
-  .hero--doc[data-lang="en"] .gd .gd__s--eg .gd__rel { display: block; margin-bottom: 8px; }
-  .hero--doc[data-lang="en"] .gd .gd__cases { grid-template-columns: minmax(0, 1.1fr) minmax(0, .96fr) minmax(0, 1.12fr) minmax(0, .93fr) minmax(0, 1.03fr); }
-  .hero--doc[data-lang="en"] .gd .gd__c::before { height: calc(var(--word) / 2); }
-  .hero--doc[data-lang="en"] .gd .gd__c:first-child::before { display: none; }
-  @container gd (max-width: 1060px) {
-    .hero--doc[data-lang="en"] .gd .gd__head * { font-size: 13px; }
-    .hero--doc[data-lang="en"] .gd .gd__cases { --rec: calc(var(--fs-t) * 6.2); grid-template-columns: minmax(0, 1.1fr) repeat(4, minmax(0, 1fr)); }
-    .hero--doc[data-lang="en"] .gd .gd__who { white-space: normal; min-height: 2lh; align-content: end; }
-  }
-
-  /* 人を選んだとき */
-  .gd[data-sel="c"] .gd__sent { opacity: .66; }
-  .gd[data-sel="c"] :is(.gd__cell, .gd__name) { visibility: hidden; }
+/* ほかの所へ移る物は下線。その場で開く物は、終わりに＋を付ける（開いている間は−） */
+.gd :is(a, .gd__back) {
+  color: var(--c-ink); padding: 4px 0;
+  text-decoration: underline 1px currentColor; text-underline-offset: .34em; transition: text-decoration-color .2s var(--ease-out);
+}
+.gd .gd__name a { color: inherit; text-decoration-color: var(--gd-line); }
+.gd :is(.gd__sent .gd__ln:last-child, .gd__what)::after {
+  content: "+"; content: "+" / ""; margin-left: .3em; font-weight: 300; color: var(--c-ink-3); transition: color .2s var(--ease-out);
+}
+.gd [aria-expanded="true"] :is(.gd__sent .gd__ln:last-child, .gd__what)::after { content: "−"; content: "−" / ""; }
+@media (hover: hover) {
+  .gd .gd__name a:hover { text-decoration-color: currentColor; }
+  .gd .gd__btn:hover :is(.gd__ln:last-child, .gd__what)::after { color: var(--c-ink); }
 }
 
-/* ── 縦長の組み：関係の語が行の頭に立つ、字下げの文書 ── */
-@media not all and (min-width: 1000px) and (min-aspect-ratio: 1/1) {
-  .gd :is(.gd__now, .gd__back, .gd__head .gd__hint, .gd__tick) { display: none; }
-  .gd .gd__sheet {
-    --fs-h: calc(100cqw / 7.9);
-    --fs-s: clamp(18px, 6cqw, 24px);
-    --fs-r: calc(var(--fs-s) * 1.02);
-    --fs-t: clamp(14px, 4.2cqw, 16px);
-    --w: calc(var(--fs-r) * 1.15);
-    --ax: calc(var(--w) / 2);
-    --gap: calc(var(--fs-s) * .55);
-    --step: clamp(12px, 3.6cqw, 22px);
-    --lead: calc(var(--step) * 1.7);
-    min-height: 100svh; padding: 78px 0 20px;
-  }
-  .gd .gd__head { font-size: 13px; }
-  .gd .gd__from span { display: inline-block; }
-  .gd .gd__h1 { margin-top: 4px; }
-  .gd .gd__ph:is(.gd__ph--why, .gd__ph--so) { display: block; }
-  .gd .gd__s { display: grid; grid-template-columns: var(--w) minmax(0, 1fr); column-gap: var(--gap); padding-top: var(--step); align-content: start; }
-  .gd .gd__s::before { content: ""; position: absolute; left: var(--ax); top: 0; height: calc(var(--step) - 5px); border-left: 1px solid var(--gd-line); transform-origin: 0 0; }
-  .gd .gd__doc > .gd__s--why { padding-top: var(--lead); }
-  .gd .gd__doc > .gd__s--why::before { top: 6px; height: calc(var(--lead) - 11px); }
-  .gd .gd__stem { display: flex; flex-direction: column; }
-  .gd .gd__ext { flex: 1; margin: 5px 0 0 var(--ax); width: 0; border-left: 1px solid var(--gd-line); transform-origin: 0 0; }
-  /* 用事の名前の右に、その人の一日。5 人の時刻が縦にそろう。図の上を押しても、その人が開く */
-  .gd .gd__c { display: grid; grid-template-columns: 54% 46%; padding-bottom: 14px; }
-  .gd .gd__c > * { grid-column: 1 / -1; }
-  .gd .gd__c > .gd__btn { grid-row: 1; }
-  .gd .gd__c > .gd__day { grid-area: 1 / 2; align-self: end; margin-bottom: 9px; pointer-events: none; }
-  .gd .gd__day rect { transform: scale(1.3); transform-box: fill-box; transform-origin: center; }  /* 図が小さいので、印だけ大きく */
-  .gd .gd__cell { padding-top: 3px; }
-  .gd[data-sel="s"] .gd__cell { display: none; }    /* 選んだ文の下に、5 人ぶんまとめて出ている */
-  .gd .gd__list { padding: 8px 0 6px; font-size: var(--fs-t); line-height: 1.65; }
-  .gd .gd__list li { padding-bottom: 8px; }
-  .gd .gd__case { padding: 4px 0 12px; }
-  .gd .gd__case > div { padding-bottom: 8px; }
-  .gd .gd__case dt { font-size: 13px; color: var(--c-ink-3); }
-  .gd .gd__name { position: relative; z-index: 1; }
-  .gd .gd__name a { padding: 9px 14px 17px 0; }
-  .gd .gd__case .gd__go { display: inline-block; padding: 8px 0; }
-  .gd .gd__foot { margin-top: 16px; }
-  .gd .gd__links { margin: 12px 0; }
-  .gd .gd__links a { padding: 12px 0; }
+/* 一日の線。左の端が 0 時、右の端が 24 時。四角が記録、白い印が AI の支え。
+   理由になった記録は色が付き、線の下を通って白い印へ結ばれる */
+.gd__day { position: relative; height: calc(var(--fs-t) * 1.5); --mid: calc(var(--fs-t) * .45); --low: calc(var(--fs-t) * 1.3); }
+.gd__day::before, .gd__day::after { content: ""; position: absolute; border-top: 1px solid var(--gd-line); }
+.gd__day::before { left: 0; right: 0; top: var(--mid); }
+.gd__day::after { left: calc(var(--from) * 1%); width: calc((var(--to) - var(--from)) * 1%); top: var(--low); }
+.gd__day :is(i, b) { position: absolute; left: calc(var(--x) * 1%); top: var(--mid); width: var(--sq); height: var(--sq); margin: calc(var(--sq) / -2); }
+.gd__day i { --sq: 5px; background: var(--c-bg); border: 1px solid var(--gd-line); }
+.gd__day i.is-why { --sq: max(9px, calc(var(--fs-t) * .56)); background: var(--k); border: 0; }
+.gd__day b { --sq: max(11px, calc(var(--fs-t) * .66)); }
+.gd__day b::before { content: ""; position: absolute; inset: 0; background: var(--c-ink); }
+.gd__day :is(i.is-why, b)::after { content: ""; position: absolute; left: 50%; top: 100%; height: calc(var(--low) - var(--mid) - var(--sq) / 2); border-left: 1px solid var(--gd-line); transform: translateX(-50%); }
+.gd__day b::after { border-left: 2px solid var(--c-ink); }
+.gd__day b span { position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(calc(var(--x) * -1%)); font-size: var(--fs-n); line-height: 1.4; }
+.gd :is(b, time) { font-weight: 600; font-variant-numeric: tabular-nums; }
 
-  /* 縦長・英語：関係の語は横に書き、文はその下に字下げする */
-  .hero--doc[data-lang="en"] .gd .gd__sheet { --fs-h: calc(100cqw / 10.3); --fs-s: clamp(17px, 5.2cqw, 24px); --fs-r: calc(var(--fs-s) * 1.14); --w: calc(var(--fs-s) * .9); --ax: calc(var(--fs-s) * .3); --gap: 0px; --step: clamp(9px, 2.6cqw, 20px); --lead: calc(var(--step) * 2.2); }
-  .hero--doc[data-lang="en"] .gd .gd__h1 { line-height: 1.18; }
-  .hero--doc[data-lang="en"] .gd .gd__stem { display: contents; }
-  .hero--doc[data-lang="en"] .gd .gd__rel { grid-column: 1 / -1; grid-row: 1; line-height: 1.35; }
-  .hero--doc[data-lang="en"] .gd .gd__ext { grid-column: 1; grid-row: 2; margin-top: 4px; }
-  .hero--doc[data-lang="en"] .gd :is(.gd__txt, .gd__cases) { grid-column: 2; grid-row: 2; }
-  .hero--doc[data-lang="en"] .gd .gd__ln { display: inline; }
-  .hero--doc[data-lang="en"] .gd .gd__c { padding-bottom: 6px; }
+/* 開いた人の一日：理由・支え・渡す物・もとの研究 */
+.gd__c[data-open="false"] > .gd__more { display: none; }
+.gd__help p { background: var(--c-ink); color: var(--c-bg); font-weight: 600; padding: .32em .75em; }
+.gd__help b { margin-right: .35em; }
+.gd :is(.gd__res, .gd__with) { display: block; }
+.gd .gd__src a { display: block; width: max-content; }
+.gd :is(.gd__res, .gd__hint, .gd__note) { text-wrap: balance; }
+.gd__key span { margin-right: .9em; white-space: nowrap; }
+.gd :is(.gd__key span, .gd__cell .gd__rec, .gd__list .gd__rec)::before { content: ""; display: inline-block; width: .62em; height: .62em; margin-right: .4em; background: var(--k); }
+.gd__rec { margin-right: 1em; white-space: nowrap; }
 
-  /* タブレットの縦：方針は左の列、「たとえば」は見出しの終わりから右の列へ下りる */
-  @container gd (min-width: 670px) {
-    .gd .gd__sheet { --fs-h: 9.25cqw; --fs-s: 3.75cqw; --fs-r: calc(var(--fs-s) * 1.08); --fs-t: clamp(15px, 2.3cqw, 20px); --step: 3.4cqw; --lead: 5.4cqw; }
-    .gd .gd__doc { display: grid; grid-template-columns: calc(var(--fs-h) * 6.72 - var(--ax)) minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
-    .gd .gd__doc > .gd__s { grid-column: 1; }
-    .gd .gd__doc > .gd__s--eg { grid-column: 2; grid-row: 1 / span 3; padding-top: var(--lead); }
-    .gd .gd__s--eg::before { top: calc(var(--fs-h) * -.08); height: calc(var(--lead) + var(--fs-h) * .08 - 5px); }
-    .gd .gd__s--but > .gd__stem > .gd__ext { display: none; }
-    .gd .gd__head { font-size: var(--fs-t); }
-    .gd .gd__c { padding-bottom: 1.5cqw; display: block; }
-    .gd .gd__c > .gd__day { margin: 9px 0 4px; }
-    .gd .gd__day rect { transform: none; }
-    .gd .gd__cell { display: block; }
-    .gd .gd__list { display: none; }           /* 右の列に出ている */
-    .gd .gd__foot { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 28px; margin-top: 10px; }
-    .gd .gd__links { grid-row: 1; margin: 4px 0; }
-    .gd .gd__notes { grid-column: 1 / -1; padding-right: 130px; }
-    .hero--doc[data-lang="en"] .gd .gd__sheet { --fs-h: calc(100cqw / 13.4); --fs-s: 3.1cqw; --step: 3cqw; --lead: 4.8cqw; }
-    .hero--doc[data-lang="en"] .gd .gd__doc { grid-template-columns: 59cqw minmax(0, 1fr); }
-    .hero--doc[data-lang="en"] .gd .gd__c { padding-bottom: 1.1cqw; }
-    .hero--doc[data-lang="en"] .gd :is(.gd__who, .gd__cell) { line-height: 1.5; }
+/* ── 組み ── 図の 2 つの組みと、ページの 2 つの組み。
+   subgrid と cqw が要る（Chrome 117・Safari 16・Firefox 110 から） */
+@supports (grid-template-columns: subgrid) and (width: 1cqw) {
+  .hero--doc[data-lang="ja"] .gd__rel { writing-mode: vertical-rl; }
+
+  /* 図・広いとき：名前・見出し・時刻の軸の 3 列。5 人が同じ時計の上に並ぶ */
+  @container gd (min-width: 600px) {
+    .gd .gd__list { display: none; }
+    .gd :is(.gd__cap, .gd__c, .gd__more) { display: grid; grid-template-columns: var(--name) calc(var(--fs-n) * 4) minmax(0, 1fr); }
+    .gd .gd__hours { position: absolute; inset: 0 0 0 calc(var(--name) + var(--fs-n) * 4); white-space: nowrap; }
+    .gd .gd__hours :is(span, i) { position: absolute; left: calc(var(--x) * 1%); }
+    .gd .gd__hours span { transform: translateX(calc(var(--x) * -1%)); }
+    .gd .gd__hours i { top: 1.7em; bottom: 0; border-left: 1px solid var(--gd-line); opacity: .22; }
+
+    .gd .gd__c { --lh: calc(var(--fs-t) * 1.5); grid-template-rows: calc(var(--fs-t) * 1.25) auto; padding-bottom: 3px; }
+    .gd .gd__c > .gd__btn { grid-area: 1 / 1 / 3 / 2; z-index: 1; align-self: start; white-space: nowrap; }
+    .gd .gd__c .gd__who { line-height: 1.4; }
+    .gd .gd__day { grid-area: 2 / 3; }
+    .gd .gd__cell { grid-area: 3 / 3; }
+    .gd:not([data-say=""]) .gd__day { opacity: .6; }
+
+    /* 開くと、軸の上に理由の言葉が旗のように立ち、軸の下に支えと渡す物が付く */
+    .gd .gd__c[data-open="true"] { grid-template-rows: calc(var(--lh) * 3 + 4px) auto auto auto auto; }
+    .gd .gd__c[data-open="true"] .gd__day { height: calc(var(--fs-t) * 1.9); }
+    .gd .gd__c[data-open="true"] .gd__day b::after { height: calc(var(--fs-t) * 1.45 - var(--sq) / 2); }
+    .gd .gd__c[data-open="true"] .gd__day b span { display: none; }
+    .gd .gd__more { grid-area: 1 / 1 / -1 / -1; grid-template-rows: subgrid; }
+    .gd .gd__more > div { display: contents; }
+    .gd .gd__more dt { grid-column: 2; line-height: var(--lh); }
+    .gd .gd__more dd { grid-column: 3; }
+    .gd .gd__why :is(dt, dd) { grid-row: 1; }
+    .gd .gd__why dt { padding-top: calc(var(--n) * var(--lh)); }
+    .gd .gd__why ul { position: relative; }
+    .gd .gd__why li { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--n) * var(--lh)); padding-left: .45em; white-space: nowrap; }
+    .gd .gd__why li::before { content: ""; position: absolute; left: 0; top: .3em; height: calc((3 - var(--n)) * var(--lh) + var(--fs-t) * .1); border-left: 1px solid var(--gd-line); }
+    .gd .gd__why time { display: none; }
+    .gd .gd__help :is(dt, dd) { grid-row: 3; }
+    .gd .gd__help dt { padding-top: calc(var(--fs-t) * .32); }
+    .gd .gd__help p { position: relative; left: calc(var(--x) * 1%); width: max-content; max-width: 100%; transform: translateX(calc(var(--x) * -1%)); }
+    .gd .gd__give :is(dt, dd) { grid-row: 4; margin-top: calc(var(--fs-t) * .5); padding-top: calc(var(--fs-t) * .3); border-top: 1px dashed var(--gd-line); }
+    .gd .gd__more > .gd__src { display: block; position: relative; grid-area: 5 / 2 / 6 / 4; padding: 6px 0 10px; background: var(--c-bg); }
   }
+
+  /* 図・狭いとき：用事の名前の右に一日の線。開くと、その下に一覧が出る。線の上を押しても開く */
+  @container gd (max-width: 599.98px) {
+    .gd :is(.gd__hours, .gd__cell, .gd__back) { display: none; }
+    .gd .gd__day i.is-why { --sq: 7px; }
+    .gd .gd__day b { --sq: 10px; }
+    .gd .gd__cap { margin-bottom: 4px; }
+    .gd .gd__c { display: grid; grid-template-columns: 57% 43%; padding-bottom: 12px; }
+    .gd .gd__c > * { grid-column: 1 / -1; }
+    .gd .gd__c > .gd__btn { grid-row: 1; }
+    .gd .gd__c > .gd__day { grid-area: 1 / 2; align-self: end; margin-bottom: 4px; pointer-events: none; }
+    .gd .gd__more { padding: 8px 0 4px; }
+    .gd .gd__more > div { display: grid; grid-template-columns: calc(var(--fs-n) * 5.4) minmax(0, 1fr); align-items: baseline; padding-bottom: 8px; }
+    .gd .gd__why li { padding-bottom: 2px; }
+    .gd .gd__why li span::before { content: ""; display: inline-block; width: .62em; height: .62em; margin: 0 .4em; background: var(--k); }
+    .gd .gd__more > .gd__src { display: block; }
+    .gd .gd__src a { padding: 11px 0; margin: -3px 0; }
+    .gd .gd__list { padding: 8px 0 6px; }
+    .gd .gd__list li { padding-bottom: 8px; }
+  }
+  @container gd (max-width: 300px) {
+    .gd .gd__c { grid-template-columns: 64% 36%; }
+    .gd .gd__day b span { display: none; }
+  }
+
+  /* ── ページ・横長の画面 ── 上に文を 3 つ、下の左に一日の図、右に残りの文と、もとの研究 */
+  @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    .gd .gd__sheet {
+      --fs-h: calc(100cqw / 22.1);
+      --fs-s: clamp(17px, min(2cqw, 2.95svh), 42px);
+      --fs-r: calc(var(--fs-s) * 1.18);
+      --fs-w: calc(var(--fs-s) * .88);
+      --fs-t: clamp(13px, min(1.28cqw, 1.85svh), 25px);
+      --w: calc(var(--fs-r) * 1.15);                 /* 縦書きの語 1 行の幅 */
+      --ax: calc(var(--w) / 2);                      /* 線の通る所 */
+      --gap: calc(var(--fs-s) * .5);
+      --d1: clamp(20px, 8svh - 29px, 90px);          /* 見出しから文まで */
+      --d2: clamp(20px, 7svh - 25px, 80px);          /* 文から次の文まで */
+      --top: calc(var(--d1) + var(--fs-r) * 4.1);    /* 上の 3 つの文の高さ */
+      --name: calc(var(--fs-t) * 11.6);              /* 図の、名前の列 */
+      --gut: calc(var(--fs-s) * 1.4);                /* 図の右端と、右の列の間 */
+      --in: calc(var(--w) + var(--gap));             /* 列の左端から、文の左端まで */
+      --below: calc(var(--fs-r) * 5.9);              /* 図の上端から、「そのために」の下まで */
+      min-height: 100svh; padding: clamp(62px, 9.2svh, 100px) 0 clamp(6px, 3.4svh - 14px, 28px);
+      display: grid; justify-content: start;
+      grid-template-columns: repeat(4, max-content);
+      grid-template-rows: auto auto var(--top) 1fr;
+    }
+    /* 列の幅は見出しの句だけで決める（ほかの物は口を出さない） */
+    .gd :is(.gd__from, .gd__foot) { width: 0; min-width: 100%; }
+    .gd .gd__from { grid-column: 1 / -1; }
+    .gd .gd__h1 { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin-top: 4px; white-space: pre; }
+    .gd .gd__ph { padding: 0 .12em .2em 0; }
+    .gd .gd__ph:last-child { padding-right: 0; }
+    .gd .gd__ph:not(:last-child)::after { content: ""; position: absolute; left: 0; right: .3em; bottom: 0; height: 1px; background: var(--gd-line); transform-origin: 0 0; }
+
+    .gd .gd__doc { grid-column: 1 / -1; grid-row: 3 / span 2; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+    .gd .gd__s { display: grid; grid-template-columns: var(--w) max-content; column-gap: var(--gap); padding-top: var(--drop); align-content: start; --drop: var(--d1); }
+    .gd .gd__doc > .gd__s { grid-row: 1; width: 0; }
+    .gd .gd__s--why { grid-column: 1; }
+    .gd .gd__s--so  { grid-column: 2; }
+    .gd .gd__doc > .gd__s--but { grid-column: 3; grid-row: 1 / span 2; align-self: start; }   /* 伸ばすと、足もとのリンクを覆う */
+    .gd .gd__s--how { --drop: var(--d2); }
+    .gd .gd__doc > .gd__s--eg { grid-column: 1 / span 2; grid-row: 2; min-width: calc(100% - var(--gut)); grid-template-columns: var(--w) minmax(0, 1fr); align-content: stretch; --drop: var(--d2); }
+    /* 下りてくる線 */
+    .gd .gd__s::before { content: ""; position: absolute; left: var(--ax); top: 0; height: calc(var(--drop) - 8px); border-left: 1px solid var(--gd-line); transform-origin: 0 0; }
+    .gd .gd__s--eg::before { top: 5px; height: calc(var(--drop) - 11px); }
+    .gd .gd__name { margin-top: 5px; }
+    /* 画面の高さの余りは、5 人の間に回す */
+    .gd .gd__fig { display: grid; grid-template-rows: auto 1fr; }
+    .gd .gd__cases { display: grid; align-content: space-between; }
+    /* もとの研究は、右の列の「そのために」の下に出す */
+    .gd .gd__more > .gd__src { position: absolute; grid-area: auto; top: var(--below); left: calc(100% + var(--gut) + var(--in)); right: calc(100% + var(--in) - 100cqw); padding: 0; }
+    .gd .gd__foot { grid-column: 3 / -1; grid-row: 4; align-self: end; padding-left: var(--in); }
+    .gd .gd__links { margin-top: clamp(8px, 3svh - 10px, 24px); }
+    /* 狭い横長では、右下の「AI に聞く」に掛からない高さへ上げる */
+    @media (max-width: 1240px) { .gd .gd__links { margin-top: 26px; } }
+    @media (max-width: 1099px) { .gd .gd__links { flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 12px; } }
+    @media (max-width: 1099px) and (max-height: 760px) { .gd .gd__key { display: none; } }
+
+    /* 英語：語順が違うので、文は 3 つの列に並べる。関係の語は横に書き、文の上に置く */
+    .hero--doc[data-lang="en"] .gd .gd__sheet {
+      --fs-h: calc(100cqw / 30.3);
+      --fs-s: clamp(15px, min(1.62cqw, 2.5svh), 37px);
+      --fs-r: calc(var(--fs-s) * 1.3);
+      --fs-w: calc(var(--fs-s) * .96);
+      --ax: calc(var(--fs-r) * .3);
+      --top: calc(var(--d1) + var(--fs-r) * 1.3 + var(--fs-s) * 2.8 + var(--fs-t) * 1.5 + 9px);
+      --name: calc(var(--fs-t) * 16.6);
+      --in: 0px;
+      --below: calc(var(--fs-s) * 4.2 + var(--fs-t) * 3.4);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, 1.02fr); justify-content: stretch;
+    }
+    .hero--doc[data-lang="en"] .gd .gd__h1 { display: block; padding-bottom: .24em; border-bottom: 1px solid var(--gd-line); }
+    .hero--doc[data-lang="en"] .gd .gd__ph { padding: 0; }
+    .hero--doc[data-lang="en"] .gd .gd__ph::after { display: none; }
+    .hero--doc[data-lang="en"] .gd .gd__s { display: block; }
+    .hero--doc[data-lang="en"] .gd .gd__s:not(.gd__s--eg) { width: auto; padding-right: .5em; }
+    .hero--doc[data-lang="en"] .gd .gd__s--eg { display: flex; flex-direction: column; }
+    .hero--doc[data-lang="en"] .gd .gd__fig { flex: 1; }
+    .hero--doc[data-lang="en"] .gd .gd__rel { display: block; line-height: 1.3; }
+    .hero--doc[data-lang="en"] .gd .gd__foot { grid-column: 3; }
+  }
+
+  /* ── ページ・縦長の画面 ── 関係の語が行の頭に立つ、字下げの文書 */
+  @media not all and (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    .gd .gd__sheet {
+      --fs-h: calc(100cqw / 7.9);
+      --fs-s: clamp(16px, 6cqw, 24px);
+      --fs-r: calc(var(--fs-s) * 1.02);
+      --fs-w: var(--fs-s);
+      --fs-t: clamp(14px, 4.2cqw, 16px);
+      --w: calc(var(--fs-r) * 1.15);
+      --ax: calc(var(--w) / 2);
+      --gap: calc(var(--fs-s) * .55);
+      --step: clamp(12px, 3.6cqw, 22px);
+      --lead: calc(var(--step) * 1.7);
+      min-height: 100svh; padding: 78px 0 20px;
+    }
+    .gd .gd__from { font-size: 13px; }
+    .gd .gd__h1 { margin-top: 4px; }
+    .gd .gd__ph:is(.gd__ph--why, .gd__ph--so) { display: block; }
+    .gd .gd__s { display: grid; grid-template-columns: var(--w) minmax(0, 1fr); column-gap: var(--gap); padding-top: var(--step); align-content: start; }
+    .gd .gd__s::before { content: ""; position: absolute; left: var(--ax); top: 0; height: calc(var(--step) - 5px); border-left: 1px solid var(--gd-line); transform-origin: 0 0; }
+    .gd .gd__doc > .gd__s--why { padding-top: var(--lead); }
+    .gd .gd__doc > .gd__s--why::before { top: 6px; height: calc(var(--lead) - 11px); }
+    .gd .gd__name { position: relative; z-index: 1; }
+    .gd .gd__name a { display: inline-block; padding: 8px 14px 15px 0; margin: -1px 0 -2px; }
+    .gd .gd__foot { margin-top: 12px; }
+    .gd .gd__links { margin: 10px 0; }
+    .gd .gd__links a { padding: 12px 0; }
+
+    /* 英語：関係の語は横に書き、文はその下に字下げする */
+    .hero--doc[data-lang="en"] .gd .gd__sheet { --fs-h: calc(100cqw / 10.3); --fs-s: clamp(17px, 5.2cqw, 24px); --fs-r: calc(var(--fs-s) * 1.14); --w: calc(var(--fs-s) * .9); --ax: calc(var(--fs-s) * .3); --gap: 0px; --step: clamp(9px, 2.6cqw, 20px); --lead: calc(var(--step) * 2.2); }
+    .hero--doc[data-lang="en"] .gd .gd__h1 { line-height: 1.18; }
+    .hero--doc[data-lang="en"] .gd .gd__rel { grid-column: 1 / -1; line-height: 1.35; }
+    .hero--doc[data-lang="en"] .gd :is(.gd__txt, .gd__fig) { grid-column: 2; }
+
+    /* タブレットの縦・スマホの横：文を 2 つずつ並べ、図は下に広く置く */
+    @container gd (min-width: 600px) {
+      .gd .gd__sheet { --fs-h: 9cqw; --fs-s: 2.95cqw; --fs-r: calc(var(--fs-s) * 1.12); --fs-t: clamp(14px, 2.2cqw, 18px); --name: calc(var(--fs-t) * 11.6); --step: 3.6cqw; --lead: 4.4cqw; }
+      .gd .gd__from { font-size: var(--fs-t); }
+      .gd .gd__doc { display: grid; grid-template-columns: 1fr 1fr; }
+      .gd .gd__doc > .gd__s { padding-top: var(--lead); }
+      .gd .gd__doc > .gd__s:not(.gd__s--eg)::before { top: 6px; height: calc(var(--lead) - 11px); }
+      .gd .gd__s--but { grid-column: 1; }
+      .gd .gd__sub { position: absolute; left: 100%; top: 0; width: 100%; }
+      .gd .gd__sub .gd__s { padding-top: var(--lead); }
+      .gd .gd__sub .gd__s::before { left: -1.6em; right: calc(100% + .5em); top: calc(var(--lead) + var(--fs-r) * .6); height: 0; border-top: 1px solid var(--gd-line); }
+      .gd .gd__doc > .gd__s--eg { grid-column: 1 / -1; padding-top: var(--step); }
+      .gd .gd__c { padding-bottom: 10px; }
+      .hero--doc[data-lang="en"] .gd .gd__sheet { --fs-h: calc(100cqw / 14.6); --fs-s: 2.7cqw; --name: calc(var(--fs-t) * 16.6); --lead: 4cqw; }
+      .hero--doc[data-lang="en"] .gd .gd__sent { padding-right: 1em; }
+      .hero--doc[data-lang="en"] .gd .gd__s--eg .gd__fig { grid-column: 1 / -1; }
+    }
+  }
+}
+/* それより古いブラウザ：線の無い 1 列の文書として読めるようにする */
+@supports not ((grid-template-columns: subgrid) and (width: 1cqw)) {
+  .gd .gd__sheet { --fs-h: clamp(30px, 5vw, 54px); --fs-s: 20px; --fs-r: 20px; --fs-w: 20px; --fs-t: 16px; max-width: 720px; padding: 92px 0 24px; }
+  .gd .gd__ph { display: inline-block; }
+  .gd .gd__rel { display: block; margin: 24px 0 8px; }
+  .gd :is(.gd__hours, .gd__cell, .gd__back) { display: none; }
+  .gd .gd__day { margin: 26px 0 18px; }
+  .gd .gd__more dt { margin-top: 10px; }
+  .gd .gd__foot { margin-top: 24px; }
 }
 
 /* ── 選んだときの見え方：道筋の外にある物を引く ── */
 .gd [data-on] { transition: opacity .3s var(--ease-out); }
 .gd [data-on="false"] { opacity: .32; }
 .gd [data-on="false"] [data-on="false"] { opacity: 1; }
-.gd[data-sel="s"] .gd__doc::after { opacity: .32; }
-.gd[data-sel="s"] .gd__cell { color: var(--c-ink); }
 
-/* ── 入場：1 回だけ。見出しの句から線が下り、語が書かれ、文が書かれる ──
+/* ── 動き ──
+   入場は 1 回だけ。見出しの句から線が下り、語が書かれ、文が書かれる。それから一日が左から右へ
+   進み、理由の記録が順に立って、最後に支えが出る。人を開いたときも、理由から支えへ同じ順に出る。
    動きを減らす設定では、最初から出来上がった形で出る。 */
 @media (prefers-reduced-motion: no-preference) {
+  .gd__more :is(dt, dd) { animation: gd-fade .3s var(--ease-out) both; }
+  .gd__why li      { animation: gd-fade .3s var(--ease-out) calc(var(--n) * .07s) both; }
+  .gd__help p      { animation: gd-open .35s var(--ease-out) .28s both; }
+  .gd__cell        { animation: gd-fade .25s var(--ease-out) both; }
   .gd.is-enter :is(.gd__ph--why, .gd__s--why) { --t: .05s; }
-  .gd.is-enter :is(.gd__ph--so, .gd__s--so)   { --t: .25s; }
-  .gd.is-enter :is(.gd__ph--but, .gd__s--but) { --t: .45s; }
-  .gd.is-enter .gd__s--how                    { --t: .7s; }
-  .gd.is-enter :is(.gd__ph--eg, .gd__s--eg)   { --t: .9s; }
+  .gd.is-enter :is(.gd__ph--so, .gd__s--so)   { --t: .2s; }
+  .gd.is-enter :is(.gd__ph--but, .gd__s--but) { --t: .35s; }
+  .gd.is-enter .gd__s--how                    { --t: .55s; }
+  .gd.is-enter .gd__s--eg                     { --t: .75s; }
   .gd.is-enter .gd__ph::after     { animation: gd-x .35s var(--ease-out) var(--t) both; }
   .gd.is-enter .gd__s::before     { animation: gd-y .3s var(--ease-out) calc(var(--t) + .1s) both; }
   .gd.is-enter .gd__rel           { animation: gd-down .35s var(--ease-out) calc(var(--t) + .2s) both; }
   .gd.is-enter .gd__sent          { animation: gd-right .45s var(--ease-out) calc(var(--t) + .3s) both; }
   .gd.is-enter .gd__name          { animation: gd-right .3s var(--ease-out) calc(var(--t) + .5s) both; }
-  .gd.is-enter .gd__c             { animation: gd-right .4s var(--ease-out) calc(1.45s + var(--i) * .06s) both; }
   .hero--doc[data-lang="en"] .gd.is-enter .gd__rel { animation-name: gd-right; }
-  .gd .is-late { animation: gd-fade .25s var(--ease-out); }
-}
-@media not all and (min-width: 1000px) and (min-aspect-ratio: 1/1) {
-  @media (prefers-reduced-motion: no-preference) {
-    .gd.is-enter .gd__ext { animation: gd-y .3s var(--ease-out) calc(var(--t) + .4s) both; }
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (min-width: 1000px) and (min-aspect-ratio: 1/1) {
-  .gd.is-enter .gd__doc::after      { animation: gd-y .25s var(--ease-out) 1.05s both; }
-  .gd.is-enter .gd__s--eg::before   { animation: gd-left .3s var(--ease-out) 1.2s both; }
-  .gd.is-enter .gd__s--eg .gd__rel  { animation-delay: 1.35s; }
-  .hero--doc[data-lang="en"] .gd.is-enter :is(.gd__s--how, .gd__s--eg)::before { animation-name: gd-x; }
-  .hero--doc[data-lang="en"] .gd.is-enter .gd__s--eg::before { animation-delay: 1.45s; }
+  .gd.is-enter .gd__cap           { animation: gd-fade .3s var(--ease-out) 1s both; }
+  .gd.is-enter .gd__c > .gd__btn  { animation: gd-right .4s var(--ease-out) calc(1s + var(--i) * .06s) both; }
+  .gd.is-enter .gd__day           { animation: gd-right .7s var(--ease-in-out) calc(1.05s + var(--i) * .06s) both; }
+  .gd.is-enter .gd__why dt        { animation-delay: 1.3s; }
+  .gd.is-enter .gd__why li        { animation-delay: calc(1.35s + var(--n) * .16s); }
+  .gd.is-enter .gd__help :is(dt, p) { animation-delay: 1.95s; }
+  .gd.is-enter :is(.gd__give, .gd__src) :is(dt, dd) { animation-delay: 2.15s; }
 }
 @keyframes gd-x     { from { transform: scaleX(0); } }
 @keyframes gd-y     { from { transform: scaleY(0); } }
 @keyframes gd-down  { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-@keyframes gd-right { from { clip-path: inset(-.3em 100% -.3em 0); } to { clip-path: inset(-.3em 0 -.3em 0); } }
-@keyframes gd-left  { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes gd-right { from { clip-path: inset(-1.5em 100% -.5em -.5em); } to { clip-path: inset(-1.5em -2em -.5em -.5em); } }
+@keyframes gd-open  { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes gd-fade  { from { opacity: 0; } }
 
 /* ── Section wrapper ──────────────────────────────────────────────────────── */
@@ -966,7 +976,7 @@ button { font: inherit; color: inherit; }
    bump them up so they hold the page. */
 .section__title:not(:has(*)):lang(ja) { font-size: clamp(32px, 4.4vw, 56px); }
 .section__sub {
-  color: var(--c-ink-2); max-width: 56ch; margin: 0;
+  color: var(--c-ink-2); max-width: 56ch; margin: 0; text-wrap: balance;
 }
 @media (max-width: 760px) {
   .section__head { grid-template-columns: 1fr; }
@@ -1100,10 +1110,20 @@ button { font: inherit; color: inherit; }
 }
 .theme--feature .theme__title { font-size: clamp(26px, 2.4vw, 34px); }
 .theme--feature .theme__sub   { font-size: clamp(15px, 1.2vw, 17px); }
+.theme__figure { container-type: inline-size; min-width: 0; }
 .theme__diagram {
   width: 100%;
   height: auto;
   display: block;
+}
+.theme__flow { display: none; }
+@container (max-width: 519.98px) {
+  .theme__diagram text { display: none; }
+  .theme__flow {
+    display: flex; flex-wrap: wrap; justify-content: center; margin: 0;
+    font-size: var(--type-micro); color: var(--c-ink-2);
+  }
+  .theme__flow span:not(:last-child)::after { content: "→"; margin: 0 .5em; color: var(--c-ink-3); }
 }
 @media (max-width: 980px) {
   .theme--feature { grid-template-columns: 1fr; }
@@ -1159,8 +1179,8 @@ button { font: inherit; color: inherit; }
   margin-right: 6px; vertical-align: middle;
 }
 .map-node circle { transition: transform .25s var(--ease-out), opacity .25s; cursor: pointer; }
-.map-node text { fill: var(--c-ink); font-size: 12px; letter-spacing: 0.02em; pointer-events: none; }
-.map-node--theme text { font-weight: 600; font-size: 12.5px; paint-order: stroke; stroke: var(--c-surface); stroke-width: 5px; stroke-linejoin: round; }
+.map-node text { fill: var(--c-ink); font-size: 12.5px; letter-spacing: 0.02em; pointer-events: none; }
+.map-node--theme text { font-weight: 600; paint-order: stroke; stroke: var(--c-surface); stroke-width: 5px; stroke-linejoin: round; }
 /* Non-theme labels hidden until the node is hovered; eliminates dense
    collisions in the static view. */
 .map-node:not(.map-node--theme) .map-node__label {
@@ -1216,6 +1236,7 @@ button { font: inherit; color: inherit; }
 }
 .gallery-item img {
   width: 100%; height: auto; transition: transform 0.3s var(--ease-out);
+  aspect-ratio: auto 1600 / 893;   /* 読み込む前から高さを取る。無いと、下の節へのリンクが手前で止まる */
 }
 .gallery-item:hover img { transform: scale(1.04); }
 .gallery-cap {
@@ -1398,6 +1419,9 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
 .access-map-svg {
   display: block; width: 100%; height: 100%; min-height: 320px;
 }
+/* 図は箱に合わせて伸び縮みする。縮む幅だけ中の字を大きくして、画面の上で 12px を切らないようにする */
+@media (min-width: 821px) and (max-width: 1100px) { .access-map-svg text { font-size: 15.5px; } }
+@media (max-width: 480px) { .access-map-svg text { font-size: 17.5px; } }
 .access-map-cta {
   position: absolute; left: 18px; bottom: 18px;
   display: inline-flex; align-items: center; gap: 8px;
@@ -1442,14 +1466,15 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
   text-align: center; padding: clamp(80px, 12vw, 160px) var(--pad-x);
 }
 .contact__big {
-  font-size: clamp(40px, 6vw, 84px); line-height: 1.05; font-weight: 700;
+  font-size: clamp(26px, 8.2vw, 40px); line-height: 1.05; font-weight: 700;
   margin: 16px auto; max-width: 18ch; text-wrap: balance;
 }
+@media (min-width: 721px) { .contact__big { font-size: clamp(40px, 6vw, 84px); } }
 .contact__big em {
   font-style: normal;
   color: inherit;
 }
-.contact__body { max-width: 56ch; margin: 0 auto 28px; color: var(--c-ink-2); }
+.contact__body { max-width: 56ch; margin: 0 auto 28px; color: var(--c-ink-2); text-wrap: balance; }
 .contact__links {
   display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
 }
@@ -1508,8 +1533,9 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
   outline-offset: 3px;
   border-radius: 4px;
 }
-/* Disable outline on non-keyboard focus (default in modern browsers) */
-:focus:not(:focus-visible) { outline: none; }
+/* Disable outline on non-keyboard focus (default in modern browsers)。
+   ページ内リンクの行き先（app.jsx が焦点を移す節やカード）にも枠は出さない */
+:focus:not(:focus-visible), [tabindex="-1"]:focus { outline: none; }
 
 /* ── Reading progress bar (top edge) ──────────────────────────────────────── */
 .read-progress {
@@ -1774,7 +1800,6 @@ body:has(.tweaks-trigger) .askai { bottom: 66px; }
   .hero--doc { page-break-after: auto; }
   .gd .gd__sheet { min-height: 0; padding-top: 0; }
   .gd .gd__c { break-inside: avoid; }
-  .gd .gd__kind { color: #333333; }   /* 印の色は残し、薄い色の文字だけ濃くする */
   .hero__title { color: #111 !important; }
   .hero__title em { color: #111 !important; background: none !important;
                     -webkit-text-fill-color: #111 !important; }
@@ -1799,7 +1824,7 @@ body:has(.tweaks-trigger) .askai { bottom: 66px; }
   .reveal { opacity: 1 !important; transform: none !important; }
   .map-wrap, .access-map-card { page-break-inside: avoid; }
   .theme--feature { grid-template-columns: 1fr !important; }
-  .theme__diagram { display: none !important; }
+  .theme__figure { display: none !important; }
 }
 
 /* ── Reveal animations (scroll-driven) ────────────────────────────────────── */
@@ -1814,7 +1839,7 @@ body:has(.tweaks-trigger) .askai { bottom: 66px; }
   opacity: 0;
   transform: translateY(28px);
 }
-.reveal.is-in { animation: revealIn 0.85s var(--ease-out); }
+.reveal.is-in { animation: revealIn 0.85s var(--ease-out) backwards; }
 .reveal.is-still { animation: none; }
 .reveal[data-d="1"].is-in { animation-delay:  80ms; }
 .reveal[data-d="2"].is-in { animation-delay: 160ms; }
@@ -1830,6 +1855,7 @@ body:has(.tweaks-trigger) .askai { bottom: 66px; }
     transition-property: opacity, color, background-color, border-color !important;
   }
   .js-reveal .reveal:not(.is-in) { opacity: 1; transform: none; }
+  .theme__pulse { display: none; }   /* SVG の中の動きは、上の指定では止まらない */
 }
 
 /* ── Cursor follower (subtle) ─────────────────────────────────────────────── */

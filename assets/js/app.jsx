@@ -401,6 +401,9 @@ function App() {
       const card = target.matches("[data-project-id], [data-theme-id]");
       const y = target.getBoundingClientRect().top + window.scrollY - (card ? 96 : 64);
       window.scrollTo({ top: y, behavior: "smooth" });
+      // 焦点も行き先へ移す（キーボードの次の Tab が、押したリンクの所へ戻らないように）
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
       if (card) window.flashCard(target);
     };
     document.addEventListener("click", onClick);

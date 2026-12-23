@@ -32,16 +32,16 @@ Active in parallel as pianist/composer “brightwaltz” — credits include wor
 We research AI that understands you and blends into everyday life.
 
 - なぜなら、同じ AI でも人が違えば支えるところが違うから。（個人最適化）
-  Because the same AI has to support different people in different ways. (Individual optimization)
+  Because the same AI has to support different people in different ways. (Personalization)
 - だから、学校・介護・地域の現場で使う人と一緒に作って確かめる。（現場の研究）
   So we build and test it with the people who use it, in schools, care and communities. (Research in the field)
 - ただし、データは本人の手元に置き、渡す物は本人が決める。（本人主権）
   But your data stays in your hands. You decide what goes to whom. (User-sovereign data)
 - そのために、AI が勧める理由を記録のつながりで見せる。（見える思考）
-  That is why it shows the reason for each suggestion, as links between your records. (Visible reasoning)
+  To help you decide, the AI shows the reason for each suggestion, as links between your records. (Visible reasoning)
 
-トップページでは、この方針を 5 人の架空の例（学習計画・子育ての相談・買い物・住まい・見分け方の学習）で説明しています。もとになった研究は、下の「進行中のプロジェクト」にあります。
-The home page explains this with five fictional people (study planning, parenting support, shopping, the home, telling corals apart). The research behind them is listed under Active projects.
+トップページでは、この方針を 5 人の架空の例（学習計画・子育ての相談・買い物・住まい・見分け方の学習）で説明しています。もとになった研究は、下の「プロジェクトの一覧」にあります。
+The home page explains this with five fictional people (study planning, parenting support, shopping, the home, telling corals apart). The research behind them is listed under Projects.
 
 ## 研究方針 / Our approach
 
@@ -52,51 +52,51 @@ We work on updating the many services that already exist in society, such as wel
 ### 本人主権の、データへ。 / Data, returned to the person.
 - 誰のものでもなかったパーソナルデータを、本人の手に戻す。分散 PDS と同意設計を、研究の前提条件にする。
 - Personal data shouldn't belong to anyone but the person it's about. We make distributed PDS and consent design the precondition of every research thread.
-- この方針で進めている研究 / Research on this principle: パーソナルデータ分散管理アプリ、手元の LLM で答える子育て相談 / Distributed personal-data app, Parenting support on a local LLM
+- この方針で進めている研究 / Research guided by this principle: パーソナルデータ分散管理アプリ、手元の LLM で答える子育て相談 / Distributed personal-data app, Parenting support on a local LLM
 
 ### 個人最適化を、現場で。 / Personalization, in the field.
 - 実験室の中ではなく、教育・介護・地域コミュニティ。実際に人が暮らす場所で、Personal AI を機能させる。
 - Not in the lab, but in classrooms, eldercare homes, and local communities. We make Personal AI work in the places where people actually live.
-- この方針で進めている研究 / Research on this principle: 個人に合わせた学習計画の支援、視覚障害者向けの買い物支援、作業療法士のための住空間評価 / Study planning for each learner, Shopping support for people with visual impairments, Home assessment for occupational therapists
+- この方針で進めている研究 / Research guided by this principle: 個人に合わせた学習計画の支援、視覚障害者向けの買い物支援、作業療法士のための住空間評価 / Study planning for each learner, Shopping support for people with visual impairments, Home assessment for occupational therapists
 
 ### 見える思考、再利用できる知。 / Thinking made visible, knowledge made reusable.
 - Graph-Document による思考の構造化と協働編集。学んだことが消えずに残り、次の学びの足場になる環境を。
 - Graph-Documents as a substrate for visible reasoning and shared learning. What was thought once should remain — to scaffold what comes next.
-- この方針で進めている研究 / Research on this principle: グラフ文書の協働編集、見分ける根拠を示すサンゴの学習 / Collaborative graph documents, Coral identification that shows its evidence
+- この方針で進めている研究 / Research guided by this principle: グラフ文書の協働編集、見分ける根拠を示すサンゴの学習 / Collaborative graph documents, Coral identification that shows its evidence
 
 ## 研究テーマ / Research themes
 
-### T1. パーソナルデータとパーソナル AI
+### T1. パーソナルデータとパーソナル AI / Personal Data & Personal AI
 - 一言 / In one line: 分散 PDS と SLM が、本人に専属する。 — Decentralized PDS + small LMs, owned by the user.
 - 分散型パーソナルデータストア（PDS）に基づく個人最適化型支援サービス。本人同意とガバナンス、小規模言語モデルを核としたパーソナル AI（PAI）の社会実装設計。
 - Individually-optimized services on top of distributed Personal Data Stores. Consent, governance and small language models combined into Personal AI agents fielded in real contexts.
 - Keywords: PDS, PAI, Consent, Privacy-by-Design, SLM
 
-### T2. グラフ文書
+### T2. グラフ文書 / Graph-Document
 - 一言 / In one line: 考えを構造化し、再利用可能にする。 — Structured thinking that survives copy-paste.
 - グラフ文書の協働編集による思考の可視化と再利用。学習・研修・社内ナレッジでの構造化、RAG 入出力の品質設計を扱う。
 - Collaborative graph-document authoring as a substrate for visible reasoning and reuse — applied to education, training, and the I/O quality of retrieval-augmented generation.
 - Keywords: Graph, Collaboration, Critical Thinking, RAG
 
-### T3. 学習支援
+### T3. 学習支援 / Learning Support
 - 一言 / In one line: 「いつ・何を」を、本人と設計する。 — Designing the “when” and “what” with the learner.
 - 大学教育・社会人学び直しのための学習支援。生成 AI を組み込んだ授業デザイン、LLM × 個人特性 × カレンダーの統合による学習計画支援。
 - Learning support for higher and recurrent education. Class design with generative AI in the loop; LLM × personal traits × external calendar for individualized planning.
 - Keywords: Higher Ed, Recurrent, LLM-in-the-loop, Evaluation
 
-### T4. マルチモーダルセンシング
+### T4. マルチモーダルセンシング / Multimodal Sensing
 - 一言 / In one line: 現場に馴染む、軽い計測。 — Light-weight observation that fits the field.
 - 音・映像・行動データなど多視点観察から状態理解と評価を行う。LiDAR や XR デバイスによる在宅環境の 3 次元化と空間センシング、エンゲージメント評価、認知症ケアでの多職種連携支援。
 - Multi-perspective observation across audio, video and behavior. LiDAR- and XR-based 3-D in-home modeling and spatial sensing, engagement evaluation, and multidisciplinary support for dementia care.
 - Keywords: LiDAR, XR, Engagement, Aging Society, Dementia
 
-### T5. サービス情報学と HCI
+### T5. サービス情報学と HCI / Service Informatics & HCI
 - 一言 / In one line: 技術と現場をつなぐ、サービス設計。 — Service design that connects tech to the field.
 - Web & サービス情報学、ヒューマンインタフェース。鍼灸院での症例 DB、ゲームセンター向け対話 AI、企業マッチング RAG など、現場ドメインへの実装。
 - Web & service informatics with HCI. Field implementations include a case-record DB for acupuncture clinics, conversational AI for arcades, and RAG-based matching for enterprises.
 - Keywords: Service, HCI, RAG, Field Implementation
 
-## 進行中のプロジェクト / Active projects
+## プロジェクトの一覧 / Projects
 
 ### 社会・教育連携 AI / AI with schools and communities
 学校や現場と一緒に、実社会で使う AI を作る研究 / Building AI for the real world together with schools and field partners
@@ -128,8 +128,8 @@ We work on updating the many services that already exist in society, such as wel
   子どもの年齢や通っている園など、個別の状況に合わせた回答を 24 時間提供する対話型 AI システム。個人情報を守るため、ローカル LLM と RAG で実装。
   A conversational AI that answers around the clock according to each family's situation, such as the child's age and nursery. To protect personal information it runs on a local LLM with RAG.
 - **視覚障害者向けの買い物支援アプリ** (Shopping support for people with visual impairments) — 当事者の方々と連携 / With people who have visual impairments
-  店内での商品の購入を、物体認識（YOLO）と音声案内で支援するアプリ。買い物の前に、在庫の確認と買い物リストづくりを音声の対話だけで行う「LisTalk」も開発。
-  An app that supports in-store shopping with object recognition (YOLO) and voice guidance. We also built LisTalk, which checks what is at home and makes the shopping list by voice alone.
+  買い物の前に、在庫の確認と買い物リストづくりを音声の対話だけで行うアプリ「LisTalk」を開発。店内での商品の購入を、物体認識（YOLO）と音声案内で支援するアプリも開発。
+  LisTalk checks what is at home and makes the shopping list by voice alone, before the trip. We also built an app that supports in-store shopping with object recognition (YOLO) and voice guidance.
 - **気軽に相談できる共感型 AI ボット** (Empathetic conversational bot for everyday worries) — LINE 公式アカウント「ものわかりの良い上司」 / LINE bot “The Understanding Boss”
   学生や利用者の悩みを柔らかく受け止め、共感的に返答する AI エージェント。LINE を窓口に ChatGPT で自然な対話を実現。公開アカウントとして配信中。
   An always-on LINE bot that listens to small worries and responds empathetically. ChatGPT powers the conversation; deployed as a public LINE account.
@@ -140,7 +140,7 @@ We work on updating the many services that already exist in society, such as wel
 ### マルチモーダル・XR センシング / Multimodal and XR sensing
 VR やセンサを使って、人の状態や行動を理解し支援する研究 / Using VR and sensors to understand and support people's states and actions
 
-- **VR と AI を活用した、作業療法士のための住空間評価支援** (Home assessment for occupational therapists with VR and AI) — 作業療法士の大学教員と共同研究 / Joint research with an occupational-therapy faculty member
+- **VR と AI を活用した、作業療法士のための住空間評価支援** (Home assessment for occupational therapists with VR and AI) — 作業療法士の大学教員と共同研究 / Joint research with an occupational therapy faculty member
   LiDAR で 3D モデル化した住空間を VR で体験し、見ている場所について AI とマルチモーダルに対話できる支援ツールを開発。
   A support tool for exploring a LiDAR-scanned home in VR while talking with a multimodal AI about what is in view.
 - **マルチモーダルセンシングによる人的資本エンゲージメント評価** (Engagement assessment via multimodal sensing for human-capital visualization) — 株式会社 HEROIC 共同研究 / Joint research with HEROIC, Inc.

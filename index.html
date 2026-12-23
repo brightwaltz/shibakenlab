@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>サービス情報学研究室 / 玉川大学 工学部 ソフトウェアサイエンス学科 柴田研究室</title>
   <meta name="description"
-    content="人によって違う暮らしに合わせて支える AI を、本人のデータは本人の手元に置いたまま、学校・介護・地域の現場で作って確かめる研究室です。玉川大学 工学部 ソフトウェアサイエンス学科 柴田研究室。" />
+    content="人によって違う暮らしに合わせて支える AI を、学校・介護・地域の現場で作って確かめる研究室です。データは本人の手元に置き、渡す物を本人が決められる仕組みを目指しています。玉川大学 工学部 ソフトウェアサイエンス学科 柴田研究室。" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <meta name="author" content="柴田 健一 / Kenichi Shibata" />
   <link rel="canonical" href="https://brightwaltz.github.io/shibakenlab/" />
@@ -76,7 +76,7 @@
         "url": "https://brightwaltz.github.io/shibakenlab/",
         "logo": "https://brightwaltz.github.io/shibakenlab/favicon.svg",
         "image": "https://brightwaltz.github.io/shibakenlab/assets/images/og-image.png",
-        "description": "あなたを理解し、暮らしに溶け込むAIを、研究する。人によって違う暮らしに合わせて支える AI を、本人のデータは本人の手元に置いたまま、学校・介護・地域の現場で作って確かめる、玉川大学 工学部 ソフトウェアサイエンス学科の研究室。",
+        "description": "あなたを理解し、暮らしに溶け込むAIを、研究する。人によって違う暮らしに合わせて支える AI を、学校・介護・地域の現場で作って確かめる、玉川大学 工学部 ソフトウェアサイエンス学科の研究室。",
         "knowsAbout": [
           "パーソナルAI",
           "サービス情報学",
@@ -184,10 +184,10 @@
   <!-- 公開するときは scripts/build-site.mjs が、ここから下を軽い形に置き換える
        （CDN のファイルは写しに同梱、JSX は変換済み、#root にはページの HTML）。手元はこのまま動く。 -->
 
-  <!-- D3 v7（研究のつながりの図） -->
+  <!-- D3 v7（研究マップの図）。ここでは読まず、図が近づいたときなどに research-map.jsx が読む -->
   <script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js"
     integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"
-    crossorigin="anonymous"></script>
+    crossorigin="anonymous" type="text/plain" id="d3-src"></script>
 
   <!-- React + Babel -->
   <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"

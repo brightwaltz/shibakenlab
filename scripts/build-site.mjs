@@ -10,7 +10,11 @@
       JS が届くと app.jsx がそのまま引き継ぎ、触れるようになる）。日本語は #root に、
       英語は <template> に置き、英語を選んでいる人には、見せる前に入れ替える
 
-   照合や変換に失敗したら 0 以外で終わる。公開は止まり、前の版が残る。
+   4. 自分の JS と CSS の URL に、中身から決まる印（?v=…）を付ける。GitHub Pages の
+      ファイルは 10 分間ブラウザに残るので、印が無いと新しいページに古い data.js が
+      組み合わさり、描けずに真っ白になることがある
+
+   照合・変換・書き込みに失敗したら 0 以外で終わる。公開は止まり、前の版が残る。
    ─────────────────────────────────────────────────────────────────────────── */
 
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
@@ -35,6 +39,10 @@ async function fetchVerified(url, integrity) {
 
 let html = read("index.html");
 
+// 大きい 2 本（react-dom と data.js）は、書体（45 個・約 950KB）より先に取りに行かせる。
+// 付けないと、遅い回線では文字が見えてから何秒も、最初の画面を押しても反応しない
+const FIRST = 'fetchpriority="high" defer';
+
 // ── 1. CDN のファイル ──────────────────────────────────────────────────────
 mkdirSync(join(SITE, "assets/vendor"), { recursive: true });
 const vendor = {};
@@ -43,7 +51,9 @@ for (const [tag, url, integrity] of html.matchAll(/<script src="(https:\/\/[^"]+
   vendor[name] = await fetchVerified(url, integrity);
   if (name === "babel.min.js") { html = html.replace(tag, ""); continue; }
   write(`assets/vendor/${name}`, vendor[name]);
-  html = html.replace(tag, `<script src="./assets/vendor/${name}" defer></script>`);
+  // type="text/plain" の物（D3）は、ここでは読まれず、要るときに JS が読む。その印はそのまま残す
+  const later = tag.match(/type="text\/plain" id="[^"]+"/);
+  html = html.replace(tag, `<script src="./assets/vendor/${name}" ${later ? later[0] : name.startsWith("react-dom") ? FIRST : "defer"}></script>`);
 }
 
 // ── 2. JSX ─────────────────────────────────────────────────────────────────
@@ -63,7 +73,7 @@ for (const [tag, src] of html.matchAll(/<script type="text\/babel" src="\.\/([^"
   compiled.push([src, code]);
   html = html.replace(tag, `<script src="./${src}.js" defer></script>`);
 }
-html = html.replace('<script src="./assets/js/data.js"></script>', '<script src="./assets/js/data.js" defer></script>');
+html = html.replace('<script src="./assets/js/data.js"></script>', `<script src="./assets/js/data.js" ${FIRST}></script>`);
 
 // ── 3. ページの HTML ───────────────────────────────────────────────────────
 // ブラウザの代わりになる最小の入れ物で app.jsx を読み、描くはずだったものを文字列にする。
@@ -93,6 +103,12 @@ const SWAP = `<script>(function(h,t){if(h.classList.contains("to-en")){document.
 document.body.dataset.lang="en";h.classList.remove("to-en")}t.remove()})(document.documentElement,document.getElementById("root-en"))</script>`;
 html = html.replace("</head>", () => `${PICK}\n</head>`)
   .replace('<div id="root"></div>', () => `<div id="root">${ja}</div>\n<template id="root-en">${en}</template>\n${SWAP}`);
+
+if (!html.includes(`<div id="root">${ja}`) || !html.includes(PICK)) throw new Error("ページの HTML を書き込めていない（index.html の #root か </head> の書き方が変わった）");
+
+// ── 4. 版の印 ──────────────────────────────────────────────────────────────
+html = html.replace(/(src|href)="\.\/(assets\/(?:js|css|vendor)\/[^"?]+)"/g, (_, attr, path) =>
+  `${attr}="./${path}?v=${createHash("sha256").update(read(path)).digest("hex").slice(0, 8)}"`);
 
 if (/text\/babel|babel\.min\.js/.test(html)) throw new Error("変換されずに残った JSX がある");
 write("index.html", html);

@@ -18,16 +18,42 @@ function flashCard(el) {
 }
 window.flashCard = flashCard;
 
+// D3（92KB）は、図が近づいたか、ページを読み終えたときに読む。最初の画面が動き出すのを待たせない。
+// 読む先は index.html の #d3-src に書いてある（公開版では、同梱した写しを指す）
+function useD3(ref) {
+  const [ready, setReady] = React.useState(!!window.d3);
+  React.useEffect(() => {
+    if (window.d3) return;
+    const load = () => {
+      stop();
+      const from = document.getElementById("d3-src"), s = document.createElement("script");
+      s.src = from.src;
+      s.integrity = from.integrity;
+      s.crossOrigin = "anonymous";
+      s.onload = () => setReady(true);
+      document.head.appendChild(s);
+    };
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) load(); }, { rootMargin: "1200px" });
+    const stop = () => { io.disconnect(); window.removeEventListener("load", load); };
+    if (document.readyState === "complete") { load(); return; }
+    io.observe(ref.current);
+    window.addEventListener("load", load);
+    return stop;
+  }, []);
+  return ready;
+}
+
 function ResearchMap({ lang }) {
   const i = window.LAB_I18N[lang].sections.map;
   const wrap = React.useRef(null);
   const svgRef = React.useRef(null);
   const tipRef = React.useRef(null);
+  const ready = useD3(wrap);
 
   React.useEffect(() => {
     const data = window.LAB_GRAPH;
     const el = wrap.current;
-    if (!el || !window.d3) return;
+    if (!el || !ready) return;
     const d3 = window.d3;
 
     const rect = el.getBoundingClientRect();
@@ -202,7 +228,7 @@ function ResearchMap({ lang }) {
       sim.stop(); ro.disconnect();
       if (window.__themeMapHighlight === focusByThemeId) delete window.__themeMapHighlight;
     };
-  }, []);
+  }, [ready]);
 
   // 言語を切り替えたら、並びはそのままで名前だけ替える
   React.useEffect(() => {
