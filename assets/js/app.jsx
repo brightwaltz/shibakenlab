@@ -197,6 +197,14 @@ function LabTweaks({ palette, setPalette, heroMode, setHeroMode, cursor, setCurs
   );
 }
 
+// 選んだ言語を覚える。保存を禁じているブラウザでは例外になるので、覚えないだけで先へ進む。
+function savedLang(next) {
+  try {
+    if (next) localStorage.setItem("lab-lang", next);
+    return localStorage.getItem("lab-lang");
+  } catch (e) { return null; }
+}
+
 // ── App ─────────────────────────────────────────────────────────────────────
 function App() {
   const useTweaks = window.useTweaks;
@@ -212,11 +220,11 @@ function App() {
   const Contact          = window.Contact;
   const Footer           = window.Footer;
   const [lang, setLangState] = React.useState(() =>
-    localStorage.getItem("lab-lang") || (new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ja")
+    savedLang() || (new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ja")
   );
   const setLang = (l) => {
     setLangState(l);
-    localStorage.setItem("lab-lang", l);
+    savedLang(l);
     document.documentElement.lang = l;
     document.body.setAttribute("data-lang", l);
   };
@@ -403,17 +411,19 @@ function App() {
       <div className="stage-bg" aria-hidden="true"></div>
       <div className="cursor" id="cursor-glow" aria-hidden="true"></div>
       <Nav lang={lang} setLang={setLang} />
-      <HeroSection lang={lang} mode={tw.heroMode} />
-      <window.KeywordTicker lang={lang} />
-      <window.Policy lang={lang} />
-      <ResearchThemes lang={lang} />
-      <MapSection lang={lang} />
-      <Gallery lang={lang} />
-      <Publications lang={lang} />
-      <About lang={lang} />
-      <Access lang={lang} />
-      <News lang={lang} />
-      <Contact lang={lang} />
+      <main>
+        <HeroSection lang={lang} mode={tw.heroMode} />
+        <window.KeywordTicker lang={lang} />
+        <window.Policy lang={lang} />
+        <ResearchThemes lang={lang} />
+        <MapSection lang={lang} />
+        <Gallery lang={lang} />
+        <Publications lang={lang} />
+        <About lang={lang} />
+        <Access lang={lang} />
+        <News lang={lang} />
+        <Contact lang={lang} />
+      </main>
       <Footer lang={lang} />
       <LangHint lang={lang} />
       <window.AskAI lang={lang} />
