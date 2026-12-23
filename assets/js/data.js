@@ -494,7 +494,7 @@ window.LAB_THEMES = [
     no: "T1",
     icon: "brain-circuit",
     ja: {
-      title: "パーソナルデータとパーソナル AI",
+      title: "パーソナルデータと\u200Bパーソナル AI",
       sub: "分散 PDS と SLM が、本人に専属する。",
       body: "分散型パーソナルデータストア（PDS）に基づく個人最適化型支援サービス。本人同意とガバナンス、小規模言語モデルを核としたパーソナル AI（PAI）の社会実装設計。"
     },

@@ -779,7 +779,7 @@ button { font: inherit; color: inherit; }
   margin: 0; font-size: clamp(22px, 2.1vw, 30px); font-weight: 600; line-height: 1.35;
   letter-spacing: -0.005em; text-wrap: balance;
 }
-.policy__body { margin: 0; color: var(--c-ink-2); line-height: 1.85; text-wrap: pretty; }
+.policy__body { margin: 0; color: var(--c-ink-2); line-height: 1.85; text-wrap: balance; }
 .policy__label { margin: 0 0 4px; font-size: var(--type-micro); color: var(--c-ink-3); }
 .policy__works ul { list-style: none; margin: 0; padding: 0; }
 .policy__works a {

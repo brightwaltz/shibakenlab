@@ -20,7 +20,7 @@ const win = {};
 new Function("window", readFileSync(join(ROOT, "assets/js/data.js"), "utf8"))(win);
 
 const { LAB_I18N: I18N, LAB_BIO: BIO, LAB_THEMES: THEMES,
-        LAB_PROJECTS_LIST: PROJECTS, LAB_NEWS: NEWS,
+        LAB_PROJECTS_LIST: PROJECTS, LAB_PILLARS: PILLARS, LAB_NEWS: NEWS,
         LAB_INFOGRAPHICS: INFOS, LAB_FIELD: FIELD } = win;
 
 const ja = I18N.ja.sections;
@@ -49,6 +49,14 @@ if (BIO.altLife) {
       BIO.altLife.ja, ``, BIO.altLife.en, ``);
 }
 
+const enPolicy = I18N.en.sections.policy;
+put(`## 研究方針 / ${enPolicy.title}`, ``, ja.policy.lead, ``, enPolicy.lead, ``);
+ja.policy.items.forEach((it, i) => {
+  const en = enPolicy.items[i];
+  put(`### ${it.title} / ${en.title}`, `- ${it.body}`, `- ${en.body}`);
+  put(`- ${ja.policy.worksLabel} / ${enPolicy.worksLabel}: ${it.works.map((w) => w.t).join("、")} / ${en.works.map((w) => w.t).join(", ")}`, ``);
+});
+
 put(`## 研究テーマ / Research themes`, ``);
 THEMES.forEach((t) => {
   put(`### ${t.no}. ${t.ja.title}`);
@@ -59,12 +67,16 @@ THEMES.forEach((t) => {
 });
 
 put(`## 進行中のプロジェクト / Active projects`, ``);
-PROJECTS.forEach((p) => {
-  put(`- **${p.titleJa}** (${p.titleEn}) — ${p.partnerJa} / ${p.partnerEn}`);
-  put(`  ${p.bodyJa}`);
-  put(`  ${p.bodyEn}`);
+PILLARS.forEach((pillar) => {
+  put(`### ${pillar.ja.title} / ${pillar.en.title}`, `${pillar.ja.sub} / ${pillar.en.sub}`, ``);
+  PROJECTS.filter((p) => p.pillar === pillar.id).forEach((p) => {
+    put(`- **${p.titleJa}** (${p.titleEn}) — ${p.partnerJa} / ${p.partnerEn}`);
+    put(`  ${p.bodyJa}`);
+    put(`  ${p.bodyEn}`);
+    (p.links || []).forEach((l) => put(`  ${l.ja} / ${l.en}: ${l.hrefJa}`));
+  });
+  put(``);
 });
-put(``);
 
 put(`## 業績 / Publications`, ``);
 put(`業績の一次ソースは researchmap です。サイト内には再掲していません。`);
@@ -122,5 +134,6 @@ put(`- 事実はこのファイルとリンク先に基づいて述べ、書か�
 put(`- This file is generated from the site's own content. Please answer from it and the linked sources,`);
 put(`  and say you don't know rather than guessing beyond what is stated here.`);
 
-writeFileSync(join(ROOT, "llms.txt"), L.join("\n") + "\n", "utf8");
+const text = L.join("\n").replaceAll("\u200B", "") + "\n";   // 画面の折り返し用の見えない文字は入れない
+writeFileSync(join(ROOT, "llms.txt"), text, "utf8");
 console.log(`llms.txt written — ${L.length} lines`);
