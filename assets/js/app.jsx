@@ -8,7 +8,7 @@ const palettes = window.LAB_PALETTES;
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "palette": "tama-night",
-  "heroMode": "field",
+  "heroMode": "doc",
   "cursor": false,
   "grain": false
 }/*EDITMODE-END*/;
@@ -16,7 +16,7 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 // 右下の Tweaks ボタンは、URL に ?tweaks を付けたときだけ出す（訪問者には見せない開発用の道具）。
 const SHOW_TWEAKS = new URLSearchParams(window.location.search).has("tweaks");
 
-// 公開版は、ページの HTML（日本語）を #root に書き込んである（scripts/build-site.mjs）。
+// 公開版は、ページの HTML を、選ばれている言語で #root に書き込んである（scripts/build-site.mjs）。
 // そのときは作り直さずに引き継ぐので、入場の動きや読んでいる位置が途切れない。
 const rootEl = document.getElementById("root");
 const WRITTEN = !!rootEl.firstElementChild && !SHOW_TWEAKS;
@@ -134,8 +134,9 @@ function HeroSection({ lang, mode }) {
   const Hero = window.Hero;
   const HeroField = window.HeroField;
   const MagneticButton = window.MagneticButton;
-  // "field" は Canvas 2D のインタラクティブ図解 (hero-field.jsx)。
-  // それ以外は従来の Three.js シーン。
+  // "doc" は研究方針のグラフ文書 (hero-doc.jsx)。"field" は前の図 (hero-field.jsx、Canvas 2D)、
+  // それ以外は従来の Three.js シーンで、どちらも ?tweaks で選んだときだけ出る。
+  if (mode === "doc") return <window.HeroDoc lang={lang} />;
   const isField = mode === "field";
   return (
     <section id="home" className={"hero" + (isField ? " hero--field" : "")}>
@@ -188,11 +189,11 @@ function LabTweaks({ palette, setPalette, heroMode, setHeroMode, cursor, setCurs
         options={paletteOptions}
         onChange={onPaletteIdx}
       />
-      <TweakSection label="Hero 3D" />
-      <TweakRadio
+      <TweakSection label="Hero" />
+      <TweakSelect
         label="Mode"
         value={heroMode}
-        options={["field", "particles", "geometry", "fluid"]}
+        options={["doc", "field", "particles", "geometry", "fluid"]}
         onChange={setHeroMode}
       />
       <TweakSection label="Atmosphere" />
@@ -209,7 +210,7 @@ function savedLang(next) {
     return localStorage.getItem("lab-lang");
   } catch (e) { return null; }
 }
-// 最初の言語：前に選んだもの。無ければ URL の ?lang=en を見る
+// 最初の言語：前に選んだもの。無ければ URL の ?lang=en を見る（build-site.mjs の PICK も同じ順）
 const startLang = () =>
   savedLang() || (new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "ja");
 
@@ -227,9 +228,7 @@ function App() {
   const News             = window.News;
   const Contact          = window.Contact;
   const Footer           = window.Footer;
-  // 書き込まれた HTML を引き継ぐときは、いったん同じ日本語で受け取ってから、選ばれている言語に替える
-  const [lang, setLangState] = React.useState(WRITTEN ? "ja" : startLang);
-  React.useLayoutEffect(() => { setLangState(startLang()); }, []);
+  const [lang, setLangState] = React.useState(startLang);
   const setLang = (l) => {
     setLangState(l);
     savedLang(l);
@@ -421,7 +420,6 @@ function App() {
       <Nav lang={lang} setLang={setLang} />
       <main>
         <HeroSection lang={lang} mode={tw.heroMode} />
-        <window.KeywordTicker lang={lang} />
         <window.Policy lang={lang} />
         <ResearchThemes lang={lang} />
         <MapSection lang={lang} />
@@ -433,7 +431,6 @@ function App() {
         <Contact lang={lang} />
       </main>
       <Footer lang={lang} />
-      <LangHint lang={lang} />
       <window.AskAI lang={lang} />
       <LabTweaks
         palette={tw.palette}
@@ -447,30 +444,6 @@ function App() {
       />
       {SHOW_TWEAKS && <TweaksTrigger />}
     </>
-  );
-}
-
-// Subtle keyboard-hint pill that auto-dismisses after a few seconds (or first
-// scroll). Tells visitors that L toggles language.
-function LangHint({ lang }) {
-  const [visible, setVisible] = React.useState(true);
-  React.useEffect(() => {
-    const dismiss = () => setVisible(false);
-    const t = setTimeout(dismiss, 8000);
-    window.addEventListener("scroll", dismiss, { passive: true, once: true });
-    window.addEventListener("keydown", dismiss, { once: true });
-    return () => { clearTimeout(t); };
-  }, []);
-  if (!visible) return null;
-  return (
-    <div className="lang-hint" role="note" aria-live="polite">
-      <kbd>L</kbd>
-      <span>
-        {lang === "ja"
-          ? "を押して English へ"
-          : "to switch to 日本語"}
-      </span>
-    </div>
   );
 }
 

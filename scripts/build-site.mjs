@@ -7,7 +7,8 @@
    1. index.html が指す CDN のファイルを取り、integrity と照合して assets/vendor/ に置く
    2. JSX を、ブラウザで使うのと同じ Babel・同じ設定で変換しておく（Babel は配らない）
    3. ページを HTML に書き込んでおく（JS の読み込みを待たずに文字と図が見える。
-      JS が届くと app.jsx がそのまま引き継ぎ、触れるようになる）
+      JS が届くと app.jsx がそのまま引き継ぎ、触れるようになる）。日本語は #root に、
+      英語は <template> に置き、英語を選んでいる人には、見せる前に入れ替える
 
    照合や変換に失敗したら 0 以外で終わる。公開は止まり、前の版が残る。
    ─────────────────────────────────────────────────────────────────────────── */
@@ -80,10 +81,19 @@ run(await fetchVerified(...SERVER), "react-dom-server.js");
 box.ReactDOM = { createRoot: () => ({ render: (el) => { app = el; } }) };
 run(read("assets/js/data.js"), "data.js");
 for (const [src, code] of compiled) run(code, `${src}.js`);
-const page = box.ReactDOMServer.renderToString(app);
-if (!/<h1[ >]/.test(page)) throw new Error("書き込むページに h1 が無い");
-html = html.replace('<div id="root"></div>', () => `<div id="root">${page}</div>`);
+const page = (search) => { box.location.search = search; return box.ReactDOMServer.renderToString(app); };
+const ja = page(""), en = page("?lang=en");
+if (!/<h1[ >]/.test(ja) || !/<h1[ >]/.test(en) || ja === en) throw new Error("書き込むページに h1 が無いか、英語になっていない");
+
+// 言語の決め方は app.jsx の startLang と同じ（前に選んだもの、無ければ ?lang=en）
+const PICK = `<script>(function(h){var l=null;try{l=localStorage.getItem("lab-lang")}catch(e){}
+if((l||new URLSearchParams(location.search).get("lang"))==="en"){h.lang="en";h.classList.add("to-en")}})(document.documentElement)</script>
+<style>.to-en #root{visibility:hidden}</style>`;
+const SWAP = `<script>(function(h,t){if(h.classList.contains("to-en")){document.getElementById("root").replaceChildren(t.content);
+document.body.dataset.lang="en";h.classList.remove("to-en")}t.remove()})(document.documentElement,document.getElementById("root-en"))</script>`;
+html = html.replace("</head>", () => `${PICK}\n</head>`)
+  .replace('<div id="root"></div>', () => `<div id="root">${ja}</div>\n<template id="root-en">${en}</template>\n${SWAP}`);
 
 if (/text\/babel|babel\.min\.js/.test(html)) throw new Error("変換されずに残った JSX がある");
 write("index.html", html);
-console.log(`公開する写しを軽くした：JSX ${compiled.length} 本を変換、ページの HTML ${Math.round(page.length / 1024)}KB を書き込み`);
+console.log(`公開する写しを軽くした：JSX ${compiled.length} 本を変換、ページの HTML ${Math.round(ja.length / 1024)}KB（英語 ${Math.round(en.length / 1024)}KB）を書き込み`);

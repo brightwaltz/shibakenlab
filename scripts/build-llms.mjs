@@ -21,7 +21,7 @@ new Function("window", readFileSync(join(ROOT, "assets/js/data.js"), "utf8"))(wi
 
 const { LAB_I18N: I18N, LAB_BIO: BIO, LAB_THEMES: THEMES,
         LAB_PROJECTS_LIST: PROJECTS, LAB_PILLARS: PILLARS, LAB_NEWS: NEWS,
-        LAB_INFOGRAPHICS: INFOS, LAB_FIELD: FIELD } = win;
+        LAB_INFOGRAPHICS: INFOS, LAB_HERO_DOC: DOC } = win;
 
 const ja = I18N.ja.sections;
 const both = (o) => `${o.ja} / ${o.en}`;
@@ -48,6 +48,18 @@ if (BIO.altLife) {
   put(`### 主宰の第二の顔 / The PI's other practice`, ``,
       BIO.altLife.ja, ``, BIO.altLife.en, ``);
 }
+
+// 最初の画面（研究方針のグラフ文書）：見出しと、関係の語でつないだ方針の文。
+// 5 人の例は架空なので、中身は載せず、もとになった研究の節へつなぐ。
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+put(`## 研究方針の要約 / Our approach in brief`, ``);
+put(DOC.title.ja.map(([t]) => t).join(""), DOC.title.en.map(([t]) => t).join(""), ``);
+DOC.sentences.forEach((s) => {
+  put(`- ${s.rel.ja}、${s.ja.join("")}（${s.name.ja}）`);
+  put(`  ${cap(s.rel.en)} ${s.en.join(" ")} (${s.name.en})`);
+});
+put(``, `トップページでは、この方針を 5 人の架空の例（${DOC.cases.map((c) => c.what.ja).join("・")}）で説明しています。もとになった研究は、下の「進行中のプロジェクト」にあります。`);
+put(`The home page explains this with five fictional people (${DOC.cases.map((c) => c.what.en).join(", ")}). The research behind them is listed under Active projects.`, ``);
 
 const enPolicy = I18N.en.sections.policy;
 put(`## 研究方針 / ${enPolicy.title}`, ``, ja.policy.lead, ``, enPolicy.lead, ``);
@@ -90,19 +102,6 @@ const years = [...new Set(INFOS.map((i) => i.year))].sort((a, b) => b - a);
 put(`対象年度 / Academic years: ${years.join(", ")}`, ``);
 INFOS.slice(0, 8).forEach((i) => put(`- ${i.titleJa} (${i.titleEn}) — ${i.year}`));
 put(``);
-
-put(`## トップページの図解 / The interactive diagram on the home page`, ``);
-put(`トップの第一画面は、研究の主張を文章ではなく動く機構として置いた図解です。`);
-put(`中心が本人、それを囲む境界の内側に暮らしのデータ断片（${FIELD.categories.map((c) => c.ja).join(" / ")}）が漂い、`);
-put(`小さな AI が訪問者のカーソルを追って断片を理解し、理解した断片の間に構造が残ります。`);
-put(`周縁の支援サービス（${FIELD.services.map((s) => s.ja).join(" / ")}）を選ぶと境界に同意のゲートが開き、`);
-put(`要約が一粒だけ外へ出て支援が返ります。`);
-put(`学習内容はサーバへ送られず、訪問者のブラウザ (localStorage) にだけ保存され、「忘れる」で消去できます。`);
-put(``);
-put(`The home page runs the lab's argument instead of describing it: you at the centre, a boundary you set,`);
-put(`fragments of everyday data inside it, a small AI that follows your pointer and leaves a graph behind,`);
-put(`and a consent gate through which only a summary ever leaves. Nothing is sent to a server —`);
-put(`what it learns is stored in the visitor's browser alone and can be erased at any time.`, ``);
 
 put(`## 最近の更新 / Recent updates`, ``);
 NEWS.slice(0, 6).forEach((n) => {

@@ -213,17 +213,18 @@ function Policy({ lang }) {
         <div>
           <div className="section__kicker">{i.kicker}</div>
           <h2 className="section__title">{i.title}</h2>
+          <p className="policy__aim">{t(lang).hero.sub}</p>
         </div>
         <p className="policy__lead">{i.lead}</p>
       </div>
       <div className="policy__list">
         {i.items.map((it) => (
-          <article key={it.id} className="policy__item reveal" data-principle={it.id}>
+          <article key={it.id} id={`policy-${it.id}`} className="policy__item reveal">
             <h3 className="policy__title">{it.title}</h3>
             <p className="policy__body">{it.body}</p>
             <div className="policy__works">
-              <p className="policy__label" id={`policy-${it.id}`}>{i.worksLabel}</p>
-              <ul aria-labelledby={`policy-${it.id}`}>
+              <p className="policy__label" id={`works-${it.id}`}>{i.worksLabel}</p>
+              <ul aria-labelledby={`works-${it.id}`}>
                 {it.works.map((w) => <li key={w.href}><a href={w.href}>{w.t}</a></li>)}
               </ul>
             </div>
@@ -234,37 +235,6 @@ function Policy({ lang }) {
   );
 }
 window.Policy = Policy;
-
-// ─────────────────────────────────────────────────────────────────────────
-// Keyword ticker — "Now exploring" belt that scrolls under the hero
-// ─────────────────────────────────────────────────────────────────────────
-function KeywordTicker({ lang }) {
-  const kws = [
-    "Personal AI", "Distributed PDS", "Graph-Document", "Small LMs",
-    "LiDAR Home Sensing", "Recurrent Education", "Consent-by-Design",
-    "Engagement Evaluation", "RAG Quality", "Dementia Care",
-    "Service Informatics", "Critical Thinking",
-  ];
-  // Duplicate the list so the marquee loops seamlessly.
-  const line = [...kws, ...kws];
-  return (
-    <div className="ticker" aria-hidden="true">
-      <div className="ticker__label">
-        {lang === "ja" ? "Now exploring" : "Now exploring"}
-      </div>
-      <div className="ticker__track">
-        <div className="ticker__row">
-          {line.map((k, idx) => (
-            <span key={idx} className="ticker__chip">
-              <span className="ticker__dot"></span>{k}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-window.KeywordTicker = KeywordTicker;
 
 // ─────────────────────────────────────────────────────────────────────────
 // Research themes

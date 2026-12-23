@@ -23,6 +23,14 @@ function AskAI({ lang = "ja" }) {
   const panelRef = React.useRef(null);
   const btnRef   = React.useRef(null);
 
+  // 最初の画面を過ぎたか。縦長の画面では、過ぎるまで出さない（文に重なるため。style.css の .askai）
+  const [past, setPast] = React.useState(false);
+  React.useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setPast(!e.isIntersecting), { rootMargin: "0px 0px -50% 0px" });
+    io.observe(document.getElementById("home"));
+    return () => io.disconnect();
+  }, []);
+
   // 開いている間だけ: Esc と外側クリックで閉じる
   React.useEffect(() => {
     if (!open) return;
@@ -92,7 +100,7 @@ function AskAI({ lang = "ja" }) {
   const href = (tpl) => tpl.replace("{q}", encodeURIComponent(buildPrompt()));
 
   return (
-    <div className="askai">
+    <div className={"askai" + (past || open ? " is-past" : "")}>
       {open && (
         <div className="askai__panel" role="dialog" aria-label={T.title}
              ref={panelRef} tabIndex={-1}>

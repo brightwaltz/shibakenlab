@@ -26,6 +26,23 @@ I work on user-sovereign personal data and individually-optimized support servic
 
 Active in parallel as pianist/composer “brightwaltz” — credits include works by Yoichi Ochiai, official films by Japan's Ministry of the Environment and Niigata Prefecture, and several published games. In 2026, brightwaltz composed the music for Rio Nakada's immersive XR work “Nox”, an official selection of the Venice Immersive Competition at the 83rd Venice International Film Festival.
 
+## 研究方針の要約 / Our approach in brief
+
+あなたを理解し、暮らしに溶け込むAIを、研究する。
+We research AI that understands you and blends into everyday life.
+
+- なぜなら、同じ AI でも人が違えば支えるところが違うから。（個人最適化）
+  Because the same AI has to support different people in different ways. (Individual optimization)
+- だから、学校・介護・地域の現場で使う人と一緒に作って確かめる。（現場の研究）
+  So we build and test it with the people who use it, in schools, care and communities. (Research in the field)
+- ただし、データは本人の手元に置き、渡す物は本人が決める。（本人主権）
+  But your data stays in your hands. You decide what goes to whom. (User-sovereign data)
+- そのために、AI が勧める理由を記録のつながりで見せる。（見える思考）
+  That is why it shows the reason for each suggestion, as links between your records. (Visible reasoning)
+
+トップページでは、この方針を 5 人の架空の例（学習計画・子育ての相談・買い物・住まい・見分け方の学習）で説明しています。もとになった研究は、下の「進行中のプロジェクト」にあります。
+The home page explains this with five fictional people (study planning, parenting support, shopping, the home, telling corals apart). The research behind them is listed under Active projects.
+
 ## 研究方針 / Our approach
 
 柴田研究室では、社会に存在する多様なサービス（福祉サービスや教育サービスなど）を、ソフトウェアの力でアップデートするための研究に取り組んでいます。近年の ICT の進展によって、多様で大量のパーソナルデータ（個人に関する情報）を柔軟に扱えるようになったことから、人と環境に最適化した、現場で役立つ支援サービスの研究開発を進めています。
@@ -151,22 +168,9 @@ https://researchmap.jp/brightwaltz
 - チャットボット口調 — 比較分析 (Chatbot tone — analytical study) — 2025
 - 次世代 AI 子育て支援システム — 仕組み (Next-gen AI parenting support — architecture) — 2025
 
-## トップページの図解 / The interactive diagram on the home page
-
-トップの第一画面は、研究の主張を文章ではなく動く機構として置いた図解です。
-中心が本人、それを囲む境界の内側に暮らしのデータ断片（学び / 暮らし / からだ / 会話 / 予定）が漂い、
-小さな AI が訪問者のカーソルを追って断片を理解し、理解した断片の間に構造が残ります。
-周縁の支援サービス（教育 / 介護 / 地域）を選ぶと境界に同意のゲートが開き、
-要約が一粒だけ外へ出て支援が返ります。
-学習内容はサーバへ送られず、訪問者のブラウザ (localStorage) にだけ保存され、「忘れる」で消去できます。
-
-The home page runs the lab's argument instead of describing it: you at the centre, a boundary you set,
-fragments of everyday data inside it, a small AI that follows your pointer and leaves a graph behind,
-and a consent gate through which only a summary ever leaves. Nothing is sent to a server —
-what it learns is stored in the visitor's browser alone and can be erased at any time.
-
 ## 最近の更新 / Recent updates
 
+- 2026-12-24 — トップページを、研究方針が読める「グラフ文書」にしました / The home page now reads as a graph document.
 - 2026-12-10 — サンゴの共同研究サイトを公開しました / The coral research site is open.
 - 2026-09-08 — トップの図解に「この図について」を追加しました / The hero diagram can now explain itself.
 - 2026-09-06 — トップページを、触って確かめられる図解に刷新しました / A new home page you can touch and check.
