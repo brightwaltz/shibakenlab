@@ -5,11 +5,24 @@
    card on the page can light up the matching theme + its neighborhood.
    ─────────────────────────────────────────────────────────────────────────── */
 
-function ResearchMap() {
+// 飛んだ先のカードを短く縁取り、どこへ着いたかを示す（図の点・方針の節のリンクから使う）。
+// 遠くへ滑っていく間に消えないよう、画面に入ってから始める。
+function flashCard(el) {
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    el.classList.add("is-flash");
+    window.setTimeout(() => el.classList.remove("is-flash"), 1400);
+  }, { rootMargin: "0px 0px -30% 0px" });
+  io.observe(el);
+}
+window.flashCard = flashCard;
+
+function ResearchMap({ lang }) {
+  const i = window.LAB_I18N[lang].sections.map;
   const wrap = React.useRef(null);
   const svgRef = React.useRef(null);
   const tipRef = React.useRef(null);
-  const apiRef = React.useRef({});
 
   React.useEffect(() => {
     const data = window.LAB_GRAPH;
@@ -57,10 +70,18 @@ function ResearchMap() {
     //     hover, eliminating the dense label collisions in the static view.
     nodeSel.append("text")
       .attr("class", "map-node__label")
-      .text((d) => d.label)
+      .text((d) => d[lang])
       .attr("text-anchor", (d) => d.group === "theme" ? "middle" : "start")
       .attr("x", (d) => d.group === "theme" ? 0 : radius(d.group) + 8)
       .attr("y", (d) => d.group === "theme" ? -(radius(d.group) + 10) : 4);
+
+    // テーマは名前が読めるように、ほかの点より手前に描く。
+    // d.half は名前の幅の半分（日英の長い方）。端で切れないように使う
+    nodeSel.filter((d) => d.group === "theme").raise().select("text").each(function (d) {
+      const width = (text) => { this.textContent = text; return this.getComputedTextLength(); };
+      d.half = Math.max(width(d.ja), width(d.en)) / 2 + 10;
+      this.textContent = d[lang];
+    });
 
     const sim = d3.forceSimulation(data.nodes)
       .force("link", d3.forceLink(data.links).id((d) => d.id).distance((l) => {
@@ -76,9 +97,11 @@ function ResearchMap() {
 
     sim.on("tick", () => {
       // Clamp node positions inside the SVG so labels don't escape the wrap.
+      // テーマの名前は点の中央にそろうので、長い方の言語の幅の半分だけ内側に留める。
       const pad = 60;
       data.nodes.forEach((d) => {
-        d.x = Math.max(pad, Math.min(W - pad, d.x));
+        const padX = d.group === "theme" ? Math.max(pad, d.half) : pad;
+        d.x = Math.max(padX, Math.min(W - padX, d.x));
         d.y = Math.max(pad, Math.min(H - pad, d.y));
       });
       linkSel
@@ -123,17 +146,10 @@ function ResearchMap() {
     //   project → the matching project card (data-project-id="<id>")
     //   keyword → the Research section header (no specific card)
     //   paper   → the Publications section (papers live there)
-    // A brief .is-flash class is added to the destination card so the user
-    // gets a visual cue about where they landed.
-    const flash = (el) => {
-      if (!el) return;
-      el.classList.add("is-flash");
-      window.setTimeout(() => el.classList.remove("is-flash"), 1400);
-    };
     const scrollToTarget = (targetEl, opts = { block: "center" }) => {
       if (!targetEl) return;
       targetEl.scrollIntoView({ behavior: "smooth", ...opts });
-      flash(targetEl);
+      flashCard(targetEl);
     };
 
     nodeSel.on("click", (event, d) => {
@@ -171,7 +187,6 @@ function ResearchMap() {
         !(l.source.id === themeId || l.target.id === themeId));
     };
     window.__themeMapHighlight = focusByThemeId;
-    apiRef.current.focus = focusByThemeId;
 
     // Resize
     const onResize = () => {
@@ -189,13 +204,18 @@ function ResearchMap() {
     };
   }, []);
 
+  // 言語を切り替えたら、並びはそのままで名前だけ替える
+  React.useEffect(() => {
+    if (window.d3) window.d3.select(svgRef.current).selectAll(".map-node__label").text((d) => d[lang]);
+  }, [lang]);
+
   return (
     <div className="map-wrap glass" ref={wrap}>
-      <svg ref={svgRef} role="img" aria-label="Research map"></svg>
+      <svg ref={svgRef} role="img" aria-label={i.aria}></svg>
       <div className="map-legend">
-        <span><i className="dot" style={{ background: "var(--c-a2)" }}></i>Theme</span>
-        <span><i className="dot" style={{ background: "var(--c-a1)" }}></i>Keyword</span>
-        <span><i className="dot" style={{ background: "var(--c-a3)" }}></i>Paper / Project</span>
+        <span><i className="dot" style={{ background: "var(--c-a2)" }}></i>{i.legend.theme}</span>
+        <span><i className="dot" style={{ background: "var(--c-a1)" }}></i>{i.legend.keyword}</span>
+        <span><i className="dot" style={{ background: "var(--c-a3)" }}></i>{i.legend.work}</span>
       </div>
       <div className="map-hint" ref={tipRef} data-i18n="sections.map.hint"></div>
     </div>

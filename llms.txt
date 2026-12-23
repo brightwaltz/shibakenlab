@@ -28,31 +28,31 @@ Active in parallel as pianist/composer “brightwaltz” — credits include wor
 
 ## 研究テーマ / Research themes
 
-### T1. Personal Data & Personal AI
+### T1. パーソナルデータとパーソナル AI
 - 一言 / In one line: 分散 PDS と SLM が、本人に専属する。 — Decentralized PDS + small LMs, owned by the user.
 - 分散型パーソナルデータストア（PDS）に基づく個人最適化型支援サービス。本人同意とガバナンス、小規模言語モデルを核としたパーソナル AI（PAI）の社会実装設計。
 - Individually-optimized services on top of distributed Personal Data Stores. Consent, governance and small language models combined into Personal AI agents fielded in real contexts.
 - Keywords: PDS, PAI, Consent, Privacy-by-Design, SLM
 
-### T2. Graph-Document
+### T2. グラフ文書
 - 一言 / In one line: 考えを構造化し、再利用可能にする。 — Structured thinking that survives copy-paste.
 - グラフ文書の協働編集による思考の可視化と再利用。学習・研修・社内ナレッジでの構造化、RAG 入出力の品質設計を扱う。
 - Collaborative graph-document authoring as a substrate for visible reasoning and reuse — applied to education, training, and the I/O quality of retrieval-augmented generation.
 - Keywords: Graph, Collaboration, Critical Thinking, RAG
 
-### T3. Learning Support
+### T3. 学習支援
 - 一言 / In one line: 「いつ・何を」を、本人と設計する。 — Designing the “when” and “what” with the learner.
 - 大学教育・社会人学び直しのための学習支援。生成 AI を組み込んだ授業デザイン、LLM × 個人特性 × カレンダーの統合による学習計画支援。
 - Learning support for higher and recurrent education. Class design with generative AI in the loop; LLM × personal traits × external calendar for individualized planning.
 - Keywords: Higher Ed, Recurrent, LLM-in-the-loop, Evaluation
 
-### T4. Multimodal Sensing
+### T4. マルチモーダルセンシング
 - 一言 / In one line: 現場に馴染む、軽い計測。 — Light-weight observation that fits the field.
 - 音・映像・行動データなど多視点観察から状態理解と評価を行う。LiDAR や XR デバイスによる在宅環境の 3 次元化と空間センシング、エンゲージメント評価、認知症ケアでの多職種連携支援。
 - Multi-perspective observation across audio, video and behavior. LiDAR- and XR-based 3-D in-home modeling and spatial sensing, engagement evaluation, and multidisciplinary support for dementia care.
 - Keywords: LiDAR, XR, Engagement, Aging Society, Dementia
 
-### T5. Service Informatics & HCI
+### T5. サービス情報学と HCI
 - 一言 / In one line: 技術と現場をつなぐ、サービス設計。 — Service design that connects tech to the field.
 - Web & サービス情報学、ヒューマンインタフェース。鍼灸院での症例 DB、ゲームセンター向け対話 AI、企業マッチング RAG など、現場ドメインへの実装。
 - Web & service informatics with HCI. Field implementations include a case-record DB for acupuncture clinics, conversational AI for arcades, and RAG-based matching for enterprises.
@@ -60,12 +60,24 @@ Active in parallel as pianist/composer “brightwaltz” — credits include wor
 
 ## 進行中のプロジェクト / Active projects
 
+- **個人に合わせた学習計画の支援** (Study planning for each learner) — 2025 年度 卒業研究 / Graduation research, FY2025
+  得意・不得意や集中しやすい時間帯などの個人特性と、カレンダーの予定を LLM が合わせて読み、「いつ、何をするか」を具体的な時間帯まで提案するシステム。
+  An LLM reads personal traits, such as strengths and hours of best focus, together with the calendar, and proposes what to do and when, down to the time slot.
+- **パーソナル情報を活用した対話型の子育て支援** (Conversational parenting support using personal information) — 関連団体と連携 / With partner organizations
+  子どもの年齢や通っている園など、個別の状況に合わせた回答を 24 時間提供する対話型 AI システム。個人情報を守るため、ローカル LLM と RAG で実装。
+  A conversational AI that answers around the clock according to each family's situation, such as the child's age and nursery. To protect personal information it runs on a local LLM with RAG.
+- **視覚障害者向けの買い物支援アプリ** (Shopping support for people with visual impairments) — 当事者の方々と連携 / With people who have visual impairments
+  店内での商品の購入を、物体認識（YOLO）と音声案内で支援するアプリ。買い物の前に、在庫の確認と買い物リストづくりを音声の対話だけで行う「LisTalk」も開発。
+  An app that supports in-store shopping with object recognition (YOLO) and voice guidance. We also built LisTalk, which checks what is at home and makes the shopping list by voice alone.
+- **VR と AI を活用した、作業療法士のための住空間評価支援** (Home assessment for occupational therapists with VR and AI) — 作業療法士の大学教員と共同研究 / Joint research with an occupational-therapy faculty member
+  LiDAR で 3D モデル化した住空間を VR で体験し、見ている場所について AI とマルチモーダルに対話できる支援ツールを開発。
+  A support tool for exploring a LiDAR-scanned home in VR while talking with a multimodal AI about what is in view.
 - **マルチモーダルセンシングによる人的資本エンゲージメント評価** (Engagement assessment via multimodal sensing for human-capital visualization) — 株式会社 HEROIC 共同研究 / Joint research with HEROIC, Inc.
   企業の競争力と持続成長の源泉となる「人的資本」のエンゲージメントを、生体・行動・環境センシング情報から定量評価する手法を開発。人材戦略や投資判断に活用できる新しいフレームワークの構築を目指す。
   Develops a method to quantitatively assess the engagement of human capital — a key driver of corporate competitiveness — by combining biometric, behavioral and environmental sensing into a single framework usable for HR strategy and investment decisions.
-- **サンゴ養殖支援サービスアプリの開発** (Coral aquaculture support app) — 玉川学園サンゴ研究部 連携 / with Tamagawa Coral Research Club
-  新入部員や学生がサンゴの飼育・養殖を理解しやすくするための教育支援アプリ。飼育過程を学べるアニメーション生成 AI、長文から音声ポッドキャストを生成する仕組み、対話型 AI による Q&A サポートを組み合わせる。
-  An educational app that helps new club members and students get into coral husbandry — combining generative animation, long-form-text-to-podcast synthesis, and a conversational AI Q&A assistant.
+- **サンゴ養殖支援サービスアプリの開発** (Coral aquaculture support app) — 玉川学園中学部 サンゴ研究部と連携 / With the Tamagawa Gakuen Coral Research Club
+  沖縄県伊江島のサンゴを学園の水槽で育てる部員と一緒に、育成の記録とサンゴの学びを支える研究。写真から種を推定し、その根拠を示しながら見分け方を学べるアプリや、スマートフォンの LiDAR で 1 株ずつ 3D に記録する方法を作っている。
+  With club members who raise corals from Ie Island, Okinawa, in the school's tanks, we support growth records and learning: an app that suggests the species from a photo and shows the evidence, and a way to record each colony in 3D with a smartphone's LiDAR.
 - **「さわるかたち みるかたち」展** (“Forms to Touch, Forms to See” exhibition) — 東京藝術大学 × 萩 × 筑波技術大学 × 玉川大学（2026） / Tokyo Univ. of the Arts × Hagi × Tsukuba Tech × Tamagawa (2026)
   地域中核事業 J-PEAKS「視覚・聴覚障がい × AI × アート」の一環として、山口県・萩市の明倫学舎で開催された展覧会に協力者として参画。3D プリント・センシングを用いた触れる造形を通じ、萩焼の新たな可能性と多様な人々のつながりを探った（2026.3.29–4.29）。
   Joined as a collaborator in the J-PEAKS regional initiative “Accessibility × AI × Art” exhibition at Meirin Gakusha, Hagi. Through 3D-printed and sensor-driven tactile pieces, the project explored new dimensions of Hagi-yaki ceramics with a diverse audience (29 Mar – 29 Apr 2026).
@@ -122,6 +134,7 @@ what it learns is stored in the visitor's browser alone and can be erased at any
 
 ## 最近の更新 / Recent updates
 
+- 2026-12-10 — サンゴの共同研究サイトを公開しました / The coral research site is open.
 - 2026-09-08 — トップの図解に「この図について」を追加しました / The hero diagram can now explain itself.
 - 2026-09-06 — トップページを、触って確かめられる図解に刷新しました / A new home page you can touch and check.
 - 2026-05-27 — 研究室公式サイトを公開しました / The lab website is now live.
@@ -131,7 +144,7 @@ what it learns is stored in the visitor's browser alone and can be erased at any
 - 〒194-8610 東京都町田市玉川学園 6-1-1
 - 玉川大学 STREAM Hall2019
 - 小田急線「玉川学園前」駅 徒歩約 15 分
-- 訪問の前にコンタクトからご一報ください。 / Please contact ahead before visiting.
+- 訪問の前に、お問い合わせからご一報ください。 / Please contact ahead before visiting.
 
 ## Links
 

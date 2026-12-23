@@ -192,7 +192,7 @@ function About({ lang }) {
             }}
           >
             {lang === "ja"
-              ? "卒業研究や共同研究に興味のある学生・社会人の方は、Contact からご相談ください。"
+              ? "卒業研究や共同研究に興味のある学生・社会人の方は、お問い合わせからご相談ください。"
               : "Students and external collaborators interested in joint work: please reach out via the Contact section below."}
           </p>
         </div>
@@ -203,98 +203,37 @@ function About({ lang }) {
 window.About = About;
 
 // ─────────────────────────────────────────────────────────────────────────
-// Manifesto — three principles delivered as a sticky horizontal sequence
+// Policy — 研究方針。3 つの原則を、その方針で進めている研究と並べて置く
 // ─────────────────────────────────────────────────────────────────────────
-function Manifesto({ lang }) {
-  const i = t(lang).sections.manifesto;
-  const wrapRef = React.useRef(null);
-  const [progress, setProgress] = React.useState(0);   // 0..(items.length-1)
-
-  React.useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    const items = i.items.length;
-    const onScroll = () => {
-      const rect = wrap.getBoundingClientRect();
-      const vp = window.innerHeight;
-      // Sticky stage is `vp` tall; total scroll length = items * vp + extra.
-      // We compute how far into the wrapper we are (0 at top, 1 at end of stage).
-      const total = wrap.offsetHeight - vp;
-      if (total <= 0) return;
-      const into = Math.min(total, Math.max(0, -rect.top));
-      const t = into / total;          // 0..1
-      // Domain is [0, items-1] so the last card lands at offset=0 (centered).
-      setProgress(t * (items - 1));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [i.items.length]);
-
-  const active = Math.min(i.items.length - 1, Math.floor(progress + 0.0001));
-
+function Policy({ lang }) {
+  const i = t(lang).sections.policy;
   return (
-    <section id="manifesto" className="manifesto" ref={wrapRef}
-             style={{ "--m-len": i.items.length }}>
-      <div className="manifesto__rule" aria-hidden="true"></div>
-
-      <div className="manifesto__stage">
-        <div className="manifesto__head">
-          <span className="manifesto__kicker">{i.kicker}</span>
-          <span className="manifesto__count">
-            <em>{String(Math.min(active + 1, i.items.length)).padStart(2, "0")}</em>
-            <span> / {String(i.items.length).padStart(2, "0")}</span>
-          </span>
+    <section id="policy" className="section policy">
+      <div className="policy__head reveal">
+        <div>
+          <div className="section__kicker">{i.kicker}</div>
+          <h2 className="section__title">{i.title}</h2>
         </div>
-
-        <div className="manifesto__viewport">
-          {i.items.map((it, idx) => {
-            const offset = idx - progress;        // -2..+2 range
-            // Translate ~110% of card width so adjacent cards don't overlap
-            // when both are partially visible; fade with a soft cosine so
-            // there's always something readable on screen.
-            const tx = offset * 110;
-            const fade = Math.max(0, 1 - Math.abs(offset) * 0.85);
-            const blurAmt = Math.min(6, Math.abs(offset) * 5);
-            const cardStyle = {
-              transform: `translate3d(${tx}%, 0, 0)`,
-              opacity: fade,
-              filter: blurAmt > 0.1 ? `blur(${blurAmt}px)` : "none",
-              pointerEvents: Math.abs(offset) < 0.4 ? "auto" : "none",
-            };
-            return (
-              <article key={it.no} className="manifesto__card" style={cardStyle}>
-                <div className="manifesto__no">{it.no}</div>
-                <h3 className="manifesto__title">{it.title}</h3>
-                <p className="manifesto__body">{it.body}</p>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="manifesto__nav" aria-hidden="true">
-          {i.items.map((it, idx) => {
-            // Dot N fills when the scroll progress reaches card N.
-            const fill = Math.max(0, Math.min(1, progress + 1 - idx));
-            return (
-              <div key={it.no}
-                   className={`manifesto__dot ${idx === active ? "is-active" : ""}`}>
-                <div className="manifesto__dotfill"
-                     style={{ transform: `scaleX(${fill})` }}>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <p className="policy__lead">{i.lead}</p>
+      </div>
+      <div className="policy__list">
+        {i.items.map((it) => (
+          <article key={it.id} className="policy__item reveal" data-principle={it.id}>
+            <h3 className="policy__title">{it.title}</h3>
+            <p className="policy__body">{it.body}</p>
+            <div className="policy__works">
+              <p className="policy__label" id={`policy-${it.id}`}>{i.worksLabel}</p>
+              <ul aria-labelledby={`policy-${it.id}`}>
+                {it.works.map((w) => <li key={w.href}><a href={w.href}>{w.t}</a></li>)}
+              </ul>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
 }
-window.Manifesto = Manifesto;
+window.Policy = Policy;
 
 // ─────────────────────────────────────────────────────────────────────────
 // Keyword ticker — "Now exploring" belt that scrolls under the hero
@@ -360,7 +299,7 @@ function ResearchThemes({ lang }) {
 
       <div className="themes">
         {/* Feature card — Personal AI gets a wider footprint + diagram */}
-        <article data-theme-id={feature.id} className="theme theme--feature glass reveal"
+        <article id={`t-${feature.id}`} data-theme-id={feature.id} className="theme theme--feature glass reveal"
                  onMouseEnter={onThemeHoverEnter(feature.id)}
                  onMouseLeave={onThemeHoverLeave}>
           <div className="theme__feature-text">
@@ -378,7 +317,7 @@ function ResearchThemes({ lang }) {
 
         {/* Remaining themes — regular grid */}
         {rest.map((th, idx) => (
-          <article key={th.id} data-theme-id={th.id} className="theme glass reveal" data-d={(idx % 4) + 1}
+          <article key={th.id} id={`t-${th.id}`} data-theme-id={th.id} className="theme glass reveal" data-d={(idx % 4) + 1}
                    onMouseEnter={onThemeHoverEnter(th.id)}
                    onMouseLeave={onThemeHoverLeave}>
             <div className="theme__no">{th.no}</div>
@@ -393,49 +332,54 @@ function ResearchThemes({ lang }) {
         ))}
       </div>
 
-      {projects.length > 0 && (
-        <>
-          <div className="proj-list__head reveal">
-            <h3 className="proj-list__title">
-              {lang === "ja" ? "進行中の研究プロジェクト" : "Active projects"}
-            </h3>
-            <p className="proj-list__sub">
-              {lang === "ja"
-                ? "上記 5 テーマを軸に、企業・地域・学内連携で進めている取り組み。"
-                : "Concrete projects we're pursuing with partners, communities and within the university — all aligned to the five threads above."}
-            </p>
+      <div className="proj-list__head reveal">
+        <h3 className="proj-list__title">{i.projects}</h3>
+        <p className="proj-list__sub">{i.projectsSub}</p>
+      </div>
+      {window.LAB_PILLARS.map((pl) => (
+        <div key={pl.id} className="pillar" data-pillar={pl.id}>
+          <div className="pillar__head reveal">
+            <h3 className="pillar__title">{pl[lang].title}</h3>
+            <p className="pillar__sub">{pl[lang].sub}</p>
           </div>
-          <div className="proj-list">
-            {projects.map((p, idx) => (
-              <article
-                key={p.id}
-                data-project-id={`p-${p.id}`}
-                className="proj-item glass reveal"
-                data-d={(idx % 4) + 1}
-              >
-                <div className="proj-item__partner">
-                  {lang === "ja" ? p.partnerJa : p.partnerEn}
-                </div>
-                <h4 className="proj-item__title">
-                  {lang === "ja" ? p.titleJa : p.titleEn}
-                </h4>
-                <p className="proj-item__body">
-                  {lang === "ja" ? p.bodyJa : p.bodyEn}
-                </p>
-                {p.kw && p.kw.length > 0 && (
-                  <div className="proj-item__kw">
-                    {p.kw.map((k) => <span key={k}>{k}</span>)}
-                  </div>
-                )}
-              </article>
+          <div className="pillar__list">
+            {projects.filter((p) => p.pillar === pl.id).map((p) => (
+              <ProjectItem key={p.id} p={p} lang={lang} />
             ))}
           </div>
-        </>
-      )}
+        </div>
+      ))}
     </section>
   );
 }
 window.ResearchThemes = ResearchThemes;
+
+// 研究プロジェクト 1 件。左に題と相手、右に中身。
+function ProjectItem({ p, lang }) {
+  const ja = lang === "ja";
+  return (
+    <article id={`p-${p.id}`} data-project-id={`p-${p.id}`} className="proj-item reveal">
+      <div>
+        <h4 className="proj-item__title">{ja ? p.titleJa : p.titleEn}</h4>
+        <p className="proj-item__partner">{ja ? p.partnerJa : p.partnerEn}</p>
+      </div>
+      <div>
+        <p className="proj-item__body">{ja ? p.bodyJa : p.bodyEn}</p>
+        <p className="proj-item__kw">{p.kw.join(" / ")}</p>
+        {(p.links || []).map((l) => (
+          <a key={l.hrefJa} className="text-link" href={ja ? l.hrefJa : l.hrefEn} target="_blank" rel="noopener noreferrer">
+            {ja ? l.ja : l.en} <Icon name="external" />
+          </a>
+        ))}
+        {p.figure && (
+          <button type="button" className="text-link" onClick={() => window.openFigure(p.figure)}>
+            {t(lang).sections.research.figure}
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
 
 // Tiny inline diagram for the Personal AI feature card.
 //   user (person) ─ PDS (distributed dots) ─ SLM agent ─ services
@@ -534,7 +478,7 @@ function MapSectionWrap({ lang }) {
         </div>
         <p className="section__sub">{i.hint}</p>
       </div>
-      <div className="reveal"><RM /></div>
+      <div className="reveal"><RM lang={lang} /></div>
     </section>
   );
 }
@@ -560,6 +504,11 @@ function Gallery({ lang }) {
       map.set(it.year, arr);
     });
     return [...map.entries()].sort((a, b) => b[0] - a[0]);
+  }, [items]);
+
+  // 研究の一覧の「図を見る」から、同じ図を開く（ファイル名で指定）
+  React.useEffect(() => {
+    window.openFigure = (file) => setOpen(items.findIndex((it) => it.src.endsWith("/" + file)));
   }, [items]);
 
   React.useEffect(() => {
@@ -855,8 +804,8 @@ function News({ lang }) {
         </div>
         <p className="section__sub">
           {lang === "ja"
-            ? "サイト・研究室の更新情報。Markdown で執筆し、GitHub にコミットして公開しています。"
-            : "Site and lab updates. Authored in Markdown, committed to GitHub."}
+            ? "サイトと研究室の更新情報です。"
+            : "Site and lab updates."}
         </p>
       </div>
 
@@ -867,6 +816,11 @@ function News({ lang }) {
             <div>
               <h3 className="news-title">{lang === "ja" ? n.titleJa : n.titleEn}</h3>
               <p className="news-body">{lang === "ja" ? n.bodyJa : n.bodyEn}</p>
+              {n.link && (
+                <a className="text-link" href={lang === "ja" ? n.link.hrefJa : n.link.hrefEn} target="_blank" rel="noopener noreferrer">
+                  {n.link[lang]} <Icon name="external" />
+                </a>
+              )}
               <div className="news-tags">
                 {n.tags.map((tg) => <span key={tg}>#{tg}</span>)}
               </div>
@@ -913,26 +867,18 @@ window.Contact = Contact;
 function Footer({ lang }) {
   const f = t(lang).foot;
   const i = t(lang).nav;
-  const lastUpdated = "2026-05-28";
+  const lastUpdated = window.LAB_NEWS[0].date;
   const groups = [
     {
       heading: lang === "ja" ? "サイト内" : "Site",
-      links: [
-        { id: "about", label: i.about },
-        { id: "research", label: i.research },
-        { id: "map", label: i.map },
-        { id: "gallery", label: i.gallery },
-        { id: "publications", label: i.publications },
-        { id: "access", label: i.access },
-        { id: "news", label: i.news },
-        { id: "contact", label: lang === "ja" ? "コンタクト" : "Contact" },
-      ],
+      links: window.LAB_SECTIONS.map((id) => ({ id, label: i[id] })),
     },
     {
       heading: lang === "ja" ? "外部リンク" : "External",
       links: [
         { href: "https://www.tamagawa.ac.jp/college_of_engineering/teachers/detail/209shibata.html", label: lang === "ja" ? "玉川大学 公式" : "Tamagawa University", external: true },
         { href: "https://researchmap.jp/brightwaltz", label: "researchmap", external: true },
+        { href: lang === "ja" ? "https://brightwaltz.github.io/coral/" : "https://brightwaltz.github.io/coral/en.html", label: lang === "ja" ? "サンゴの共同研究" : "Coral research", external: true },
         { href: "https://brightwaltz.github.io/portfolio/", label: "Portfolio", external: true },
         { href: "https://brightwaltz.mystrikingly.com/", label: "Strikingly", external: true },
         // AI 向け要約。クローラが辿れるよう、見える場所に置く

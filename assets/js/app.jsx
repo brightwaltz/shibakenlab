@@ -52,8 +52,6 @@ function BrandMark() {
   );
 }
 
-const NAV_IDS = ["about", "research", "map", "gallery", "publications", "access", "news", "contact"];
-
 function Nav({ lang, setLang }) {
   const i = I18N[lang].nav;
   const [atTop, setAtTop] = React.useState(true);
@@ -79,9 +77,6 @@ function Nav({ lang, setLang }) {
       wide.removeEventListener("change", onWide);
     };
   }, [open]);
-  const link = (id, label) => (
-    <a href={`#${id}`} key={id}>{label}</a>
-  );
   return (
     <>
     <header className="nav" data-at-top={atTop}>
@@ -90,14 +85,7 @@ function Nav({ lang, setLang }) {
         <span>{lang === "ja" ? "サービス情報学研究室" : "Service Informatics Lab"}</span>
       </a>
       <nav className="nav__menu">
-        {link("about",        i.about)}
-        {link("research",     i.research)}
-        {link("map",          i.map)}
-        {link("gallery",      i.gallery)}
-        {link("publications", i.publications)}
-        {link("access",       i.access)}
-        {link("news",         i.news)}
-        {link("contact",      i.contact)}
+        {window.LAB_SECTIONS.map((id) => <a href={`#${id}`} key={id}>{i[id]}</a>)}
       </nav>
       <div className="nav__lang" role="group" aria-label={I18N[lang].aria.langtoggle}>
         <button aria-pressed={lang === "ja"} onClick={() => setLang("ja")}
@@ -118,7 +106,7 @@ function Nav({ lang, setLang }) {
     <div id="nav-panel" className="nav__panel" data-open={open}
          onClick={(e) => { if (e.target.closest("a")) setOpen(false); }}>
       <nav aria-label={lang === "ja" ? "ページ内の目次" : "On this page"}>
-        {NAV_IDS.map((id, idx) => (
+        {window.LAB_SECTIONS.map((id, idx) => (
           <a href={`#${id}`} key={id} style={{ "--i": idx }}>{i[id]}</a>
         ))}
       </nav>
@@ -388,8 +376,10 @@ function App() {
       const target = document.getElementById(id);
       if (!target) return;
       e.preventDefault();
-      const y = target.getBoundingClientRect().top + window.scrollY - 64;
+      const card = target.matches("[data-project-id], [data-theme-id]");
+      const y = target.getBoundingClientRect().top + window.scrollY - (card ? 96 : 64);
       window.scrollTo({ top: y, behavior: "smooth" });
+      if (card) window.flashCard(target);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
@@ -408,12 +398,12 @@ function App() {
       <Nav lang={lang} setLang={setLang} />
       <HeroSection lang={lang} mode={tw.heroMode} />
       <window.KeywordTicker lang={lang} />
-      <About lang={lang} />
-      <window.Manifesto lang={lang} />
+      <window.Policy lang={lang} />
       <ResearchThemes lang={lang} />
       <MapSection lang={lang} />
       <Gallery lang={lang} />
       <Publications lang={lang} />
+      <About lang={lang} />
       <Access lang={lang} />
       <News lang={lang} />
       <Contact lang={lang} />

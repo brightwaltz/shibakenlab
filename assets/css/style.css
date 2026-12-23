@@ -635,6 +635,12 @@ button { font: inherit; color: inherit; }
   font-size: var(--type-h2); letter-spacing: -0.005em; line-height: 1.08;
   margin: 12px 0 0; font-weight: 600; text-wrap: balance;
 }
+/* 日本語の見出しは語の途中で折らない。文節で折れるブラウザはそれに任せ、
+   ほかは「、」と空白の後だけで折る（入りきらないときだけ途中で折る）。 */
+:is(.section__title, .policy__title, .theme__title, .pillar__title, .pillar__sub, .proj-item__title,
+    .news-title, .pub-card__title):lang(ja) {
+  word-break: keep-all; word-break: auto-phrase; overflow-wrap: anywhere;
+}
 /* Short JA titles (e.g. 「業績」, 「更新情報」) look weak at default scale;
    bump them up so they hold the page. */
 .section__title:not(:has(*)):lang(ja) { font-size: clamp(32px, 4.4vw, 56px); }
@@ -754,128 +760,37 @@ button { font: inherit; color: inherit; }
   background: var(--c-ink-3);
 }
 
-/* ── Manifesto (sticky horizontal sequence of 3 principles) ───────────────── */
-.manifesto {
-  position: relative;
-  /* Tall wrapper enables sticky-scroll behavior.
-     stage = 100vh, each transition adds 80vh of scroll space,
-     plus 30vh tail so card 3 has time to settle at center. */
-  height: calc(100vh + (var(--m-len, 3) - 1) * 80vh + 30vh);
-  padding: 0 var(--pad-x);
+/* ── Policy（研究方針）：1 行に 1 つの原則。題・考え方・その方針で進めている研究 ── */
+.policy__head {
+  display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px clamp(28px, 5vw, 80px);
+  align-items: start; margin-bottom: clamp(36px, 5vw, 64px);
 }
-.manifesto__rule {
-  position: absolute; left: var(--pad-x); right: var(--pad-x); top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--c-line), transparent);
+.policy__lead {
+  margin: 0; max-width: 42em;
+  font-size: clamp(16px, 1.3vw, 19px); line-height: 1.9; text-wrap: pretty;
 }
-.manifesto__stage {
-  position: sticky; top: 0; height: 100vh;
-  display: flex; flex-direction: column; justify-content: center;
-  overflow: hidden;
+.policy__item {
+  display: grid; grid-template-columns: 1fr 1fr 0.9fr; gap: 16px clamp(28px, 4vw, 64px);
+  padding: clamp(24px, 2.6vw, 36px) 0;
+  border-top: 1px solid var(--c-line-strong);
 }
-.manifesto__head {
-  display: flex; justify-content: space-between; align-items: baseline;
-  margin-bottom: clamp(24px, 4vh, 56px);
+.policy__item:last-child { border-bottom: 1px solid var(--c-line-strong); }
+.policy__title {
+  margin: 0; font-size: clamp(22px, 2.1vw, 30px); font-weight: 600; line-height: 1.35;
+  letter-spacing: -0.005em; text-wrap: balance;
 }
-.manifesto__kicker {
-  font-size: var(--type-micro); letter-spacing: 0.24em; text-transform: uppercase;
-  color: var(--c-ink-3);
+.policy__body { margin: 0; color: var(--c-ink-2); line-height: 1.85; text-wrap: pretty; }
+.policy__label { margin: 0 0 4px; font-size: var(--type-micro); color: var(--c-ink-3); }
+.policy__works ul { list-style: none; margin: 0; padding: 0; }
+.policy__works a {
+  display: block; padding: 7px 0; line-height: 1.5;
+  text-decoration: underline; text-decoration-color: var(--c-line-strong); text-underline-offset: 4px;
+  transition: text-decoration-color .2s var(--ease-out);
 }
-.manifesto__count {
-  font-variant-numeric: tabular-nums;
-  font-size: var(--type-small); letter-spacing: 0.12em;
-  color: var(--c-ink-3);
-}
-.manifesto__count em {
-  font-style: normal; font-weight: 600;
-  color: var(--c-ink);
-  font-size: clamp(20px, 2.4vw, 28px);
-  margin-right: 4px;
-}
-
-.manifesto__viewport {
-  position: relative;
-  flex: 1;
-  display: grid;
-  place-items: center;
-  /* Cards stack on top of each other; we move them with transform. */
-}
-.manifesto__card {
-  grid-column: 1; grid-row: 1;
-  width: 100%; max-width: 900px;
-  text-align: center;
-  padding: 0 24px;
-  /* No transition — opacity & transform track scroll position directly.
-     A 60Hz scroll already produces smooth motion; a CSS transition on top
-     just lags + restarts on every scroll event. */
-  will-change: transform, opacity;
-}
-.manifesto__no {
-  font-size: clamp(60px, 12vw, 160px); line-height: 1;
-  font-weight: 700; font-variant-numeric: tabular-nums;
-  color: var(--c-ink-3);
-  letter-spacing: -0.04em;
-  margin-bottom: 8px;
-  opacity: 0.32;
-}
-.manifesto__title {
-  font-size: clamp(28px, 4.5vw, 56px);
-  line-height: 1.15; letter-spacing: -0.012em;
-  margin: 0 auto 20px; font-weight: 600;
-  text-wrap: balance;
-  max-width: 18ch;
-}
-.manifesto__body {
-  font-size: clamp(15px, 1.4vw, 19px); line-height: 1.78;
-  color: var(--c-ink-2); margin: 0 auto;
-  text-wrap: pretty;
-  max-width: 52ch;
-}
-
-.manifesto__nav {
-  display: flex; gap: 10px; justify-content: center;
-  margin-top: clamp(24px, 4vh, 48px);
-}
-.manifesto__dot {
-  width: 56px; height: 3px;
-  background: var(--c-line);
-  border-radius: 999px; overflow: hidden;
-  position: relative;
-}
-.manifesto__dotfill {
-  position: absolute; inset: 0;
-  background: var(--c-ui);
-  transform: scaleX(0); transform-origin: 0 50%;
-  transition: transform 0.1s linear;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .manifesto {
-    height: auto;
-    padding: clamp(96px, 12vw, 180px) var(--pad-x);
-  }
-  .manifesto__stage { position: static; height: auto; }
-  .manifesto__viewport { display: flex; flex-direction: column; gap: 48px; }
-  .manifesto__card {
-    transform: none !important; opacity: 1 !important; filter: none !important;
-  }
-  .manifesto__nav { display: none; }
-}
-
+.policy__works a:hover { text-decoration-color: currentColor; }
 @media (max-width: 880px) {
-  .manifesto {
-    height: auto;
-    padding: 96px var(--pad-x);
-  }
-  .manifesto__stage { position: static; height: auto; }
-  .manifesto__count { display: none; }
-  .manifesto__viewport { display: flex; flex-direction: column; gap: 56px; }
-  .manifesto__card {
-    transform: none !important; opacity: 1 !important; filter: none !important;
-    pointer-events: auto !important;
-    padding: 0;
-  }
-  .manifesto__nav { display: none; }
+  .policy__head, .policy__item { grid-template-columns: 1fr; }
+  .policy__works a { padding: 11px 0; }
 }
 
 /* ── Research theme cards ─────────────────────────────────────────────────── */
@@ -971,7 +886,7 @@ button { font: inherit; color: inherit; }
 }
 .map-node circle { transition: transform .25s var(--ease-out), opacity .25s; cursor: pointer; }
 .map-node text { fill: var(--c-ink); font-size: 12px; letter-spacing: 0.02em; pointer-events: none; }
-.map-node--theme text { font-weight: 600; font-size: 12.5px; }
+.map-node--theme text { font-weight: 600; font-size: 12.5px; paint-order: stroke; stroke: var(--c-surface); stroke-width: 5px; stroke-linejoin: round; }
 /* Non-theme labels hidden until the node is hovered; eliminates dense
    collisions in the static view. */
 .map-node:not(.map-node--theme) .map-node__label {
@@ -1609,13 +1524,9 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
   .hero__title { color: #111 !important; }
   .hero__title em { color: #111 !important; background: none !important;
                     -webkit-text-fill-color: #111 !important; }
-  .section, .manifesto, .footer-x { padding: 24px 0 !important; }
-  .manifesto { height: auto !important; }
-  .manifesto__stage { position: static !important; height: auto !important; }
-  .manifesto__viewport { display: flex !important; flex-direction: column; gap: 32px; }
-  .manifesto__card { transform: none !important; opacity: 1 !important; filter: none !important;
-                     text-align: left !important; }
-  .manifesto__no, .gallery-group__year, .contact__big em, .pub-card__title em {
+  .section, .footer-x { padding: 24px 0 !important; }
+  .pillar__head { position: static !important; }
+  .gallery-group__year, .contact__big em, .pub-card__title em {
     background: none !important;
     -webkit-text-fill-color: currentColor !important;
     color: #111 !important;
@@ -1695,50 +1606,41 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
   color: var(--c-ink-3);
   font-size: var(--type-small);
   line-height: 1.6;
-  max-width: 64ch;
+  max-width: 64em; text-wrap: pretty;
 }
-.proj-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(12px, 1.4vw, 18px);
+.pillar {
+  display: grid; grid-template-columns: 1fr 2.6fr; gap: 0 clamp(28px, 4vw, 64px);
+  padding-top: clamp(20px, 2vw, 28px); margin-top: clamp(32px, 4vw, 56px);
+  border-top: 1px solid var(--c-line-strong);
 }
-@media (max-width: 1100px) { .proj-list { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 640px)  { .proj-list { grid-template-columns: 1fr; } }
+.pillar__head { align-self: start; position: sticky; top: 88px; }
+.pillar__title { margin: 0 0 8px; font-size: clamp(20px, 1.6vw, 24px); font-weight: 600; line-height: 1.35; }
+.pillar__sub { margin: 0; color: var(--c-ink-2); font-size: var(--type-small); line-height: 1.7; text-wrap: balance; }
 .proj-item {
-  padding: clamp(16px, 1.8vw, 22px);
-  display: flex; flex-direction: column; gap: 10px;
+  display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px clamp(20px, 2.6vw, 40px);
+  padding: clamp(18px, 1.8vw, 24px) 0;
+  border-bottom: 1px solid var(--c-line);
 }
-.proj-item__partner {
-  font-size: var(--type-micro);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-ink-3);
+.proj-item:first-child { padding-top: 0; }
+.proj-item:last-child { border-bottom: 0; }
+.proj-item__title { margin: 0 0 6px; font-size: clamp(16px, 1.15vw, 18px); font-weight: 600; line-height: 1.5; text-wrap: pretty; }
+.proj-item__partner { margin: 0; font-size: var(--type-small); color: var(--c-ink-2); }
+.proj-item__body { margin: 0; font-size: 14px; color: var(--c-ink-2); line-height: 1.8; text-wrap: pretty; }
+.proj-item__kw { margin: 8px 0 0; font-size: var(--type-micro); color: var(--c-ink-3); }
+@media (max-width: 1000px) {
+  .pillar { grid-template-columns: 1fr; row-gap: 24px; }
+  .pillar__head { position: static; }
 }
-.proj-item__title {
-  margin: 0;
-  font-size: clamp(15px, 1.1vw, 17px);
-  font-weight: 600;
-  line-height: 1.35;
-}
-.proj-item__body {
-  margin: 0;
-  font-size: var(--type-small);
-  color: var(--c-ink-2);
-  line-height: 1.65;
-}
-.proj-item__kw {
-  display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto;
-}
-.proj-item__kw span {
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--c-bg);
-  border: 1px solid var(--c-line);
-  color: var(--c-ink-3);
-}
+@media (max-width: 640px) { .proj-item { grid-template-columns: 1fr; } }
 
+/* 文の流れの中のリンク（外のサイトへ） */
+.text-link {
+  appearance: none; border: 0; background: none; cursor: pointer; margin-right: 20px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 0;
+  font-size: 14px; text-decoration: underline; text-decoration-color: var(--c-line-strong); text-underline-offset: 4px;
+}
+.text-link:hover { text-decoration-color: currentColor; }
+.text-link svg { width: 12px; height: 12px; }
 
 /* ── Flash highlight (used when scrolling from the research map) ──────────── */
 @keyframes flashRing {
