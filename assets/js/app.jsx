@@ -16,6 +16,11 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 // 右下の Tweaks ボタンは、URL に ?tweaks を付けたときだけ出す（訪問者には見せない開発用の道具）。
 const SHOW_TWEAKS = new URLSearchParams(window.location.search).has("tweaks");
 
+// 公開版は、ページの HTML（日本語）を #root に書き込んである（scripts/build-site.mjs）。
+// そのときは作り直さずに引き継ぐので、入場の動きや読んでいる位置が途切れない。
+const rootEl = document.getElementById("root");
+const WRITTEN = !!rootEl.firstElementChild && !SHOW_TWEAKS;
+
 // Apply a palette to the document root (CSS custom properties).
 function applyPalette(id) {
   const p = palettes.find((x) => x.id === id) || palettes[0];
@@ -204,6 +209,9 @@ function savedLang(next) {
     return localStorage.getItem("lab-lang");
   } catch (e) { return null; }
 }
+// 最初の言語：前に選んだもの。無ければ URL の ?lang=en を見る
+const startLang = () =>
+  savedLang() || (new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "ja");
 
 // ── App ─────────────────────────────────────────────────────────────────────
 function App() {
@@ -219,9 +227,9 @@ function App() {
   const News             = window.News;
   const Contact          = window.Contact;
   const Footer           = window.Footer;
-  const [lang, setLangState] = React.useState(() =>
-    savedLang() || (new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ja")
-  );
+  // 書き込まれた HTML を引き継ぐときは、いったん同じ日本語で受け取ってから、選ばれている言語に替える
+  const [lang, setLangState] = React.useState(WRITTEN ? "ja" : startLang);
+  React.useLayoutEffect(() => { setLangState(startLang()); }, []);
   const setLang = (l) => {
     setLangState(l);
     savedLang(l);
@@ -512,5 +520,5 @@ function TweaksTrigger() {
 }
 
 window.App = App;
-const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(<App />);
+if (WRITTEN) ReactDOM.hydrateRoot(rootEl, <App />);
+else ReactDOM.createRoot(rootEl).render(<App />);

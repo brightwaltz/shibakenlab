@@ -7,7 +7,7 @@
    1. index.html が指す CDN のファイルを取り、integrity と照合して assets/vendor/ に置く
    2. JSX を、ブラウザで使うのと同じ Babel・同じ設定で変換しておく（Babel は配らない）
    3. ページを HTML に書き込んでおく（JS の読み込みを待たずに文字と図が見える。
-      JS が届くと app.jsx が同じ中身で描き直し、触れるようになる）
+      JS が届くと app.jsx がそのまま引き継ぎ、触れるようになる）
 
    照合や変換に失敗したら 0 以外で終わる。公開は止まり、前の版が残る。
    ─────────────────────────────────────────────────────────────────────────── */
@@ -73,15 +73,14 @@ Object.assign(box, {
   location: { search: "" },
   localStorage: { getItem: () => null },
   matchMedia: () => ({ matches: false }),
-  document: { getElementById: () => null },
+  document: { getElementById: () => ({}) },
 });
 run(vendor["react.production.min.js"], "react.js");
 run(await fetchVerified(...SERVER), "react-dom-server.js");
 box.ReactDOM = { createRoot: () => ({ render: (el) => { app = el; } }) };
 run(read("assets/js/data.js"), "data.js");
 for (const [src, code] of compiled) run(code, `${src}.js`);
-// 卒業研究の図は 1 枚が数 MB あるので、書き込む HTML では読ませない（JS が描き直すときに、近づいた分だけ読む）
-const page = box.ReactDOMServer.renderToStaticMarkup(app).replace(/ src="(assets\/images\/infographics\/)/g, ' data-src="$1');
+const page = box.ReactDOMServer.renderToString(app);
 if (!/<h1[ >]/.test(page)) throw new Error("書き込むページに h1 が無い");
 html = html.replace('<div id="root"></div>', () => `<div id="root">${page}</div>`);
 
