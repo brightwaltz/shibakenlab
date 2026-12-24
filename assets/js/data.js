@@ -602,10 +602,11 @@ window.LAB_THEMES = [
 //   cases      「たとえば」の 5 人。why / so / but は、方針のそれぞれの文が、この人では何になるか。
 //              図を開いたときは、why が「AIの支え」、but が「渡す物」になる。
 //              day はその人の一日の記録（時刻, 種類, 日本語, 英語）。言葉のある記録が、支えの「理由」に
-//              なったもの（3 つまで）。at は AI が支えた時刻。どちらも 1 時間 40 分以上あける
+//              なったもの（3 つまで）。at は AI が支えた時刻。どちらも 1 時間 30 分以上あける
 //              （近いと、スマートフォンの短い線の上で四角が重なる）。
 //              research と with は、もとの研究の名前と、誰と行ったか（LAB_PROJECTS_LIST の題と連携先に
-//              合わせる。5 人目の with だけは、1 行に収めるために校名を略す。校名は so にある）。
+//              合わせる。1 行に収めるために、4 人目の英語の with は「共同研究」を、5 人目の with は校名を
+//              略す。どちらも so にはある）。
 //              href は、その研究のカード（同じ id）。
 //              日本語の「|」は、改行してよい所。
 //              人物と記録は架空。支えの中身は公開済みの研究の範囲。
@@ -674,7 +675,7 @@ window.LAB_HERO_DOC = {
       so:   { ja: "地域で。|当事者の方々と連携", en: "In the community. With people who have visual impairments" },
       but:  { ja: "お店へ|「卵、牛乳、玉ねぎ」の|リストだけ", en: "Only the list “eggs, milk, onions”, with the shop" },
       at: "15:20",
-      day: [["06:50", "life", "卵はあと1個", "One egg left"], ["09:40", "plan"], ["12:50", "body", "えびを避けて昼食", "Skips shrimp at lunch"],
+      day: [["06:50", "life", "卵はあと1個", "1 egg left"], ["09:40", "plan"], ["12:50", "body", "えびを避けて昼食", "Skips shrimp at lunch"],
             ["17:00", "plan"], ["18:50", "life"], ["21:10", "talk"]],
       research: { ja: "視覚障害者向けの|買い物支援アプリ", en: "Shopping support for people with visual impairments" },
       with: { ja: "当事者の方々と連携", en: "With people who have visual impairments" } },
@@ -774,7 +775,7 @@ window.LAB_PROJECTS_LIST = [
     id: "housing",
     pillar: "sensing",
     partnerJa: "作業療法士の大学教員と共同研究",
-    partnerEn: "With an occupational therapy faculty member",
+    partnerEn: "Joint research with an occupational therapy faculty member",
     titleJa: "VR と AI を活用した、作業療法士のための住空間評価支援",
     titleEn: "Home assessment for occupational therapists with VR and AI",
     bodyJa:

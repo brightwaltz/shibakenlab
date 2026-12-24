@@ -83,8 +83,8 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 html {
-  /* default; Lenis takes over once it boots */
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth は書かない。# の付いた URL を開いたとき、行き先を通り越したり手前で
+     止まったりする。リンクを押したときのなめらかな動きは app.jsx が付ける */
   background: var(--c-bg);
   color: var(--c-ink);
   -webkit-font-smoothing: antialiased;
@@ -697,7 +697,7 @@ button { font: inherit; color: inherit; }
 .gd :is(.gd__help, .gd__one) b { margin-right: .35em; }
 .gd__key li { display: inline-block; margin-right: .7em; }
 .gd :is(.gd__key li, .gd__cell .gd__rec, .gd__list .gd__rec)::before { content: ""; display: inline-block; width: .62em; height: .62em; margin-right: .4em; background: var(--k); }
-.gd__rec { margin-right: 1em; white-space: nowrap; }
+.gd__rec { margin-right: .75em; white-space: nowrap; }
 .gd :is(.gd__one, .gd__more dd, .gd__list, .gd__note) { text-wrap: balance; }
 .gd__name span { display: none; }
 
@@ -860,8 +860,7 @@ button { font: inherit; color: inherit; }
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, 1.02fr); justify-content: stretch;
     }
     /* 幅が足りないと、文を選んだときのリンクが次の行へ行くので、その 1 行を空けておく */
-    @media (max-width: 1139px) { .hero--doc[data-lang="en"] .gd .gd__name span { margin-right: 1.5em; } }
-    @media (max-width: 1119px) {
+    @media (max-width: 1169px) {
       .hero--doc[data-lang="en"] .gd .gd__sheet { --rel: calc(var(--fs-r) * 1.3 + var(--fs-s) * 2.8 + var(--fs-t) * 3 + 2px); --d1: 15px; --d2: 12px; }
     }
     .hero--doc[data-lang="en"] .gd .gd__h1 { display: block; padding-bottom: .24em; border-bottom: 1px solid var(--gd-line); }
@@ -1262,9 +1261,10 @@ button { font: inherit; color: inherit; }
 }
 
 .gallery {
-  column-count: 2; column-gap: clamp(14px, 1.6vw, 22px);
+  /* 段組み（column-count）は使わない。Safari では送る間に高さが変わり、下の節へのリンクが行き過ぎる */
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(14px, 1.6vw, 22px);
 }
-@media (max-width: 760px) { .gallery { column-count: 1; } }
+@media (max-width: 760px) { .gallery { grid-template-columns: minmax(0, 1fr); } }
 .gallery-item {
   display: block; break-inside: avoid; margin: 0 0 clamp(14px, 1.6vw, 22px);
   position: relative; overflow: hidden; border-radius: var(--r-lg);
@@ -1877,6 +1877,7 @@ body:has(.tweaks-trigger) .askai { bottom: 66px; }
   from { opacity: 0; transform: translateY(28px); }
   to   { opacity: 1; transform: none; }
 }
+.reveal { overflow-anchor: none; }   /* Safari は出現の動きをページのずれと見て、送りを途中で止める */
 .js-reveal .reveal:not(.is-in) {
   opacity: 0;
   transform: translateY(28px);

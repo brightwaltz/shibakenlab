@@ -174,7 +174,7 @@ function ResearchMap({ lang }) {
     //   paper   → the Publications section (papers live there)
     const scrollToTarget = (targetEl, opts = { block: "center" }) => {
       if (!targetEl) return;
-      targetEl.scrollIntoView({ behavior: "smooth", ...opts });
+      targetEl.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", ...opts });
       flashCard(targetEl);
     };
 

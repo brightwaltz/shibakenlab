@@ -50,8 +50,9 @@
 
   // 方針の文 id が、この人 c では何になるか
   const Case = ({ c, id, lang }) => {
+    // 間の空白は折り返す所。無いと、Firefox では 3 つの理由が 1 行のまま右へはみ出す
     if (id === "how") return reasons(c).map(([t, k, ja, en]) => (
-      <span className="gd__rec" key={t} style={color(k)}>{lang === "ja" ? ja : en}</span>
+      <React.Fragment key={t}><span className="gd__rec" style={color(k)}>{lang === "ja" ? ja : en}</span> </React.Fragment>
     ));
     return <>{id === "why" && <><b>{c.at}</b> </>}<Br t={c[id][lang]} /></>;
   };
