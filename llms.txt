@@ -34,14 +34,14 @@ We research AI that understands you and blends into everyday life.
 - なぜなら、同じ AI でも人が違えば支えるところが違うから。（個人最適化）
   Because the same AI has to support different people in different ways. (Personalization)
 - だから、学校・介護・地域の現場で使う人と一緒に作って確かめる。（現場の研究）
-  So we build and test it with the people who use it, in schools, care and communities. (Research in the field)
-- ただし、データは本人の手元に置き、渡す物は本人が決める。（本人主権）
-  But your data stays in your hands. You decide what goes to whom. (User-sovereign data)
+  So we build and test it with the people who use it, in schools, eldercare and communities. (Research in the field)
+- ただし、データは本人の手元に置き、使い道は本人が決める。（本人主権）
+  But your data should stay in your hands. You should decide how it is used. (User-sovereign data)
 - そのために、AI が勧める理由を記録のつながりで見せる。（見える思考）
   To help you decide, the AI shows the reason for each suggestion, as links between your records. (Visible reasoning)
 
-トップページでは、この方針を 5 人の架空の例（学習計画・子育ての相談・買い物・住まい・見分け方の学習）で説明しています。もとになった研究は、下の「プロジェクトの一覧」にあります。
-The home page explains this with five fictional people (study planning, parenting support, shopping, the home, telling corals apart). The research behind them is listed under Projects.
+トップページでは、この方針を 5 人の架空の例（学習計画・子育ての相談・買い物・住まい・サンゴの見分け）で説明しています。もとになった研究は、下の「プロジェクトの一覧」にあります。
+The home page explains this with five fictional people (study planning, parenting support, shopping, home safety, telling corals apart). The research behind them is listed under Projects.
 
 ## 研究方針 / Our approach
 

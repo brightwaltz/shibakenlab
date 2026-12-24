@@ -342,7 +342,8 @@ function ProjectItem({ p, lang }) {
           </a>
         ))}
         {p.figure && (
-          <button type="button" className="text-link" onClick={() => window.openFigure(p.figure)}>
+          <button type="button" className="text-link" onClick={() => window.openFigure(p.figure)}
+                  aria-label={`${t(lang).sections.research.figure}${ja ? "：" : ": "}${ja ? p.titleJa : p.titleEn}`}>
             {t(lang).sections.research.figure}
           </button>
         )}
@@ -489,7 +490,6 @@ function Gallery({ lang }) {
   React.useEffect(() => {
     const onKey = (e) => {
       if (open === null) return;
-      if (e.key === "Escape") setOpen(null);
       if (e.key === "ArrowLeft") setOpen((o) => (o + items.length - 1) % items.length);
       if (e.key === "ArrowRight") setOpen((o) => (o + 1) % items.length);
     };
@@ -588,8 +588,12 @@ function Gallery({ lang }) {
 }
 function Lightbox({ item, lang, onClose, onPrev, onNext }) {
   const ar = t(lang).aria;
+  const ref = React.useRef(null);
+  // 標準の dialog。後ろの操作を止め、Esc で閉じ、閉じると押したボタンへ焦点を戻すのは、ブラウザが受け持つ
+  React.useLayoutEffect(() => { ref.current.showModal(); }, []);
+  const close = () => ref.current.close();
   return (
-    <div className="lightbox" onClick={onClose} role="dialog" aria-label={ar.lightbox}>
+    <dialog ref={ref} className="lightbox" onClose={onClose} onClick={close} aria-label={ar.lightbox}>
       <div onClick={(e) => e.stopPropagation()}>
         <img src={item.src} alt={item[lang === "ja" ? "titleJa" : "titleEn"]} />
         <div className="lightbox-caption">
@@ -598,14 +602,14 @@ function Lightbox({ item, lang, onClose, onPrev, onNext }) {
           <span style={{ color: "rgba(255,255,255,0.65)" }}>{item[lang === "ja" ? "sumJa" : "sumEn"]}</span>
         </div>
       </div>
-      <button className="lightbox-btn lightbox-btn--close" onClick={onClose} aria-label={ar.close}>✕</button>
+      <button className="lightbox-btn lightbox-btn--close" onClick={close} aria-label={ar.close}>✕</button>
       {window.LAB_INFOGRAPHICS.length > 1 && (
         <>
           <button className="lightbox-btn lightbox-btn--prev" onClick={(e) => { e.stopPropagation(); onPrev(); }} aria-label={ar.prev}>‹</button>
           <button className="lightbox-btn lightbox-btn--next" onClick={(e) => { e.stopPropagation(); onNext(); }} aria-label={ar.next}>›</button>
         </>
       )}
-    </div>
+    </dialog>
   );
 }
 window.Gallery = Gallery;

@@ -629,14 +629,18 @@ button { font: inherit; color: inherit; }
   --gd-line: color-mix(in srgb, var(--c-ink) 52%, var(--c-bg));
   display: block; min-height: 0; padding: 0 var(--pad-x); overflow: clip;
 }
-.gd { container: gd / inline-size; --fs-n: 13px; }
+.gd { container: gd / inline-size; }
+/* 横向きのスマホなど、背の低い画面では幅を抑えて、文のすぐ下に 5 人の答えが出る組みにする */
+@media (max-width: 999.98px) and (max-height: 599.98px) { .gd { max-width: 620px; } }
+.gd__sheet { --fs-n: max(13px, calc(var(--fs-t) * .86)); }
 .gd :is(p, ul, dl, dd) { margin: 0; padding: 0; list-style: none; }
 .gd :is(.gd__btn, .gd__back) {
   appearance: none; border: 0; background: none; padding: 0; margin: 0; color: inherit; font: inherit;
   letter-spacing: inherit; text-align: left; cursor: pointer;
 }
-.gd :is(.gd__s, .gd__ph, .gd__fig) { position: relative; }
-.gd :is(.gd__btn, .gd__ln, .gd__who, .gd__what, .gd__sent) { display: block; }
+.gd :is(.gd__s, .gd__ph, .gd__fig, .gd__c) { position: relative; }
+.gd__c[data-open="false"] > .gd__btn::after { content: ""; position: absolute; inset: 0; }   /* 閉じた行は、線の上を押しても開く */
+.gd :is(.gd__btn, .gd__ln, .gd__who, .gd__what, .gd__sent, .gd__cmp) { display: block; }
 .gd__nb { white-space: nowrap; }
 .gd__sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -646,12 +650,14 @@ button { font: inherit; color: inherit; }
 .gd__rel { font-size: var(--fs-r); line-height: 1.15; letter-spacing: 0; font-weight: 300; white-space: nowrap; }
 .gd__sent { font-size: var(--fs-s); line-height: 1.5; font-weight: 600; margin-top: -.16em; }
 .gd__what { font-size: var(--fs-w); line-height: 1.3; font-weight: 600; }
-.gd :is(.gd__from, .gd__name, .gd__who, .gd__cell, .gd__more, .gd__list, .gd__links) { font-size: var(--fs-t); line-height: 1.5; }
-.gd :is(.gd__from, .gd__name, .gd__who, .gd__cell, .gd__with) { color: var(--c-ink-2); }
-.gd :is(.gd__cap, .gd__more dt, .gd__hint, .gd__key, .gd__note) { font-size: var(--fs-n); line-height: 1.6; color: var(--c-ink-3); }
+.gd :is(.gd__from, .gd__cmp, .gd__name, .gd__who, .gd__one, .gd__cell, .gd__more, .gd__list) { font-size: var(--fs-t); line-height: 1.5; }
+.gd :is(.gd__from, .gd__cmp, .gd__name, .gd__who, .gd__cell, .gd__with, .gd__more dt) { color: var(--c-ink-2); }
+.gd :is(.gd__cap, .gd__more dt, .gd__read) { font-size: var(--fs-n); }
+.gd :is(.gd__cap, .gd__read) { line-height: 1.45; color: var(--c-ink-3); }
 .gd__from span { display: inline-block; }
 .gd__from span:first-child { margin-right: 1em; }
-.gd__links { display: flex; gap: 24px; }
+.gd__hint { margin-left: .6em; }
+.gd__links { display: flex; gap: 1.6em; font-size: max(16px, calc(var(--fs-t) * 1.1)); line-height: 1.5; font-weight: 600; }
 .hero--doc[data-lang="en"] .gd__h1 { font-weight: 600; letter-spacing: -0.025em; }
 .hero--doc[data-lang="en"] .gd__sent { line-height: 1.4; margin-top: 0; text-wrap: balance; }
 .hero--doc[data-lang="en"] .gd__ln { display: inline; }
@@ -661,19 +667,17 @@ button { font: inherit; color: inherit; }
   color: var(--c-ink); padding: 4px 0;
   text-decoration: underline 1px currentColor; text-underline-offset: .34em; transition: text-decoration-color .2s var(--ease-out);
 }
-.gd .gd__name a { color: inherit; text-decoration-color: var(--gd-line); }
-.gd :is(.gd__sent .gd__ln:last-child, .gd__what)::after {
-  content: "+"; content: "+" / ""; margin-left: .3em; font-weight: 300; color: var(--c-ink-3); transition: color .2s var(--ease-out);
-}
-.gd [aria-expanded="true"] :is(.gd__sent .gd__ln:last-child, .gd__what)::after { content: "−"; content: "−" / ""; }
+.gd :is(.gd__cmp, .gd__what)::after { content: "+"; content: "+" / ""; margin-left: .3em; font-weight: 400; color: var(--c-ink-2); }
+.gd [aria-expanded="true"] :is(.gd__cmp, .gd__what)::after { content: "−"; content: "−" / ""; }
+.gd__cmp { transition: color .2s var(--ease-out); }
 @media (hover: hover) {
-  .gd .gd__name a:hover { text-decoration-color: currentColor; }
-  .gd .gd__btn:hover :is(.gd__ln:last-child, .gd__what)::after { color: var(--c-ink); }
+  .gd .gd__btn:hover .gd__cmp, .gd .gd__btn:hover .gd__what::after { color: var(--c-ink); }
 }
 
-/* 一日の線。左の端が 0 時、右の端が 24 時。四角が記録、白い印が AI の支え。
-   理由になった記録は色が付き、線の下を通って白い印へ結ばれる */
+/* 一日の線。左の端が 0 時、右の端が 24 時で、6 時間ごとに目盛りがある。四角が記録、白い四角が AI の支え。
+   理由になった記録は色が付き、線の下を通って白い四角へ結ばれる */
 .gd__day { position: relative; height: calc(var(--fs-t) * 1.5); --mid: calc(var(--fs-t) * .45); --low: calc(var(--fs-t) * 1.3); }
+.gd__day > span { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--mid) - 3px); height: 7px; border-left: 1px solid var(--gd-line); margin-left: calc(var(--x) * -.01px); }
 .gd__day::before, .gd__day::after { content: ""; position: absolute; border-top: 1px solid var(--gd-line); }
 .gd__day::before { left: 0; right: 0; top: var(--mid); }
 .gd__day::after { left: calc(var(--from) * 1%); width: calc((var(--to) - var(--from)) * 1%); top: var(--low); }
@@ -687,16 +691,15 @@ button { font: inherit; color: inherit; }
 .gd__day b span { position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(calc(var(--x) * -1%)); font-size: var(--fs-n); line-height: 1.4; }
 .gd :is(b, time) { font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* 開いた人の一日：理由・支え・渡す物・もとの研究 */
+/* 開いた人の一日：理由・AI の支え・渡す物・もとの研究 */
 .gd__c[data-open="false"] > .gd__more { display: none; }
 .gd__help p { background: var(--c-ink); color: var(--c-bg); font-weight: 600; padding: .32em .75em; }
-.gd__help b { margin-right: .35em; }
-.gd :is(.gd__res, .gd__with) { display: block; }
-.gd .gd__src a { display: block; width: max-content; }
-.gd :is(.gd__res, .gd__hint, .gd__note) { text-wrap: balance; }
-.gd__key span { margin-right: .9em; white-space: nowrap; }
-.gd :is(.gd__key span, .gd__cell .gd__rec, .gd__list .gd__rec)::before { content: ""; display: inline-block; width: .62em; height: .62em; margin-right: .4em; background: var(--k); }
+.gd :is(.gd__help, .gd__one) b { margin-right: .35em; }
+.gd__key li { display: inline-block; margin-right: .7em; }
+.gd :is(.gd__key li, .gd__cell .gd__rec, .gd__list .gd__rec)::before { content: ""; display: inline-block; width: .62em; height: .62em; margin-right: .4em; background: var(--k); }
 .gd__rec { margin-right: 1em; white-space: nowrap; }
+.gd :is(.gd__one, .gd__more dd, .gd__list, .gd__note) { text-wrap: balance; }
+.gd__name span { display: none; }
 
 /* ── 組み ── 図の 2 つの組みと、ページの 2 つの組み。
    subgrid と cqw が要る（Chrome 117・Safari 16・Firefox 110 から） */
@@ -704,59 +707,69 @@ button { font: inherit; color: inherit; }
   .hero--doc[data-lang="ja"] .gd__rel { writing-mode: vertical-rl; }
 
   /* 図・広いとき：名前・見出し・時刻の軸の 3 列。5 人が同じ時計の上に並ぶ */
-  @container gd (min-width: 600px) {
+  @container gd (min-width: 660px) {
+    .gd .gd__sheet { --axis: calc(var(--name) + var(--fs-n) * 5.6); }     /* 軸の左端 */
     .gd .gd__list { display: none; }
-    .gd :is(.gd__cap, .gd__c, .gd__more) { display: grid; grid-template-columns: var(--name) calc(var(--fs-n) * 4) minmax(0, 1fr); }
-    .gd .gd__hours { position: absolute; inset: 0 0 0 calc(var(--name) + var(--fs-n) * 4); white-space: nowrap; }
-    .gd .gd__hours :is(span, i) { position: absolute; left: calc(var(--x) * 1%); }
-    .gd .gd__hours span { transform: translateX(calc(var(--x) * -1%)); }
-    .gd .gd__hours i { top: 1.7em; bottom: 0; border-left: 1px solid var(--gd-line); opacity: .22; }
+    .gd :is(.gd__c, .gd__more) { display: grid; grid-template-columns: var(--name) calc(var(--fs-n) * 5.6) minmax(0, 1fr); }
+    .gd .gd__cap { position: relative; }
+    .gd .gd__fic { width: var(--axis); white-space: nowrap; }
+    .gd .gd__hours { position: absolute; inset: 0 0 0 var(--axis); white-space: nowrap; }
+    .gd .gd__hours span { position: absolute; left: calc(var(--x) * 1%); transform: translateX(calc(var(--x) * -1%)); }
 
-    .gd .gd__c { --lh: calc(var(--fs-t) * 1.5); grid-template-rows: calc(var(--fs-t) * 1.25) auto; padding-bottom: 3px; }
-    .gd .gd__c > .gd__btn { grid-area: 1 / 1 / 3 / 2; z-index: 1; align-self: start; white-space: nowrap; }
+    .gd .gd__c { --lh: calc(var(--fs-t) * 1.5); grid-template-rows: minmax(var(--lh), auto) auto; padding-bottom: 3px; }
+    .gd .gd__c > .gd__btn { grid-area: 1 / 1 / 3 / 2; z-index: 1; place-self: start; white-space: nowrap; }
     .gd .gd__c .gd__who { line-height: 1.4; }
     .gd .gd__day { grid-area: 2 / 3; }
     .gd .gd__cell { grid-area: 3 / 3; }
+    .gd .gd__cell b { position: absolute; clip-path: inset(50%); }         /* 時刻は線の上にある */
     .gd:not([data-say=""]) .gd__day { opacity: .6; }
+    /* 言葉は支えの時刻から書き始め、入りきらないときは左へ寄せる。それでも足りなければ折り返す */
+    .gd :is(.gd__one, .gd__help dd) { display: flex; }
+    .gd :is(.gd__one > span, .gd__help p) { flex: none; max-width: 100%; }
+    .gd .gd__one { margin-left: calc(var(--fs-t) * -2.4); }   /* 長い言葉は、線の左の端より少し前から書き始めてよい */
+    .gd .gd__one::before { content: ""; flex: 0 1 calc(var(--x) * (100% - var(--fs-t) * 2.4) / 100 + var(--fs-t) * 2.07); }
+    .gd .gd__help dd::before { content: ""; flex: 0 1 calc(var(--x) * 1% - var(--fs-t) * .33); }
+    .gd .gd__one { grid-area: 1 / 3; }
+    .gd[data-say=""] .gd__day b span, .gd:not([data-say=""]) .gd__one { display: none; }
 
     /* 開くと、軸の上に理由の言葉が旗のように立ち、軸の下に支えと渡す物が付く */
-    .gd .gd__c[data-open="true"] { grid-template-rows: calc(var(--lh) * 3 + 4px) auto auto auto auto; }
+    .gd .gd__c[data-open="true"] { grid-template-rows: calc(var(--lh) * var(--rows) + 4px) auto auto auto auto; }
     .gd .gd__c[data-open="true"] .gd__day { height: calc(var(--fs-t) * 1.9); }
     .gd .gd__c[data-open="true"] .gd__day b::after { height: calc(var(--fs-t) * 1.45 - var(--sq) / 2); }
-    .gd .gd__c[data-open="true"] .gd__day b span { display: none; }
     .gd .gd__more { grid-area: 1 / 1 / -1 / -1; grid-template-rows: subgrid; }
     .gd .gd__more > div { display: contents; }
     .gd .gd__more dt { grid-column: 2; line-height: var(--lh); }
     .gd .gd__more dd { grid-column: 3; }
     .gd .gd__why :is(dt, dd) { grid-row: 1; }
-    .gd .gd__why dt { padding-top: calc(var(--n) * var(--lh)); }
-    .gd .gd__why ul { position: relative; }
-    .gd .gd__why li { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--n) * var(--lh)); padding-left: .45em; white-space: nowrap; }
-    .gd .gd__why li::before { content: ""; position: absolute; left: 0; top: .3em; height: calc((3 - var(--n)) * var(--lh) + var(--fs-t) * .1); border-left: 1px solid var(--gd-line); }
-    .gd .gd__why time { display: none; }
+    .gd .gd__why dd { position: relative; }
+    .gd .gd__why li { position: absolute; left: calc(var(--x) * 1%); bottom: calc(var(--l) * var(--lh) + 4px); padding-left: .45em; white-space: nowrap; }
+    .gd .gd__why li::before { content: ""; position: absolute; left: 0; top: .3em; height: calc((var(--l) + 1) * var(--lh) + var(--fs-t) * .1); border-left: 1px solid var(--gd-line); }
+    .gd .gd__why time { position: absolute; clip-path: inset(50%); }       /* 目には、線の上の位置で分かる */
     .gd .gd__help :is(dt, dd) { grid-row: 3; }
     .gd .gd__help dt { padding-top: calc(var(--fs-t) * .32); }
-    .gd .gd__help p { position: relative; left: calc(var(--x) * 1%); width: max-content; max-width: 100%; transform: translateX(calc(var(--x) * -1%)); }
     .gd .gd__give :is(dt, dd) { grid-row: 4; margin-top: calc(var(--fs-t) * .5); padding-top: calc(var(--fs-t) * .3); border-top: 1px dashed var(--gd-line); }
-    .gd .gd__more > .gd__src { display: block; position: relative; grid-area: 5 / 2 / 6 / 4; padding: 6px 0 10px; background: var(--c-bg); }
+    .gd .gd__src :is(dt, dd) { grid-row: 5; padding: calc(var(--fs-t) * .2) 0 calc(var(--fs-t) * .5); }
+    .gd .gd__src a { margin-right: .8em; }
   }
 
-  /* 図・狭いとき：用事の名前の右に一日の線。開くと、その下に一覧が出る。線の上を押しても開く */
-  @container gd (max-width: 599.98px) {
+  /* 図・狭いとき：用事の名前の右に一日の線、下に支えの 1 行。開くと、その下に一覧が出る。線の上を押しても開く */
+  @container gd (max-width: 659.98px) {
     .gd :is(.gd__hours, .gd__cell, .gd__back) { display: none; }
     .gd .gd__day i.is-why { --sq: 7px; }
     .gd .gd__day b { --sq: 10px; }
-    .gd .gd__cap { margin-bottom: 4px; }
-    .gd .gd__c { display: grid; grid-template-columns: 57% 43%; padding-bottom: 12px; }
+    .gd .gd__cap { margin-bottom: 6px; }
+    .gd .gd__c { display: grid; grid-template-columns: 57% 43%; padding-bottom: 14px; }
     .gd .gd__c > * { grid-column: 1 / -1; }
     .gd .gd__c > .gd__btn { grid-row: 1; }
     .gd .gd__c > .gd__day { grid-area: 1 / 2; align-self: end; margin-bottom: 4px; pointer-events: none; }
+    .gd .gd__one { margin-top: 2px; }
+    .gd .gd__one b { position: absolute; clip-path: inset(50%); }          /* 時刻は線の上にある */
     .gd .gd__more { padding: 8px 0 4px; }
-    .gd .gd__more > div { display: grid; grid-template-columns: calc(var(--fs-n) * 5.4) minmax(0, 1fr); align-items: baseline; padding-bottom: 8px; }
+    .gd .gd__more > div { display: grid; grid-template-columns: calc(var(--fs-n) * 5.6) minmax(0, 1fr); align-items: baseline; padding-bottom: 8px; }
     .gd .gd__why li { padding-bottom: 2px; }
     .gd .gd__why li span::before { content: ""; display: inline-block; width: .62em; height: .62em; margin: 0 .4em; background: var(--k); }
-    .gd .gd__more > .gd__src { display: block; }
-    .gd .gd__src a { padding: 11px 0; margin: -3px 0; }
+    .gd :is(.gd__src a, .gd__with) { display: block; }
+    .gd .gd__src a { padding: 11px 0; margin: -7px 0; }                    /* 指で押せる高さ */
     .gd .gd__list { padding: 8px 0 6px; }
     .gd .gd__list li { padding-bottom: 8px; }
   }
@@ -765,72 +778,85 @@ button { font: inherit; color: inherit; }
     .gd .gd__day b span { display: none; }
   }
 
-  /* ── ページ・横長の画面 ── 上に文を 3 つ、下の左に一日の図、右に残りの文と、もとの研究 */
+  /* ── ページ・横長の画面 ── 上の段に文を 3 つ、見出しの句の下に。下の段は、左に「そのために」、右に一日の図 */
   @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
     .gd .gd__sheet {
       --fs-h: calc(100cqw / 22.1);
-      --fs-s: clamp(17px, min(2cqw, 2.95svh), 42px);
-      --fs-r: calc(var(--fs-s) * 1.18);
-      --fs-w: calc(var(--fs-s) * .88);
-      --fs-t: clamp(13px, min(1.28cqw, 1.85svh), 25px);
+      --fs-t: clamp(13px, min(1.28cqw, 2.1svh - .166cqw), 25px);   /* 見出しを引いた残りの高さを 40 行ほどで割った値 */
+      --fs-s: clamp(17px, min(2cqw, 2.95svh, var(--fs-t) * 1.6), 40px);
+      --fs-r: calc(var(--fs-s) * 1.14);
+      --fs-w: calc(var(--fs-s) * .84);
       --w: calc(var(--fs-r) * 1.15);                 /* 縦書きの語 1 行の幅 */
       --ax: calc(var(--w) / 2);                      /* 線の通る所 */
       --gap: calc(var(--fs-s) * .5);
-      --d1: clamp(20px, 8svh - 29px, 90px);          /* 見出しから文まで */
-      --d2: clamp(20px, 7svh - 25px, 80px);          /* 文から次の文まで */
-      --top: calc(var(--d1) + var(--fs-r) * 4.1);    /* 上の 3 つの文の高さ */
+      --d1: clamp(18px, 6svh - 19px, 77px);          /* 見出しから文まで */
+      --d2: clamp(14px, 4.3svh - 14px, 57px);        /* 段の境の線から文まで */
+      --rel: calc(var(--fs-r) * 3);                  /* 「ただし」の下の端 */
+      --top: calc(var(--d1) + var(--fs-r) * 4 + 9px);    /* 上の段の高さ */
       --name: calc(var(--fs-t) * 11.6);              /* 図の、名前の列 */
-      --gut: calc(var(--fs-s) * 1.4);                /* 図の右端と、右の列の間 */
-      --in: calc(var(--w) + var(--gap));             /* 列の左端から、文の左端まで */
-      --below: calc(var(--fs-r) * 5.9);              /* 図の上端から、「そのために」の下まで */
-      min-height: 100svh; padding: clamp(62px, 9.2svh, 100px) 0 clamp(6px, 3.4svh - 14px, 28px);
+      min-height: 100svh; padding: clamp(60px, 10.6svh - 14px, 120px) 0 clamp(10px, 4.4svh - 12px, 44px);
       display: grid; justify-content: start;
-      grid-template-columns: repeat(4, max-content);
+      grid-template-columns: repeat(3, max-content);
       grid-template-rows: auto auto var(--top) 1fr;
     }
     /* 列の幅は見出しの句だけで決める（ほかの物は口を出さない） */
-    .gd :is(.gd__from, .gd__foot) { width: 0; min-width: 100%; }
-    .gd .gd__from { grid-column: 1 / -1; }
+    .gd .gd__from { grid-column: 1 / -1; width: 0; min-width: 100%; }
     .gd .gd__h1 { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin-top: 4px; white-space: pre; }
     .gd .gd__ph { padding: 0 .12em .2em 0; }
     .gd .gd__ph:last-child { padding-right: 0; }
-    .gd .gd__ph:not(:last-child)::after { content: ""; position: absolute; left: 0; right: .3em; bottom: 0; height: 1px; background: var(--gd-line); transform-origin: 0 0; }
+    .gd .gd__ph::after { content: ""; position: absolute; left: 0; right: .3em; bottom: 0; height: 1px; background: var(--gd-line); transform-origin: 0 0; }
 
     .gd .gd__doc { grid-column: 1 / -1; grid-row: 3 / span 2; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; }
-    .gd .gd__s { display: grid; grid-template-columns: var(--w) max-content; column-gap: var(--gap); padding-top: var(--drop); align-content: start; --drop: var(--d1); }
-    .gd .gd__doc > .gd__s { grid-row: 1; width: 0; }
+    .gd .gd__s { grid-row: 1; width: 0; display: grid; grid-template-columns: var(--w) max-content; column-gap: var(--gap); padding-top: var(--drop); align-content: start; --drop: var(--d1); }
     .gd .gd__s--why { grid-column: 1; }
     .gd .gd__s--so  { grid-column: 2; }
-    .gd .gd__doc > .gd__s--but { grid-column: 3; grid-row: 1 / span 2; align-self: start; }   /* 伸ばすと、足もとのリンクを覆う */
-    .gd .gd__s--how { --drop: var(--d2); }
-    .gd .gd__doc > .gd__s--eg { grid-column: 1 / span 2; grid-row: 2; min-width: calc(100% - var(--gut)); grid-template-columns: var(--w) minmax(0, 1fr); align-content: stretch; --drop: var(--d2); }
-    /* 下りてくる線 */
+    .gd .gd__s--but { grid-column: 3; }
+    .gd .gd__s--how { grid-column: 1; grid-row: 2; align-self: start; --drop: var(--d2); }
+    .gd .gd__s--eg  { grid-column: 2 / -1; grid-row: 2; min-width: 100%; grid-template-columns: var(--w) minmax(0, 1fr); align-content: stretch; --drop: var(--d2); }
+    /* 下りてくる線。「ただし」からは、段の境の線を通って「そのために」と「たとえば」へ */
     .gd .gd__s::before { content: ""; position: absolute; left: var(--ax); top: 0; height: calc(var(--drop) - 8px); border-left: 1px solid var(--gd-line); transform-origin: 0 0; }
-    .gd .gd__s--eg::before { top: 5px; height: calc(var(--drop) - 11px); }
-    .gd .gd__name { margin-top: 5px; }
+    .gd .gd__s--but::after { content: ""; position: absolute; left: var(--ax); top: calc(var(--drop) + var(--rel) + 6px); bottom: 0; border-left: 1px solid var(--gd-line); transform-origin: 0 0; }
+    .gd .gd__doc::before { content: ""; grid-area: 2 / 1 / 3 / 3; align-self: start; margin: 0 calc(var(--ax) * -1) 0 var(--ax); border-top: 1px solid var(--gd-line); transform-origin: 100% 0; }
+    .gd .gd__cmp { margin-top: 2px; }
+    /* 文を選んだときのリンクは、「5人の違い −」と同じ行に出す（見えない写しで、その幅を空ける） */
+    .gd .gd__name { margin-top: calc(var(--fs-t) * -1.5); pointer-events: none; }
+    .gd .gd__name span { display: inline; visibility: hidden; margin-right: 2.2em; }
+    .gd .gd__name a { pointer-events: auto; background: var(--c-bg); white-space: nowrap; }
+    .gd .gd__cap { margin-bottom: clamp(0px, 2svh - 13px, 10px); }
     /* 画面の高さの余りは、5 人の間に回す */
-    .gd .gd__fig { display: grid; grid-template-rows: auto 1fr; }
+    .gd .gd__fig { display: grid; grid-template-rows: auto 1fr auto; }
     .gd .gd__cases { display: grid; align-content: space-between; }
-    /* もとの研究は、右の列の「そのために」の下に出す */
-    .gd .gd__more > .gd__src { position: absolute; grid-area: auto; top: var(--below); left: calc(100% + var(--gut) + var(--in)); right: calc(100% + var(--in) - 100cqw); padding: 0; }
-    .gd .gd__foot { grid-column: 3 / -1; grid-row: 4; align-self: end; padding-left: var(--in); }
-    .gd .gd__links { margin-top: clamp(8px, 3svh - 10px, 24px); }
-    /* 狭い横長では、右下の「AI に聞く」に掛からない高さへ上げる */
-    @media (max-width: 1240px) { .gd .gd__links { margin-top: 26px; } }
-    @media (max-width: 1099px) { .gd .gd__links { flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 12px; } }
-    @media (max-width: 1099px) and (max-height: 760px) { .gd .gd__key { display: none; } }
+    .gd .gd__read { display: flex; flex-wrap: wrap; column-gap: 1em; padding-top: 4px; }
+    .gd .gd__links { grid-column: 1; grid-row: 4; align-self: end; width: 0; white-space: nowrap; }
+    /* 右下の「AI に聞く」に掛からないように、いちばん下の行の言葉は右を空ける。
+       低い画面では、軸ごと空ける（狭いと軸が足りなくなるので、広いときだけ） */
+    .gd .gd__fig { --clear: max(0px, 146px - var(--pad-x)); }
+    .gd .gd__c:last-child .gd__src dd { margin-right: var(--clear); }
+    @media (max-width: 1239px) {
+      .gd .gd__c:last-child .gd__one { margin-right: var(--clear); margin-left: calc(var(--fs-t) * -4); }
+      .gd .gd__read { padding-right: var(--clear); }
+    }
+    @media (max-height: 830px) and (min-width: 1240px) {
+      .gd .gd__fig { padding-right: var(--clear); }
+      .gd .gd__c:last-child .gd__src dd { margin-right: 0; }
+    }
+    /* もっと低い画面では、段の間を詰め、色の見本を省く */
+    @media (max-height: 700px) {
+      .gd .gd__sheet { --d1: 15px; --d2: 12px; --fs-r: calc(var(--fs-s) * 1.04); }
+      .gd .gd__read { display: none; }
+    }
 
     /* 英語：語順が違うので、文は 3 つの列に並べる。関係の語は横に書き、文の上に置く */
     .hero--doc[data-lang="en"] .gd .gd__sheet {
       --fs-h: calc(100cqw / 30.3);
-      --fs-s: clamp(15px, min(1.62cqw, 2.5svh), 37px);
-      --fs-r: calc(var(--fs-s) * 1.3);
-      --fs-w: calc(var(--fs-s) * .96);
+      --fs-t: clamp(13px, min(1.2cqw, 2.1svh - .166cqw), 25px);
+      --fs-s: clamp(15px, min(1.62cqw, 2.5svh, var(--fs-t) * 1.3), 33px);
+      --fs-r: calc(var(--fs-s) * 1.2);
+      --fs-w: calc(var(--fs-s) * .94);
       --ax: calc(var(--fs-r) * .3);
-      --top: calc(var(--d1) + var(--fs-r) * 1.3 + var(--fs-s) * 2.8 + var(--fs-t) * 1.5 + 9px);
-      --name: calc(var(--fs-t) * 16.6);
-      --in: 0px;
-      --below: calc(var(--fs-s) * 4.2 + var(--fs-t) * 3.4);
+      --rel: calc(var(--fs-r) * 1.3 + var(--fs-s) * 2.8 + var(--fs-t) * 1.5 + 2px);
+      --top: calc(var(--d1) + var(--rel) + 14px);
+      --name: calc(var(--fs-t) * 16.4);
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, 1.02fr); justify-content: stretch;
     }
     .hero--doc[data-lang="en"] .gd .gd__h1 { display: block; padding-bottom: .24em; border-bottom: 1px solid var(--gd-line); }
@@ -841,13 +867,15 @@ button { font: inherit; color: inherit; }
     .hero--doc[data-lang="en"] .gd .gd__s--eg { display: flex; flex-direction: column; }
     .hero--doc[data-lang="en"] .gd .gd__fig { flex: 1; }
     .hero--doc[data-lang="en"] .gd .gd__rel { display: block; line-height: 1.3; }
-    .hero--doc[data-lang="en"] .gd .gd__foot { grid-column: 3; }
+    /* 図の題と時刻は、「for example」と同じ行に置く */
+    .hero--doc[data-lang="en"] .gd .gd__cap { margin-top: calc(var(--fs-r) * -.98); margin-bottom: 4px; }
+    .hero--doc[data-lang="en"] .gd .gd__fic { padding-left: calc(var(--fs-r) * 5.7); }
   }
 
-  /* ── ページ・縦長の画面 ── 関係の語が行の頭に立つ、字下げの文書 */
+  /* ── ページ・縦長の画面 ── 関係の語が行の頭に立つ文書 */
   @media not all and (min-width: 1000px) and (min-aspect-ratio: 1/1) {
     .gd .gd__sheet {
-      --fs-h: calc(100cqw / 7.9);
+      --fs-h: min(100cqw / 7.9, 56px);
       --fs-s: clamp(16px, 6cqw, 24px);
       --fs-r: calc(var(--fs-s) * 1.02);
       --fs-w: var(--fs-s);
@@ -855,43 +883,39 @@ button { font: inherit; color: inherit; }
       --w: calc(var(--fs-r) * 1.15);
       --ax: calc(var(--w) / 2);
       --gap: calc(var(--fs-s) * .55);
-      --step: clamp(12px, 3.6cqw, 22px);
-      --lead: calc(var(--step) * 1.7);
+      --step: clamp(16px, 5cqw, 26px);
+      --lead: calc(var(--step) * 1.3);
       min-height: 100svh; padding: 78px 0 20px;
     }
     .gd .gd__from { font-size: 13px; }
     .gd .gd__h1 { margin-top: 4px; }
-    .gd .gd__ph:is(.gd__ph--why, .gd__ph--so) { display: block; }
-    .gd .gd__s { display: grid; grid-template-columns: var(--w) minmax(0, 1fr); column-gap: var(--gap); padding-top: var(--step); align-content: start; }
-    .gd .gd__s::before { content: ""; position: absolute; left: var(--ax); top: 0; height: calc(var(--step) - 5px); border-left: 1px solid var(--gd-line); transform-origin: 0 0; }
-    .gd .gd__doc > .gd__s--why { padding-top: var(--lead); }
-    .gd .gd__doc > .gd__s--why::before { top: 6px; height: calc(var(--lead) - 11px); }
-    .gd .gd__name { position: relative; z-index: 1; }
-    .gd .gd__name a { display: inline-block; padding: 8px 14px 15px 0; margin: -1px 0 -2px; }
-    .gd .gd__foot { margin-top: 12px; }
-    .gd .gd__links { margin: 10px 0; }
+    .gd .gd__ph { display: block; }
+    .gd .gd__s { display: grid; grid-template-columns: var(--w) minmax(0, 1fr); column-gap: var(--gap); padding-top: var(--drop); align-content: start; --drop: var(--step); }
+    .gd .gd__s::before { content: ""; position: absolute; left: var(--ax); top: 6px; height: calc(var(--drop) - 11px); border-left: 1px solid var(--gd-line); transform-origin: 0 0; }
+    .gd .gd__s--why { --drop: var(--lead); }
+    .gd .gd__s--eg { --drop: calc(var(--step) * 2.4); }
+    .gd .gd__cmp { padding: 5px 0 7px; }
+    .gd .gd__name a { display: inline-block; padding: 6px 14px 13px 0; }
+    .gd .gd__read { margin-top: 4px; }
+    .gd .gd__links { margin: 14px 0 10px; }
     .gd .gd__links a { padding: 12px 0; }
 
     /* 英語：関係の語は横に書き、文はその下に字下げする */
-    .hero--doc[data-lang="en"] .gd .gd__sheet { --fs-h: calc(100cqw / 10.3); --fs-s: clamp(17px, 5.2cqw, 24px); --fs-r: calc(var(--fs-s) * 1.14); --w: calc(var(--fs-s) * .9); --ax: calc(var(--fs-s) * .3); --gap: 0px; --step: clamp(9px, 2.6cqw, 20px); --lead: calc(var(--step) * 2.2); }
-    .hero--doc[data-lang="en"] .gd .gd__h1 { line-height: 1.18; }
+    .hero--doc[data-lang="en"] .gd .gd__sheet { --fs-h: min(100cqw / 10.3, 48px); --fs-s: clamp(17px, 5.2cqw, 24px); --fs-r: calc(var(--fs-s) * 1.14); --w: calc(var(--fs-s) * .9); --ax: calc(var(--fs-s) * .3); --gap: 0px; --step: clamp(14px, 4cqw, 24px); }
+    .hero--doc[data-lang="en"] .gd .gd__h1 { line-height: 1.18; text-wrap: balance; }
+    .hero--doc[data-lang="en"] .gd .gd__ph { display: inline; }
     .hero--doc[data-lang="en"] .gd .gd__rel { grid-column: 1 / -1; line-height: 1.35; }
     .hero--doc[data-lang="en"] .gd :is(.gd__txt, .gd__fig) { grid-column: 2; }
 
     /* タブレットの縦・スマホの横：文を 2 つずつ並べ、図は下に広く置く */
-    @container gd (min-width: 600px) {
-      .gd .gd__sheet { --fs-h: 9cqw; --fs-s: 2.95cqw; --fs-r: calc(var(--fs-s) * 1.12); --fs-t: clamp(14px, 2.2cqw, 18px); --name: calc(var(--fs-t) * 11.6); --step: 3.6cqw; --lead: 4.4cqw; }
+    @container gd (min-width: 660px) {
+      .gd .gd__sheet { --fs-h: min(9cqw, 104px); --fs-s: min(2.95cqw, 30px); --fs-r: calc(var(--fs-s) * 1.12); --fs-t: clamp(14px, 2.2cqw, 21px); --fs-w: calc(var(--fs-t) * 1.34); --name: calc(var(--fs-t) * 11.6); --step: 3.6cqw; --lead: 4.4cqw; }
       .gd .gd__from { font-size: var(--fs-t); }
       .gd .gd__doc { display: grid; grid-template-columns: 1fr 1fr; }
-      .gd .gd__doc > .gd__s { padding-top: var(--lead); }
-      .gd .gd__doc > .gd__s:not(.gd__s--eg)::before { top: 6px; height: calc(var(--lead) - 11px); }
-      .gd .gd__s--but { grid-column: 1; }
-      .gd .gd__sub { position: absolute; left: 100%; top: 0; width: 100%; }
-      .gd .gd__sub .gd__s { padding-top: var(--lead); }
-      .gd .gd__sub .gd__s::before { left: -1.6em; right: calc(100% + .5em); top: calc(var(--lead) + var(--fs-r) * .6); height: 0; border-top: 1px solid var(--gd-line); }
-      .gd .gd__doc > .gd__s--eg { grid-column: 1 / -1; padding-top: var(--step); }
+      .gd .gd__s:not(.gd__s--eg) { --drop: var(--lead); }
+      .gd .gd__s--eg { grid-column: 1 / -1; }
       .gd .gd__c { padding-bottom: 10px; }
-      .hero--doc[data-lang="en"] .gd .gd__sheet { --fs-h: calc(100cqw / 14.6); --fs-s: 2.7cqw; --name: calc(var(--fs-t) * 16.6); --lead: 4cqw; }
+      .hero--doc[data-lang="en"] .gd .gd__sheet { --fs-h: min(100cqw / 14.6, 80px); --fs-s: min(2.7cqw, 27px); --name: calc(var(--fs-t) * 16.6); --lead: 4cqw; }
       .hero--doc[data-lang="en"] .gd .gd__sent { padding-right: 1em; }
       .hero--doc[data-lang="en"] .gd .gd__s--eg .gd__fig { grid-column: 1 / -1; }
     }
@@ -905,41 +929,49 @@ button { font: inherit; color: inherit; }
   .gd :is(.gd__hours, .gd__cell, .gd__back) { display: none; }
   .gd .gd__day { margin: 26px 0 18px; }
   .gd .gd__more dt { margin-top: 10px; }
-  .gd .gd__foot { margin-top: 24px; }
+  .gd .gd__links { margin-top: 24px; }
 }
 
 /* ── 選んだときの見え方：道筋の外にある物を引く ── */
 .gd [data-on] { transition: opacity .3s var(--ease-out); }
-.gd [data-on="false"] { opacity: .32; }
-.gd [data-on="false"] [data-on="false"] { opacity: 1; }
+.gd [data-on="false"] { opacity: .5; }
 
 /* ── 動き ──
    入場は 1 回だけ。見出しの句から線が下り、語が書かれ、文が書かれる。それから一日が左から右へ
    進み、理由の記録が順に立って、最後に支えが出る。人を開いたときも、理由から支えへ同じ順に出る。
    動きを減らす設定では、最初から出来上がった形で出る。 */
 @media (prefers-reduced-motion: no-preference) {
-  .gd__more :is(dt, dd) { animation: gd-fade .3s var(--ease-out) both; }
-  .gd__why li      { animation: gd-fade .3s var(--ease-out) calc(var(--n) * .07s) both; }
-  .gd__help p      { animation: gd-open .35s var(--ease-out) .28s both; }
-  .gd__cell        { animation: gd-fade .25s var(--ease-out) both; }
+  .gd__more :is(dt, dd) { animation: gd-fade .3s var(--ease-out) backwards; }
+  .gd__why li      { animation: gd-fade .3s var(--ease-out) calc(var(--n) * .07s) backwards; }
+  .gd__help p      { animation: gd-open .35s var(--ease-out) .28s backwards; }
+  .gd__cell        { animation: gd-fade .25s var(--ease-out) backwards; }
   .gd.is-enter :is(.gd__ph--why, .gd__s--why) { --t: .05s; }
   .gd.is-enter :is(.gd__ph--so, .gd__s--so)   { --t: .2s; }
   .gd.is-enter :is(.gd__ph--but, .gd__s--but) { --t: .35s; }
-  .gd.is-enter .gd__s--how                    { --t: .55s; }
-  .gd.is-enter .gd__s--eg                     { --t: .75s; }
-  .gd.is-enter .gd__ph::after     { animation: gd-x .35s var(--ease-out) var(--t) both; }
-  .gd.is-enter .gd__s::before     { animation: gd-y .3s var(--ease-out) calc(var(--t) + .1s) both; }
-  .gd.is-enter .gd__rel           { animation: gd-down .35s var(--ease-out) calc(var(--t) + .2s) both; }
-  .gd.is-enter .gd__sent          { animation: gd-right .45s var(--ease-out) calc(var(--t) + .3s) both; }
-  .gd.is-enter .gd__name          { animation: gd-right .3s var(--ease-out) calc(var(--t) + .5s) both; }
+  .gd.is-enter .gd__doc::before               { --t: .75s; }
+  .gd.is-enter .gd__s--how                    { --t: .85s; }
+  .gd.is-enter .gd__s--eg                     { --t: .95s; }
+  .gd.is-enter :is(.gd__ph::after, .gd__doc::before) { animation: gd-x .35s var(--ease-out) var(--t) backwards; }
+  .gd.is-enter .gd__s::before     { animation: gd-y .3s var(--ease-out) calc(var(--t) + .1s) backwards; }
+  .gd.is-enter .gd__s--but::after { animation: gd-y .2s var(--ease-out) .65s backwards; }
+  .gd.is-enter .gd__rel           { animation: gd-down .35s var(--ease-out) calc(var(--t) + .2s) backwards; }
+  .gd.is-enter .gd__sent          { animation: gd-right .45s var(--ease-out) calc(var(--t) + .3s) backwards; }
+  .gd.is-enter .gd__cmp           { animation: gd-right .3s var(--ease-out) calc(var(--t) + .5s) backwards; }
   .hero--doc[data-lang="en"] .gd.is-enter .gd__rel { animation-name: gd-right; }
-  .gd.is-enter .gd__cap           { animation: gd-fade .3s var(--ease-out) 1s both; }
-  .gd.is-enter .gd__c > .gd__btn  { animation: gd-right .4s var(--ease-out) calc(1s + var(--i) * .06s) both; }
-  .gd.is-enter .gd__day           { animation: gd-right .7s var(--ease-in-out) calc(1.05s + var(--i) * .06s) both; }
-  .gd.is-enter .gd__why dt        { animation-delay: 1.3s; }
-  .gd.is-enter .gd__why li        { animation-delay: calc(1.35s + var(--n) * .16s); }
-  .gd.is-enter .gd__help :is(dt, p) { animation-delay: 1.95s; }
+  .gd.is-enter .gd__cap           { animation: gd-fade .3s var(--ease-out) 1.1s backwards; }
+  .gd.is-enter .gd__c > .gd__btn  { animation: gd-right .4s var(--ease-out) calc(1.1s + var(--i) * .06s) backwards; }
+  .gd.is-enter .gd__day           { animation: gd-right .7s var(--ease-in-out) calc(1.15s + var(--i) * .06s) backwards; }
+  .gd.is-enter .gd__one           { animation: gd-fade .3s var(--ease-out) calc(1.6s + var(--i) * .06s) backwards; }
+  .gd.is-enter .gd__why dt        { animation-delay: 1.4s; }
+  .gd.is-enter .gd__why li        { animation-delay: calc(1.45s + var(--n) * .14s); }
+  .gd.is-enter .gd__help :is(dt, p) { animation-delay: 2s; }
   .gd.is-enter :is(.gd__give, .gd__src) :is(dt, dd) { animation-delay: 2.15s; }
+}
+/* 色を固定する設定（Windows のコントラスト テーマなど）でも、図の印と支えの札を残す */
+@media (forced-colors: active) {
+  .gd__day { forced-color-adjust: none; --c-ink: CanvasText; --c-bg: Canvas; --gd-line: GrayText; }
+  .gd :is(.gd__key li, .gd__rec, .gd__why li span)::before { forced-color-adjust: none; }
+  .gd__help p { border: 1px solid; }
 }
 @keyframes gd-x     { from { transform: scaleX(0); } }
 @keyframes gd-y     { from { transform: scaleY(0); } }
@@ -952,8 +984,10 @@ button { font: inherit; color: inherit; }
 .section {
   position: relative;
   padding: clamp(80px, 11vw, 160px) var(--pad-x);
-  scroll-margin-top: 80px;
 }
+/* 上の帯に題が隠れないように、行き先の上を空ける（ページ内のリンクも、app.jsx がこの値を読んで送る） */
+:is(.section, #contact) { scroll-margin-top: 64px; }
+:is(.proj-item, .policy__item, [data-theme-id]) { scroll-margin-top: 96px; }
 .section__head {
   display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
   align-items: end; margin-bottom: clamp(40px, 6vw, 80px);
@@ -1250,8 +1284,9 @@ button { font: inherit; color: inherit; }
 .gallery-cap span { font-size: var(--type-micro); color: rgba(255,255,255,0.7); }
 
 /* lightbox */
-.lightbox {
-  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+.lightbox[open] {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+  display: grid; place-items: center; overscroll-behavior: contain;
   background: rgba(2, 4, 12, 0.85);
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
   padding: clamp(28px, 6vw, 72px);
@@ -1800,6 +1835,7 @@ body:has(.tweaks-trigger) .askai { bottom: 66px; }
   .hero--doc { page-break-after: auto; }
   .gd .gd__sheet { min-height: 0; padding-top: 0; }
   .gd .gd__c { break-inside: avoid; }
+  .gd { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* 印は背景の色で描いているので、背景を刷らない印刷でも残す */
   .hero__title { color: #111 !important; }
   .hero__title em { color: #111 !important; background: none !important;
                     -webkit-text-fill-color: #111 !important; }

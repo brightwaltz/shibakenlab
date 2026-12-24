@@ -85,7 +85,7 @@ function Nav({ lang, setLang }) {
   return (
     <>
     <header className="nav" data-at-top={atTop}>
-      <a href="#home" className="nav__brand">
+      <a href="#home" className="nav__brand" aria-label={lang === "ja" ? "サービス情報学研究室 トップへ" : "Service Informatics Lab, top"}>
         <BrandMark />
         <span>{lang === "ja" ? "サービス情報学研究室" : "Service Informatics Lab"}</span>
       </a>
@@ -111,7 +111,7 @@ function Nav({ lang, setLang }) {
     <div id="nav-panel" className="nav__panel" data-open={open}
          onClick={(e) => { if (e.target.closest("a")) setOpen(false); }}>
       <nav aria-label={lang === "ja" ? "ページ内の目次" : "On this page"}>
-        {window.LAB_SECTIONS.map((id, idx) => (
+        {["home", ...window.LAB_SECTIONS].map((id, idx) => (
           <a href={`#${id}`} key={id} style={{ "--i": idx }}>{i[id]}</a>
         ))}
       </nav>
@@ -392,19 +392,22 @@ function App() {
   // native scrolling for snappier feel and broader compatibility.
   React.useEffect(() => {
     const onClick = (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // 別のタブで開く操作は、ブラウザに任せる
       const a = e.target.closest('a[href^="#"]');
       if (!a) return;
       const id = a.getAttribute("href").slice(1);
       const target = document.getElementById(id);
       if (!target) return;
       e.preventDefault();
-      const card = target.matches("[data-project-id], [data-theme-id]");
-      const y = target.getBoundingClientRect().top + window.scrollY - (card ? 96 : 64);
+      if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);   // 「戻る」で、押した所へ戻れるように
+      // 出現の前の物は下へずらしてあるので、そのずれを含まない offsetTop で測る
+      let y = -parseFloat(getComputedStyle(target).scrollMarginTop);
+      for (let n = target; n; n = n.offsetParent) y += n.offsetTop;
       window.scrollTo({ top: y, behavior: "smooth" });
       // 焦点も行き先へ移す（キーボードの次の Tab が、押したリンクの所へ戻らないように）
       if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
-      if (card) window.flashCard(target);
+      if (target.matches("[data-project-id], [data-theme-id]")) window.flashCard(target);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

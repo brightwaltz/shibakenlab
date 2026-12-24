@@ -23,7 +23,7 @@
     :lang(en) .s { flex-direction: column; gap: 4px; }
     :lang(en) .s::before { left: 9px; }
     :lang(en) .rel { writing-mode: horizontal-tb; }
-    :lang(en) .t { font-size: 19px; line-height: 1.4; }
+    :lang(en) .t { font-size: 18px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -36,8 +36,8 @@
     const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ja";
     document.documentElement.lang = lang;
     const D = window.LAB_HERO_DOC, T = D.title[lang].map(([t]) => t), $ = (id) => document.getElementById(id);
-    // 見出しは 2 行。日本語は 1 句目のあと、英語は 3 句目のあとで折る
-    const cut = lang === "ja" ? 1 : 3;
+    // 見出しは 2 行。日本語は 1 句目のあと、英語は 2 句目のあとで折る
+    const cut = lang === "ja" ? 1 : 2;
     $("h").append(T.slice(0, cut).join(""), document.createElement("br"), T.slice(cut).join(""));
     $("from").textContent = window.LAB_I18N[lang].hero.from[0] + (lang === "ja" ? "　" : ", ") + (lang === "ja" ? "サービス情報学研究室" : "Service Informatics Lab");
     for (const id of ["why", "so", "but"]) {
