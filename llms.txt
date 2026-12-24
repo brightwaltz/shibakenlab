@@ -140,7 +140,7 @@ We work on updating the many services that already exist in society, such as wel
 ### マルチモーダル・XR センシング / Multimodal and XR sensing
 VR やセンサを使って、人の状態や行動を理解し支援する研究 / Using VR and sensors to understand and support people's states and actions
 
-- **VR と AI を活用した、作業療法士のための住空間評価支援** (Home assessment for occupational therapists with VR and AI) — 作業療法士の大学教員と共同研究 / Joint research with an occupational therapy faculty member
+- **VR と AI を活用した、作業療法士のための住空間評価支援** (Home assessment for occupational therapists with VR and AI) — 作業療法士の大学教員と共同研究 / With an occupational therapy faculty member
   LiDAR で 3D モデル化した住空間を VR で体験し、見ている場所について AI とマルチモーダルに対話できる支援ツールを開発。
   A support tool for exploring a LiDAR-scanned home in VR while talking with a multimodal AI about what is in view.
 - **マルチモーダルセンシングによる人的資本エンゲージメント評価** (Engagement assessment via multimodal sensing for human-capital visualization) — 株式会社 HEROIC 共同研究 / Joint research with HEROIC, Inc.

@@ -820,7 +820,7 @@ button { font: inherit; color: inherit; }
     .gd .gd__cmp { margin-top: 2px; }
     /* 文を選んだときのリンクは、「5人の違い −」と同じ行に出す（見えない写しで、その幅を空ける） */
     .gd .gd__name { margin-top: calc(var(--fs-t) * -1.5); pointer-events: none; }
-    .gd .gd__name span { display: inline; visibility: hidden; margin-right: 2.2em; }
+    .gd .gd__name span { display: inline; visibility: hidden; margin-right: 1.9em; white-space: nowrap; }
     .gd .gd__name a { pointer-events: auto; background: var(--c-bg); white-space: nowrap; }
     .gd .gd__cap { margin-bottom: clamp(0px, 2svh - 13px, 10px); }
     /* 画面の高さの余りは、5 人の間に回す */
@@ -840,8 +840,8 @@ button { font: inherit; color: inherit; }
       .gd .gd__fig { padding-right: var(--clear); }
       .gd .gd__c:last-child .gd__src dd { margin-right: 0; }
     }
-    /* もっと低い画面では、段の間を詰め、色の見本を省く */
-    @media (max-height: 700px) {
+    /* もっと低い画面では、段の間を詰め、色の見本と断り書きを省く（「架空」の字は、図の題と戻るボタンに残る） */
+    @media (max-height: 700px), (max-height: 740px) and (max-width: 1239px) {
       .gd .gd__sheet { --d1: 15px; --d2: 12px; --fs-r: calc(var(--fs-s) * 1.04); }
       .gd .gd__read { display: none; }
     }
@@ -858,6 +858,11 @@ button { font: inherit; color: inherit; }
       --top: calc(var(--d1) + var(--rel) + 14px);
       --name: calc(var(--fs-t) * 16.4);
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, 1.02fr); justify-content: stretch;
+    }
+    /* 幅が足りないと、文を選んだときのリンクが次の行へ行くので、その 1 行を空けておく */
+    @media (max-width: 1139px) { .hero--doc[data-lang="en"] .gd .gd__name span { margin-right: 1.5em; } }
+    @media (max-width: 1119px) {
+      .hero--doc[data-lang="en"] .gd .gd__sheet { --rel: calc(var(--fs-r) * 1.3 + var(--fs-s) * 2.8 + var(--fs-t) * 3 + 2px); --d1: 15px; --d2: 12px; }
     }
     .hero--doc[data-lang="en"] .gd .gd__h1 { display: block; padding-bottom: .24em; border-bottom: 1px solid var(--gd-line); }
     .hero--doc[data-lang="en"] .gd .gd__ph { padding: 0; }
@@ -914,6 +919,7 @@ button { font: inherit; color: inherit; }
       .gd .gd__doc { display: grid; grid-template-columns: 1fr 1fr; }
       .gd .gd__s:not(.gd__s--eg) { --drop: var(--lead); }
       .gd .gd__s--eg { grid-column: 1 / -1; }
+      .gd .gd__s--how::before { left: -1.6em; top: calc(var(--drop) + var(--fs-r) * .6); width: 16px; height: 0; border: 0; border-top: 1px solid var(--gd-line); }   /* 左の「ただし」から */
       .gd .gd__c { padding-bottom: 10px; }
       .hero--doc[data-lang="en"] .gd .gd__sheet { --fs-h: min(100cqw / 14.6, 80px); --fs-s: min(2.7cqw, 27px); --name: calc(var(--fs-t) * 16.6); --lead: 4cqw; }
       .hero--doc[data-lang="en"] .gd .gd__sent { padding-right: 1em; }
@@ -934,7 +940,7 @@ button { font: inherit; color: inherit; }
 
 /* ── 選んだときの見え方：道筋の外にある物を引く ── */
 .gd [data-on] { transition: opacity .3s var(--ease-out); }
-.gd [data-on="false"] { opacity: .5; }
+.gd [data-on="false"] { opacity: .65; }   /* 引いた文も読めて押せるように、文の下の語で 4.5:1 を保つ */
 
 /* ── 動き ──
    入場は 1 回だけ。見出しの句から線が下り、語が書かれ、文が書かれる。それから一日が左から右へ
@@ -1285,7 +1291,7 @@ button { font: inherit; color: inherit; }
 
 /* lightbox */
 .lightbox[open] {
-  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+  position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
   display: grid; place-items: center; overscroll-behavior: contain;
   background: rgba(2, 4, 12, 0.85);
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);

@@ -589,9 +589,13 @@ function Gallery({ lang }) {
 function Lightbox({ item, lang, onClose, onPrev, onNext }) {
   const ar = t(lang).aria;
   const ref = React.useRef(null);
-  // 標準の dialog。後ろの操作を止め、Esc で閉じ、閉じると押したボタンへ焦点を戻すのは、ブラウザが受け持つ
-  React.useLayoutEffect(() => { ref.current.showModal(); }, []);
-  const close = () => ref.current.close();
+  // 標準の dialog。後ろの操作を止め、Esc で閉じ、閉じると押したボタンへ焦点を戻すのは、ブラウザが受け持つ。
+  // dialog を知らないブラウザ（Safari 15.3 以前など）では、ページの上に重ねて出すだけにする
+  React.useLayoutEffect(() => {
+    if (ref.current.showModal) ref.current.showModal();
+    else ref.current.setAttribute("open", "");
+  }, []);
+  const close = () => (ref.current.close ? ref.current.close() : onClose());
   return (
     <dialog ref={ref} className="lightbox" onClose={onClose} onClick={close} aria-label={ar.lightbox}>
       <div onClick={(e) => e.stopPropagation()}>

@@ -29,7 +29,7 @@ window.LAB_I18N = {
       days: "架空の5人の一日",                // 「たとえば」の図の題と、時刻の目盛り
       hours: ["0時", "6時", "12時", "18時", "24時"],
       hint: "＋で開きます",
-      back: "5人の一日に戻る",
+      back: "架空の5人の一日に戻る",
       note: "人物も記録も架空です。|研究が目指す形を描きました。",
       key: "記録の種類と色",                 // 凡例の名前（読み上げ用）
       srDoc: "見出しから、「なぜなら」「だから」「ただし」の語で 3 つの文へつながり、「ただし」の文が「そのために」と「たとえば」へ続く文書です。「たとえば」は、架空の 5 人の一日です。人のボタンを選ぶとその人の一日が開き、文のボタンを選ぶと 5 人それぞれの場合が並びます。",
@@ -261,7 +261,7 @@ window.LAB_I18N = {
       days: "5 fictional people",
       hours: ["0:00", "6:00", "12:00", "18:00", "24:00"],
       hint: "Press +",
-      back: "Back to the five people",
+      back: "Back to the fictional five",
       note: "People and records are fictional. They show what we aim for.",
       key: "Kinds of records, by color",
       srDoc: "The headline leads to three sentences through the words because, so and but. The “but” sentence continues with “to help you decide” and “for example”. The examples are the days of five fictional people. Choose a person button to open that day, or a sentence button to compare the five.",
@@ -605,7 +605,8 @@ window.LAB_THEMES = [
 //              なったもの（3 つまで）。at は AI が支えた時刻。どちらも 1 時間 40 分以上あける
 //              （近いと、スマートフォンの短い線の上で四角が重なる）。
 //              research と with は、もとの研究の名前と、誰と行ったか（LAB_PROJECTS_LIST の題と連携先に
-//              合わせる）。href は、その研究のカード（同じ id）。
+//              合わせる。5 人目の with だけは、1 行に収めるために校名を略す。校名は so にある）。
+//              href は、その研究のカード（同じ id）。
 //              日本語の「|」は、改行してよい所。
 //              人物と記録は架空。支えの中身は公開済みの研究の範囲。
 window.LAB_HERO_DOC = {
@@ -629,13 +630,13 @@ window.LAB_HERO_DOC = {
     { id: "so", rel: { ja: "だから", en: "so" },
       ja: ["学校・介護・地域の現場で", "使う人と一緒に作って確かめる。"],
       en: ["we build and test it with the people who", "use it, in schools, eldercare and communities."],
-      name: { ja: "現場の研究", en: "Research in the field" }, compare: { ja: "5つの現場", en: "The five fields" },
+      name: { ja: "現場の研究", en: "Research in the field" }, compare: { ja: "5つの現場", en: "The five settings" },
       link: { ja: "研究テーマを見る", en: "See research" }, href: "#research" },
     { id: "but", rel: { ja: "ただし", en: "but" },
       ja: ["データは本人の手元に置き、", "使い道は本人が決める。"],
       en: ["your data should stay in your hands.", "You should decide how it is used."],
-      name: { ja: "本人主権", en: "User-sovereign data" }, compare: { ja: "5人が渡す物", en: "What the five share" },
-      link: { ja: "本人主権の研究", en: "Research on data sovereignty" }, href: "#policy-sovereign" },
+      name: { ja: "本人主権", en: "User-sovereign data" }, compare: { ja: "5人が渡す物", en: "What each one shares" },
+      link: { ja: "本人主権の研究", en: "Research on returning data" }, href: "#policy-sovereign" },
     { id: "how", rel: { ja: "そのために", en: "to help you decide," },
       ja: ["AI が勧める理由を", "記録のつながりで見せる。"],
       en: ["the AI shows the reason for each suggestion,", "as links between your records."],
@@ -673,8 +674,8 @@ window.LAB_HERO_DOC = {
       so:   { ja: "地域で。|当事者の方々と連携", en: "In the community. With people who have visual impairments" },
       but:  { ja: "お店へ|「卵、牛乳、玉ねぎ」の|リストだけ", en: "Only the list “eggs, milk, onions”, with the shop" },
       at: "15:20",
-      day: [["06:50", "life", "卵はあと1個", "One egg left"], ["09:40", "plan"], ["12:50", "body", "えびを避けて昼食", "Skips shrimp at lunch"], ["14:10", "talk"],
-            ["17:00", "plan"], ["18:50", "life"]],
+      day: [["06:50", "life", "卵はあと1個", "One egg left"], ["09:40", "plan"], ["12:50", "body", "えびを避けて昼食", "Skips shrimp at lunch"],
+            ["17:00", "plan"], ["18:50", "life"], ["21:10", "talk"]],
       research: { ja: "視覚障害者向けの|買い物支援アプリ", en: "Shopping support for people with visual impairments" },
       with: { ja: "当事者の方々と連携", en: "With people who have visual impairments" } },
     { id: "home", href: "#p-housing",
@@ -687,7 +688,7 @@ window.LAB_HERO_DOC = {
       day: [["04:50", "body", "暗い廊下を歩く", "Dark hallway"], ["06:30", "life"], ["08:10", "body"], ["10:30", "talk"],
             ["13:20", "body", "玄関でつまずく", "Trips at the entrance"], ["18:00", "life"]],
       research: { ja: "VR と AI を活用した、|作業療法士のための|住空間評価支援", en: "Home assessment for occupational therapists with VR and AI" },
-      with: { ja: "作業療法士の|大学教員と共同研究", en: "Joint research with an occupational therapy faculty member" } },
+      with: { ja: "作業療法士の|大学教員と共同研究", en: "With an occupational therapy faculty member" } },
     { id: "coral", href: "#p-coral",
       who:  { ja: "サンゴを育てる中学生", en: "A junior-high student" },
       what: { ja: "サンゴの見分け", en: "telling corals apart" },
@@ -773,7 +774,7 @@ window.LAB_PROJECTS_LIST = [
     id: "housing",
     pillar: "sensing",
     partnerJa: "作業療法士の大学教員と共同研究",
-    partnerEn: "Joint research with an occupational therapy faculty member",
+    partnerEn: "With an occupational therapy faculty member",
     titleJa: "VR と AI を活用した、作業療法士のための住空間評価支援",
     titleEn: "Home assessment for occupational therapists with VR and AI",
     bodyJa:

@@ -391,6 +391,12 @@ function App() {
   // Native smooth scroll for anchor links — Lenis was removed in favor of
   // native scrolling for snappier feel and broader compatibility.
   React.useEffect(() => {
+    // 出現の前の物は下へずらしてあるので、そのずれを含まない offsetTop で測る
+    const go = (target, behavior) => {
+      let y = -parseFloat(getComputedStyle(target).scrollMarginTop);
+      for (let n = target; n; n = n.offsetParent) y += n.offsetTop;
+      window.scrollTo({ top: y, behavior });
+    };
     const onClick = (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // 別のタブで開く操作は、ブラウザに任せる
       const a = e.target.closest('a[href^="#"]');
@@ -400,16 +406,16 @@ function App() {
       if (!target) return;
       e.preventDefault();
       if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);   // 「戻る」で、押した所へ戻れるように
-      // 出現の前の物は下へずらしてあるので、そのずれを含まない offsetTop で測る
-      let y = -parseFloat(getComputedStyle(target).scrollMarginTop);
-      for (let n = target; n; n = n.offsetParent) y += n.offsetTop;
-      window.scrollTo({ top: y, behavior: "smooth" });
+      go(target, "smooth");
       // 焦点も行き先へ移す（キーボードの次の Tab が、押したリンクの所へ戻らないように）
       if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
       if (target.matches("[data-project-id], [data-theme-id]")) window.flashCard(target);
     };
     document.addEventListener("click", onClick);
+    // 行き先つきの URL で開いたのに、まだ最初の画面にいるとき（Safari で、ときどき起きる）は、ここで送る
+    const start = document.getElementById(location.hash.slice(1));
+    if (start && window.scrollY < window.innerHeight / 2) go(start, "instant");
     return () => document.removeEventListener("click", onClick);
   }, []);
 

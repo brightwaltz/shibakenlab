@@ -144,7 +144,7 @@
                 ))}
               </ul>
             )}
-            {open && <p className="gd__name"><span aria-hidden="true">{s.compare[lang]}</span><a href={s.href}>{s.link[lang]}</a></p>}
+            {open && <p className="gd__name"><span aria-hidden="true">{s.compare[lang]}</span> <a href={s.href}>{s.link[lang]}</a></p>}
           </div>
         </li>
       );
@@ -188,7 +188,7 @@
                             <div className="gd__why">
                               <dt>{T.k.how}</dt>
                               <dd><ul>{reasons(c).map(([t, k, ja, en], n) => (
-                                <li key={t} style={{ ...color(k), "--x": X(t), "--n": n, "--l": lv[n] }}><time>{t}</time> <span>{lang === "ja" ? ja : en}</span></li>
+                                <li key={t} style={{ ...color(k), "--x": X(t), "--n": n, "--l": lv[n] }}><time>{t}</time> <i className="gd__sr">{D.kinds[k][lang]}</i> <span>{lang === "ja" ? ja : en}</span></li>
                               ))}</ul></dd>
                             </div>
                             <div className="gd__help">
