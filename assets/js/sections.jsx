@@ -209,11 +209,14 @@ function Policy({ lang }) {
   const i = t(lang).sections.policy;
   return (
     <section id="policy" className="section policy">
+      <h1 className="policy__h1">
+        {window.LAB_HEADLINE[lang].map((p, n) => <React.Fragment key={n}>{n > 0 && <wbr />}<span>{p}</span></React.Fragment>)}
+      </h1>
+      <window.LoomFive lang={lang} />
       <div className="policy__head reveal">
         <div>
           <div className="section__kicker">{i.kicker}</div>
           <h2 className="section__title">{i.title}</h2>
-          <p className="policy__aim">{t(lang).hero.sub}</p>
         </div>
         <p className="policy__lead">{i.lead}</p>
       </div>
@@ -222,12 +225,6 @@ function Policy({ lang }) {
           <article key={it.id} id={`policy-${it.id}`} className="policy__item reveal">
             <h3 className="policy__title">{it.title}</h3>
             <p className="policy__body">{it.body}</p>
-            <div className="policy__works">
-              <p className="policy__label" id={`works-${it.id}`}>{i.worksLabel}</p>
-              <ul aria-labelledby={`works-${it.id}`}>
-                {it.works.map((w) => <li key={w.href}><a href={w.href}>{w.t}</a></li>)}
-              </ul>
-            </div>
           </article>
         ))}
       </div>

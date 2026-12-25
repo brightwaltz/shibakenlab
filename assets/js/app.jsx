@@ -8,7 +8,7 @@ const palettes = window.LAB_PALETTES;
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "palette": "tama-night",
-  "heroMode": "doc",
+  "heroMode": "loom",
   "cursor": false,
   "grain": false
 }/*EDITMODE-END*/;
@@ -59,45 +59,54 @@ function BrandMark() {
 
 function Nav({ lang, setLang }) {
   const i = I18N[lang].nav;
-  const [atTop, setAtTop] = React.useState(true);
+  const [atTop, setAtTop] = React.useState(true);     // 最初の画面の上にいる：研究室名とメニューの印だけ
+  const [moved, setMoved] = React.useState(false);    // 絵が動き始めた：字が読めるように紺の地を敷く
   const [open, setOpen] = React.useState(false);
   React.useEffect(() => {
-    const onScroll = () => setAtTop(window.scrollY < 24);
+    const onScroll = () => {
+      setAtTop(window.scrollY < document.getElementById("home").offsetHeight - 64);
+      setMoved(window.scrollY > 24);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
-  // スマホのメニュー：開いている間は背面をスクロールさせない。Esc と画面幅の拡大で閉じる
+  // メニューの板：開いている間は背面をスクロールさせない。Esc で閉じる
   React.useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     document.documentElement.classList.toggle("menu-open", open);
     if (!open) return;
     const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
-    const wide = window.matchMedia("(min-width: 881px)");
-    const onWide = (m) => { if (m.matches) setOpen(false); };
     window.addEventListener("keydown", onKey);
-    wide.addEventListener("change", onWide);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      wide.removeEventListener("change", onWide);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+  const langs = (
+    <div className="nav__lang" role="group" aria-label={I18N[lang].aria.langtoggle}>
+      <button aria-pressed={lang === "ja"} onClick={() => setLang("ja")}
+              title="Switch to Japanese (press L)">JA</button>
+      <button aria-pressed={lang === "en"} onClick={() => setLang("en")}
+              title="Switch to English (press L)">EN</button>
+    </div>
+  );
   return (
     <>
-    <header className="nav" data-at-top={atTop}>
+    <header className="nav" data-at-top={atTop} data-moved={moved}>
       <a href="#home" className="nav__brand" aria-label={lang === "ja" ? "サービス情報学研究室 トップへ" : "Service Informatics Lab, top"}>
         <BrandMark />
-        <span>{lang === "ja" ? "サービス情報学研究室" : "Service Informatics Lab"}</span>
+        <span>
+          {lang === "ja"
+            ? <><span className="nav__univ">玉川大学 </span>サービス情報学研究室</>
+            : <>Service Informatics Lab<span className="nav__univ">, Tamagawa University</span></>}
+        </span>
       </a>
       <nav className="nav__menu">
         {window.LAB_SECTIONS.map((id) => <a href={`#${id}`} key={id}>{i[id]}</a>)}
       </nav>
-      <div className="nav__lang" role="group" aria-label={I18N[lang].aria.langtoggle}>
-        <button aria-pressed={lang === "ja"} onClick={() => setLang("ja")}
-                title="Switch to Japanese (press L)">JA</button>
-        <button aria-pressed={lang === "en"} onClick={() => setLang("en")}
-                title="Switch to English (press L)">EN</button>
-      </div>
+      {langs}
       <button type="button" className="nav__burger"
               aria-expanded={open} aria-controls="nav-panel"
               aria-label={open
@@ -108,6 +117,7 @@ function Nav({ lang, setLang }) {
       </button>
     </header>
     {/* ヘッダーの外に置く（ヘッダーの backdrop-filter の中だと全画面にならないため） */}
+    <div className="nav__scrim" data-open={open} onClick={() => setOpen(false)}></div>
     <div id="nav-panel" className="nav__panel" data-open={open}
          onClick={(e) => { if (e.target.closest("a")) setOpen(false); }}>
       <nav aria-label={lang === "ja" ? "ページ内の目次" : "On this page"}>
@@ -115,6 +125,7 @@ function Nav({ lang, setLang }) {
           <a href={`#${id}`} key={id} style={{ "--i": idx }}>{i[id]}</a>
         ))}
       </nav>
+      {langs}
     </div>
     </>
   );
@@ -134,9 +145,9 @@ function HeroSection({ lang, mode }) {
   const Hero = window.Hero;
   const HeroField = window.HeroField;
   const MagneticButton = window.MagneticButton;
-  // "doc" は研究方針のグラフ文書 (hero-doc.jsx)。"field" は前の図 (hero-field.jsx、Canvas 2D)、
+  // "loom" は織りかけの朝 (hero-loom.jsx)。"field" は前の図 (hero-field.jsx、Canvas 2D)、
   // それ以外は従来の Three.js シーンで、どちらも ?tweaks で選んだときだけ出る。
-  if (mode === "doc") return <window.HeroDoc lang={lang} />;
+  if (mode === "loom") return <window.HeroLoom lang={lang} />;
   const isField = mode === "field";
   return (
     <section id="home" className={"hero" + (isField ? " hero--field" : "")}>
@@ -193,7 +204,7 @@ function LabTweaks({ palette, setPalette, heroMode, setHeroMode, cursor, setCurs
       <TweakSelect
         label="Mode"
         value={heroMode}
-        options={["doc", "field", "particles", "geometry", "fluid"]}
+        options={["loom", "field", "particles", "geometry", "fluid"]}
         onChange={setHeroMode}
       />
       <TweakSection label="Atmosphere" />
@@ -243,8 +254,8 @@ function App() {
     const ogPng = document.querySelector('meta[property="og:image"]');
     const twPng = document.querySelector('meta[name="twitter:image"]');
     const url   = lang === "en"
-      ? "https://brightwaltz.github.io/shibakenlab/assets/images/og-image-en.png"
-      : "https://brightwaltz.github.io/shibakenlab/assets/images/og-image.png";
+      ? "https://brightwaltz.github.io/shibakenlab/assets/images/og-image-en.jpg"
+      : "https://brightwaltz.github.io/shibakenlab/assets/images/og-image.jpg";
     if (ogPng) ogPng.setAttribute("content", url);
     if (twPng) twPng.setAttribute("content", url);
   }, [lang]);

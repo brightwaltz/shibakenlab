@@ -23,7 +23,7 @@ function AskAI({ lang = "ja" }) {
   const panelRef = React.useRef(null);
   const btnRef   = React.useRef(null);
 
-  // 最初の画面を過ぎたか。縦長の画面では、過ぎるまで出さない（文に重なるため。style.css の .askai）
+  // 最初の画面を過ぎたか。過ぎるまで出さない（絵に重なるため。style.css の .askai）
   const [past, setPast] = React.useState(false);
   React.useEffect(() => {
     const io = new IntersectionObserver(([e]) => setPast(!e.isIntersecting), { rootMargin: "0px 0px -50% 0px" });

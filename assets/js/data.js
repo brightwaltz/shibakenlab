@@ -23,18 +23,12 @@ window.LAB_I18N = {
       news: "更新情報",
       contact: "お問い合わせ",
     },
-    // 最初の画面 (hero-doc.jsx)。見出しの句と方針の文は LAB_HERO_DOC。
     hero: {
-      from: ["玉川大学 工学部", "サービス情報学研究室の研究方針"],
-      days: "架空の5人の一日",                // 「たとえば」の図の題と、時刻の目盛り
-      hours: ["0時", "6時", "12時", "18時", "24時"],
-      hint: "＋で開きます",
-      back: "架空の5人の一日に戻る",
-      note: "人物も記録も架空です。|研究が目指す形を描きました。",
-      key: "記録の種類と色",                 // 凡例の名前（読み上げ用）
-      srDoc: "見出しから、「なぜなら」「だから」「ただし」の語で 3 つの文へつながり、「ただし」の文が「そのために」と「たとえば」へ続く文書です。「たとえば」は、架空の 5 人の一日です。人のボタンを選ぶとその人の一日が開き、文のボタンを選ぶと 5 人それぞれの場合が並びます。",
-      k: { how: "理由", why: "AIの支え", but: "渡す物", so: "もとの研究" },   // 開いた人の一日に付く見出し
-      of: "の",                            // 「大学3年生」の「学習計画」のように、人と中身をつなぐ
+      // 最初の画面 (hero-loom.jsx)。画面に出る字は word だけ。alt と pause・play は読み上げ用。
+      word: "暮らしに溶け込むAI",
+      alt: "織りかけの布。金色の朝日の中を、子どもの手を引いた人が歩いている。",
+      pause: "動きを止める",
+      play: "動かす",
       cta1: "研究テーマを見る",
       cta2: "お問い合わせ",
       // ここから下は、前の図 (hero-field.jsx) と 3D で使う。いまは ?tweaks で選んだときだけ出る。
@@ -111,8 +105,8 @@ window.LAB_I18N = {
       },
     },
     sections: {
-      // 研究方針。リードは研究室紹介（2026-06-14）の先生の文。works は、その方針で進めている研究への入口
-      // （href は研究の節のカード。p-<LAB_PROJECTS_LIST の id>、t-<LAB_THEMES の id>）。
+      // 研究方針。リードは研究室紹介（2026-06-14）の先生の文。works は、その方針で進めている研究
+      // （画面には出さず、llms.txt に載る）。
       policy: {
         kicker: "01 — Approach",
         title: "研究方針",
@@ -257,16 +251,10 @@ window.LAB_I18N = {
       contact: "Contact",
     },
     hero: {
-      from: ["Tamagawa University, School of Engineering", "Our approach at the Service Informatics Lab"],
-      days: "5 fictional people",
-      hours: ["0:00", "6:00", "12:00", "18:00", "24:00"],
-      hint: "Press +",
-      back: "Back to the fictional five",
-      note: "People and records are fictional. They show what we aim for.",
-      key: "Kinds of records, by color",
-      srDoc: "The headline leads to three sentences through the words because, so and but. The “but” sentence continues with “to help you decide” and “for example”. The examples are the days of five fictional people. Choose a person button to open that day, or a sentence button to compare the five.",
-      k: { how: "Why", why: "AI support", but: "Shared", so: "Research" },
-      of: "",
+      word: "AI woven into everyday life",
+      alt: "A cloth on the loom: someone walks hand in hand with a child, in front of a golden morning sun.",
+      pause: "Pause the animation",
+      play: "Play the animation",
       cta1: "See research",
       cta2: "Get in touch",
       eyebrow: "Service Informatics Lab / Tamagawa University",
@@ -593,116 +581,21 @@ window.LAB_THEMES = [
   },
 ];
 
-// ── 最初の画面 (hero-doc.jsx) ────────────────────────────────────────────────
-// 研究方針を「グラフ文書」で書いたもの。文と文を、関係の語でつなぐ。
-//   title      見出し。句ごとに分けてある（つなげると先生の見出しそのもの）。
-//              2 つ目は、その句を受ける文の id（文を選ぶと、その文を受け持つ句だけが明るく残る）。
-//   sentences  方針の文。rel は、前とのつながりを示す関係の語。compare は文の下の「＋」の言葉で、
-//              押すと 5 人の場合が並び、link（href へ移る言葉）も出る。name は考え方の名前で、llms.txt に出る。
-//   cases      「たとえば」の 5 人。why / so / but は、方針のそれぞれの文が、この人では何になるか。
-//              図を開いたときは、why が「AIの支え」、but が「渡す物」になる。
-//              day はその人の一日の記録（時刻, 種類, 日本語, 英語）。言葉のある記録が、支えの「理由」に
-//              なったもの（3 つまで）。at は AI が支えた時刻。どちらも 1 時間 30 分以上あける
-//              （近いと、スマートフォンの短い線の上で四角が重なる）。
-//              research と with は、もとの研究の名前と、誰と行ったか（LAB_PROJECTS_LIST の題と連携先に
-//              合わせる。1 行に収めるために、4 人目の英語の with は「共同研究」を、5 人目の with は校名を
-//              略す。どちらも so にはある）。
-//              href は、その研究のカード（同じ id）。
-//              日本語の「|」は、改行してよい所。
-//              人物と記録は架空。支えの中身は公開済みの研究の範囲。
-window.LAB_HERO_DOC = {
-  title: {
-    ja: [["あなたを理解し、", "why"], ["暮らしに溶け込む", "so"], ["AIを、研究する。", "but"]],
-    en: [["We research AI ", "but"], ["that understands you ", "why"], ["and blends into everyday life.", "so"]],
-  },
-  kinds: {
-    learn: { ja: "学び", en: "Learning", c: 0 },
-    life:  { ja: "暮らし", en: "Daily life", c: 1 },
-    body:  { ja: "からだ", en: "Body", c: 2 },
-    talk:  { ja: "会話", en: "Talk", c: 3 },
-    plan:  { ja: "予定", en: "Plans", c: 4 },
-  },
-  sentences: [
-    { id: "why", rel: { ja: "なぜなら", en: "because" },
-      ja: ["同じ AI でも人が違えば", "支えるところが違うから。"],
-      en: ["the same AI has to support", "different people in different ways."],
-      name: { ja: "個人最適化", en: "Personalization" }, compare: { ja: "5人の違い", en: "How the five differ" },
-      link: { ja: "個人最適化の研究", en: "Research on personalization" }, href: "#policy-personal" },
-    { id: "so", rel: { ja: "だから", en: "so" },
-      ja: ["学校・介護・地域の現場で", "使う人と一緒に作って確かめる。"],
-      en: ["we build and test it with the people who", "use it, in schools, eldercare and communities."],
-      name: { ja: "現場の研究", en: "Research in the field" }, compare: { ja: "5つの現場", en: "The five settings" },
-      link: { ja: "研究テーマを見る", en: "See research" }, href: "#research" },
-    { id: "but", rel: { ja: "ただし", en: "but" },
-      ja: ["データは本人の手元に置き、", "使い道は本人が決める。"],
-      en: ["your data should stay in your hands.", "You should decide how it is used."],
-      name: { ja: "本人主権", en: "User-sovereign data" }, compare: { ja: "5人が渡す物", en: "What each one shares" },
-      link: { ja: "本人主権の研究", en: "Research on returning data" }, href: "#policy-sovereign" },
-    { id: "how", rel: { ja: "そのために", en: "to help you decide," },
-      ja: ["AI が勧める理由を", "記録のつながりで見せる。"],
-      en: ["the AI shows the reason for each suggestion,", "as links between your records."],
-      name: { ja: "見える思考", en: "Visible reasoning" }, compare: { ja: "5人への理由", en: "The reasons for all five" },
-      link: { ja: "見える思考の研究", en: "Research on visible reasoning" }, href: "#policy-visible" },
-  ],
-  eg: { ja: "たとえば", en: "for example" },
-  cases: [
-    { id: "student", href: "#p-study",
-      who:  { ja: "大学3年生", en: "A third-year university student" },
-      what: { ja: "学習計画", en: "study planning" },
-      why:  { ja: "いま40分、|統計の復習を勧める", en: "Suggests 40 minutes of statistics review now" },
-      so:   { ja: "学校で。|2025年度 卒業研究", en: "In school. Graduation research, FY2025" },
-      but:  { ja: "大学の学習相談へ|「統計の復習を40分」だけ", en: "Only “40 min of statistics review”, with advisors" },
-      at: "11:00",
-      day: [["00:30", "body", "夜は眠くなる", "Sleepy at night"], ["06:30", "life"], ["07:50", "learn", "統計でつまずく", "Stuck on statistics"],
-            ["09:20", "plan", "昼まで空き", "Free until noon"], ["12:40", "talk"], ["17:00", "plan"]],
-      research: { ja: "個人に合わせた|学習計画の支援", en: "Study planning for each learner" },
-      with: { ja: "2025年度 卒業研究", en: "Graduation research, FY2025" } },
-    { id: "parent", href: "#p-parenting",
-      who:  { ja: "3歳の子を育てる人", en: "The parent of a three-year-old" },
-      what: { ja: "子育ての相談", en: "parenting support" },
-      why:  { ja: "大泣きの相談に、|同じ年ごろの|例から答える", en: "Answers about the crying from same-age cases" },
-      so:   { ja: "地域で。|関連団体と連携", en: "In the community. With partner organizations" },
-      but:  { ja: "何も渡さない。|手元の小さな AI だけで|答える", en: "Nothing leaves. A small AI on their own device answers" },
-      at: "22:40",
-      day: [["06:20", "life"], ["08:10", "plan", "保育園へ送る", "Drop-off at nursery"], ["10:00", "plan"],
-            ["17:40", "talk", "お迎えで大泣き", "Tears at pick-up"], ["19:10", "life"], ["20:50", "life"]],
-      research: { ja: "パーソナル情報を|活用した|対話型の|子育て支援", en: "Conversational parenting support using personal information" },
-      with: { ja: "関連団体と連携", en: "With partner organizations" } },
-    { id: "shopper", href: "#p-shopping",
-      who:  { ja: "視覚障害のある人", en: "Someone with a visual impairment" },
-      what: { ja: "買い物", en: "shopping" },
-      why:  { ja: "えびを使わない|献立に|足りない材料を、|読み上げる", en: "Reads out what is missing for a shrimp-free meal" },
-      so:   { ja: "地域で。|当事者の方々と連携", en: "In the community. With people who have visual impairments" },
-      but:  { ja: "お店へ|「卵、牛乳、玉ねぎ」の|リストだけ", en: "Only the list “eggs, milk, onions”, with the shop" },
-      at: "15:20",
-      day: [["06:50", "life", "卵はあと1個", "1 egg left"], ["09:40", "plan"], ["12:50", "body", "えびを避けて昼食", "Skips shrimp at lunch"],
-            ["17:00", "plan"], ["18:50", "life"], ["21:10", "talk"]],
-      research: { ja: "視覚障害者向けの|買い物支援アプリ", en: "Shopping support for people with visual impairments" },
-      with: { ja: "当事者の方々と連携", en: "With people who have visual impairments" } },
-    { id: "home", href: "#p-housing",
-      who:  { ja: "ひとりで暮らす80代", en: "An 80-year-old living alone" },
-      what: { ja: "住まい", en: "home safety" },
-      why:  { ja: "住まいの3Dで、|危ない所を|作業療法士と|確かめる", en: "Finds hazards in 3D with an occupational therapist" },
-      so:   { ja: "介護で。|作業療法士の|大学教員と|共同研究", en: "In eldercare. Joint research with an occupational therapy faculty member" },
-      but:  { ja: "作業療法士へ|「玄関と廊下の3D」だけ", en: "Only “entrance and hall in 3D”, with the occupational therapist" },
-      at: "15:00",
-      day: [["04:50", "body", "暗い廊下を歩く", "Dark hallway"], ["06:30", "life"], ["08:10", "body"], ["10:30", "talk"],
-            ["13:20", "body", "玄関でつまずく", "Trips at the entrance"], ["18:00", "life"]],
-      research: { ja: "VR と AI を活用した、|作業療法士のための|住空間評価支援", en: "Home assessment for occupational therapists with VR and AI" },
-      with: { ja: "作業療法士の|大学教員と共同研究", en: "With an occupational therapy faculty member" } },
-    { id: "coral", href: "#p-coral",
-      who:  { ja: "サンゴを育てる中学生", en: "A junior-high student" },
-      what: { ja: "サンゴの見分け", en: "telling corals apart" },
-      why:  { ja: "見分ける目印を、|写真の上に示す", en: "Marks the telling features on the photo" },
-      so:   { ja: "学校で。|玉川学園中学部 |サンゴ研究部と連携", en: "In school. With the Tamagawa Gakuen Coral Research Club" },
-      but:  { ja: "研究部の記録へ|「枝の写真1枚」だけ", en: "Only “one photo of the branch”, for the club’s records" },
-      at: "17:20",
-      day: [["07:50", "learn"], ["10:20", "life"], ["12:50", "learn", "枝の写真を撮る", "Photographs a branch"],
-            ["15:40", "talk", "「この枝、何の仲間？」", "“What coral is this?”"], ["20:00", "learn"]],
-      research: { ja: "サンゴ養殖支援|サービスアプリの|開発", en: "Coral aquaculture support app" },
-      with: { ja: "サンゴ研究部と連携", en: "With the Coral Research Club" } },
-  ],
+// ── 見出しと、5 枚の布 (hero-loom.jsx) ──────────────────────────────────────
+// LAB_HEADLINE   研究方針の見出し。句ごとに分けてあり、句の境目でだけ改行する。
+// LAB_LOOM_FIVE  最初の画面で織っている 5 つの場面。id は研究のカード（LAB_PROJECTS_LIST）と同じで、
+//                絵は assets/images/loom/five-<id>.webp。
+window.LAB_HEADLINE = {
+  ja: ["あなたを理解し、", "暮らしに溶け込む", "AIを、研究する。"],
+  en: ["We research AI ", "that understands you ", "and blends into everyday life."],
 };
+window.LAB_LOOM_FIVE = [
+  { id: "parenting", ja: "子育て", en: "Parenting" },
+  { id: "shopping",  ja: "買い物", en: "Shopping" },
+  { id: "coral",     ja: "サンゴ", en: "Corals" },
+  { id: "housing",   ja: "住まい", en: "Home" },
+  { id: "study",     ja: "学び",   en: "Study" },
+];
 
 // ── 研究の 3 つの柱（研究室紹介 2026-06-14 の言葉） ─────────────────────────
 //   プロジェクトの一覧は、この柱ごとに分けて並ぶ。
@@ -1267,23 +1160,13 @@ window.LAB_INFOGRAPHICS = [
 // link は任意。フッターの「最終更新」は、先頭の date を使う。
 window.LAB_NEWS = [
   {
-    slug: "2026-12-24-home-graph-document",
-    date: "2026-12-24",
-    tags: ["site", "graph-document"],
-    titleJa: "トップページを、研究方針が読める「グラフ文書」にしました",
-    titleEn: "The home page now reads as a graph document.",
-    bodyJa:
-      "見出しの言葉から線をたどると、研究方針の 4 つの文と、架空の 5 人の一日へ続きます。" +
-      "どの記録を理由に、いつ支えるかが、人によって違うことを図にしました。" +
-      "人を選ぶとその人の一日が開き、文を選ぶと 5 人の違いが並びます。" +
-      "研究方針と、3 つの柱にまとめた研究も、続けて読めるように並べ直しました。" +
-      "前の図解がブラウザに残していた記録は、ページを開いたときに消えます。",
-    bodyEn:
-      "Follow the lines from the headline and you reach the four sentences of our approach, then the days of five fictional people. " +
-      "The chart shows how the records behind the support, and its timing, differ from person to person. " +
-      "Choose a person to open their day, or a sentence to compare all five. " +
-      "The approach and the research, now grouped under three pillars, follow in the same order. " +
-      "Whatever the previous diagram stored in your browser is erased when you open the page.",
+    slug: "2026-12-26-home-loom",
+    date: "2026-12-26",
+    tags: ["site"],
+    titleJa: "トップページを新しくしました",
+    titleEn: "The home page has a new first screen.",
+    bodyJa: "布が織り上がるなかで、5 つの暮らしが動きます。子育て・買い物・サンゴ・住まい・学びは、どれも研究室で進めている研究です。",
+    bodyEn: "Five scenes of everyday life move inside a cloth as it is woven: parenting, shopping, corals, home and study. Each one is a project in our lab.",
   },
   {
     slug: "2026-12-10-coral-site",

@@ -24,14 +24,14 @@
   <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://brightwaltz.github.io/shibakenlab/" />
   <meta property="og:site_name" content="サービス情報学研究室 / 柴田研究室" />
-  <meta property="og:image" content="https://brightwaltz.github.io/shibakenlab/assets/images/og-image.png" />
+  <meta property="og:image" content="https://brightwaltz.github.io/shibakenlab/assets/images/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="サービス情報学研究室：あなたを理解し、暮らしに溶け込むAIを、研究する。" />
+  <meta property="og:image:alt" content="織りかけの布の中を、子どもの手を引いた人が歩いている。サービス情報学研究室、暮らしに溶け込むAI。" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="サービス情報学研究室 / 柴田研究室 (玉川大学)" />
   <meta name="twitter:description" content="あなたを理解し、暮らしに溶け込むAIを、研究する。" />
-  <meta name="twitter:image" content="https://brightwaltz.github.io/shibakenlab/assets/images/og-image.png" />
+  <meta name="twitter:image" content="https://brightwaltz.github.io/shibakenlab/assets/images/og-image.jpg" />
 
   <!-- JSON-LD: Person + Organization + ResearchOrganization -->
   <script type="application/ld+json">
@@ -75,7 +75,7 @@
         ],
         "url": "https://brightwaltz.github.io/shibakenlab/",
         "logo": "https://brightwaltz.github.io/shibakenlab/favicon.svg",
-        "image": "https://brightwaltz.github.io/shibakenlab/assets/images/og-image.png",
+        "image": "https://brightwaltz.github.io/shibakenlab/assets/images/og-image.jpg",
         "description": "あなたを理解し、暮らしに溶け込むAIを、研究する。人によって違う暮らしに合わせて支える AI を、学校・介護・地域の現場で作って確かめる、玉川大学 工学部 ソフトウェアサイエンス学科の研究室。",
         "knowsAbout": [
           "パーソナルAI",
@@ -170,7 +170,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Noto+Sans+JP:wght@300..700&display=swap"
-    rel="stylesheet" />
+    rel="stylesheet" media="print" id="fonts" />
+  <noscript><link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Noto+Sans+JP:wght@300..700&display=swap" /></noscript>
 
   <link rel="stylesheet" href="./assets/css/style.css" />
 
@@ -180,6 +182,13 @@
 
 <body data-lang="ja">
   <div id="root"></div>
+
+  <!-- 書体（45 個・約 950KB）と 5 枚の布は、最初の画面の静止画が届いてから読む。
+       先に読むと、遅い回線で絵が何秒も出ない。節を指した URL（#…）では待たない -->
+  <script>(function (h, i, f) {
+    function go() { f.media = "all"; h.classList.remove("first-paint"); }
+    if (i && !i.complete && !location.hash) { h.classList.add("first-paint"); i.onload = i.onerror = go; } else go();
+  })(document.documentElement, document.querySelector(".loom img"), document.getElementById("fonts"))</script>
 
   <!-- 公開するときは scripts/build-site.mjs が、ここから下を軽い形に置き換える
        （CDN のファイルは写しに同梱、JSX は変換済み、#root にはページの HTML）。手元はこのまま動く。 -->
@@ -203,9 +212,12 @@
   <!-- Lab data (plain JS, no JSX) -->
   <script src="./assets/js/data.js"></script>
 
+  <!-- 最初の画面の絵（plain JS, WebGL 2） -->
+  <script src="./assets/js/loom.js"></script>
+
   <!-- Components, in dependency order. Babel transpiles each one. -->
   <script type="text/babel" src="./assets/js/tweaks-panel.jsx"></script>
-  <script type="text/babel" src="./assets/js/hero-doc.jsx"></script>
+  <script type="text/babel" src="./assets/js/hero-loom.jsx"></script>
   <script type="text/babel" src="./assets/js/hero.jsx"></script>
   <script type="text/babel" src="./assets/js/hero-field.jsx"></script>
   <script type="text/babel" src="./assets/js/research-map.jsx"></script>

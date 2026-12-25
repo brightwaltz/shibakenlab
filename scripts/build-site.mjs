@@ -13,6 +13,7 @@
       ファイルは 10 分間ブラウザに残るので、印が無いと新しいページに古い data.js が
       組み合わさり、描けずに真っ白になることがある
    5. 大きい 2 本の JS（react-dom と data.js）を、書体より先に取りに行かせる（fetchpriority）
+      最初の画面にすぐは要らない JS は、逆に後へ回す（静止画が先に見えるように）
 
    照合・変換・書き込みに失敗したら 0 以外で終わる。公開は止まり、前の版が残る。
    ─────────────────────────────────────────────────────────────────────────── */
@@ -42,6 +43,9 @@ let html = read("index.html");
 // 大きい 2 本（react-dom と data.js）は、書体（45 個・約 950KB）より先に取りに行かせる。
 // 付けないと、遅い回線では文字が見えてから何秒も、最初の画面を押しても反応しない
 const FIRST = 'fetchpriority="high" defer';
+// 最初の画面の静止画と、ページの骨組みに要らない物は、後に回す
+const LAST = 'fetchpriority="low" defer';
+const LATER = /(hero|hero-field|tweaks-panel|ask-ai|research-map)$/;
 
 // ── 1. CDN のファイル ──────────────────────────────────────────────────────
 mkdirSync(join(SITE, "assets/vendor"), { recursive: true });
@@ -71,9 +75,10 @@ for (const [tag, src] of html.matchAll(/<script type="text\/babel" src="\.\/([^"
   write(`${src}.js`, code);
   rmSync(join(SITE, `${src}.jsx`));
   compiled.push([src, code]);
-  html = html.replace(tag, `<script src="./${src}.js" defer></script>`);
+  html = html.replace(tag, `<script src="./${src}.js" ${LATER.test(src) ? LAST : "defer"}></script>`);
 }
 html = html.replace('<script src="./assets/js/data.js"></script>', `<script src="./assets/js/data.js" ${FIRST}></script>`);
+html = html.replace('<script src="./assets/js/loom.js"></script>', `<script src="./assets/js/loom.js" ${LAST}></script>`);
 
 // ── 3. ページの HTML ───────────────────────────────────────────────────────
 // ブラウザの代わりになる最小の入れ物で app.jsx を読み、描くはずだったものを文字列にする。

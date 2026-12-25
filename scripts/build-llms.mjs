@@ -21,7 +21,7 @@ new Function("window", readFileSync(join(ROOT, "assets/js/data.js"), "utf8"))(wi
 
 const { LAB_I18N: I18N, LAB_BIO: BIO, LAB_THEMES: THEMES,
         LAB_PROJECTS_LIST: PROJECTS, LAB_PILLARS: PILLARS, LAB_NEWS: NEWS,
-        LAB_INFOGRAPHICS: INFOS, LAB_HERO_DOC: DOC } = win;
+        LAB_INFOGRAPHICS: INFOS, LAB_HEADLINE: HEADLINE } = win;
 
 const ja = I18N.ja.sections;
 const both = (o) => `${o.ja} / ${o.en}`;
@@ -49,17 +49,8 @@ if (BIO.altLife) {
       BIO.altLife.ja, ``, BIO.altLife.en, ``);
 }
 
-// 最初の画面（研究方針のグラフ文書）：見出しと、関係の語でつないだ方針の文。
-// 5 人の例は架空なので、中身は載せず、もとになった研究の節へつなぐ。
-const cap = (t) => t[0].toUpperCase() + t.slice(1);
-put(`## 研究方針の要約 / Our approach in brief`, ``);
-put(DOC.title.ja.map(([t]) => t).join(""), DOC.title.en.map(([t]) => t).join(""), ``);
-DOC.sentences.forEach((s) => {
-  put(`- ${s.rel.ja}、${s.ja.join("")}（${s.name.ja}）`);
-  put(`  ${cap(s.rel.en)} ${s.en.join(" ")} (${s.name.en})`);
-});
-put(``, `トップページでは、この方針を 5 人の架空の例（${DOC.cases.map((c) => c.what.ja).join("・")}）で説明しています。もとになった研究は、下の「プロジェクトの一覧」にあります。`);
-put(`The home page explains this with five fictional people (${DOC.cases.map((c) => c.what.en).join(", ")}). The research behind them is listed under Projects.`, ``);
+// 見出し（最初の画面のすぐ下にある）
+put(HEADLINE.ja.join(""), HEADLINE.en.join(""), ``);
 
 const enPolicy = I18N.en.sections.policy;
 put(`## 研究方針 / ${enPolicy.title}`, ``, ja.policy.lead, ``, enPolicy.lead, ``);

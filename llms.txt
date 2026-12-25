@@ -26,22 +26,8 @@ I work on user-sovereign personal data and individually-optimized support servic
 
 Active in parallel as pianist/composer “brightwaltz” — credits include works by Yoichi Ochiai, official films by Japan's Ministry of the Environment and Niigata Prefecture, and several published games. In 2026, brightwaltz composed the music for Rio Nakada's immersive XR work “Nox”, an official selection of the Venice Immersive Competition at the 83rd Venice International Film Festival.
 
-## 研究方針の要約 / Our approach in brief
-
 あなたを理解し、暮らしに溶け込むAIを、研究する。
 We research AI that understands you and blends into everyday life.
-
-- なぜなら、同じ AI でも人が違えば支えるところが違うから。（個人最適化）
-  Because the same AI has to support different people in different ways. (Personalization)
-- だから、学校・介護・地域の現場で使う人と一緒に作って確かめる。（現場の研究）
-  So we build and test it with the people who use it, in schools, eldercare and communities. (Research in the field)
-- ただし、データは本人の手元に置き、使い道は本人が決める。（本人主権）
-  But your data should stay in your hands. You should decide how it is used. (User-sovereign data)
-- そのために、AI が勧める理由を記録のつながりで見せる。（見える思考）
-  To help you decide, the AI shows the reason for each suggestion, as links between your records. (Visible reasoning)
-
-トップページでは、この方針を 5 人の架空の例（学習計画・子育ての相談・買い物・住まい・サンゴの見分け）で説明しています。もとになった研究は、下の「プロジェクトの一覧」にあります。
-The home page explains this with five fictional people (study planning, parenting support, shopping, home safety, telling corals apart). The research behind them is listed under Projects.
 
 ## 研究方針 / Our approach
 
@@ -170,7 +156,7 @@ https://researchmap.jp/brightwaltz
 
 ## 最近の更新 / Recent updates
 
-- 2026-12-24 — トップページを、研究方針が読める「グラフ文書」にしました / The home page now reads as a graph document.
+- 2026-12-26 — トップページを新しくしました / The home page has a new first screen.
 - 2026-12-10 — サンゴの共同研究サイトを公開しました / The coral research site is open.
 - 2026-09-08 — トップの図解に「この図について」を追加しました / The hero diagram can now explain itself.
 - 2026-09-06 — トップページを、触って確かめられる図解に刷新しました / A new home page you can touch and check.
