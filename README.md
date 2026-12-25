@@ -12,8 +12,8 @@
 
 - フレームワークは使わず **HTML + 素の CSS + JSX（ブラウザ Babel）** で構成。
 - 主宰本人が Claude と GitHub だけで継続的に更新できるよう、編集ポイントは **`assets/js/data.js` と `assets/css/style.css`** に集約。文言はコードではなく `data.js` にあります。
-- ビルド不要。`python -m http.server` で即プレビュー可能。
-- トップのヒーローは、研究の主張を動く機構として見せる **Personal Field**（Canvas 2D）。後述の「[ヒーロー図解](#ヒーロー図解-personal-field)」を参照。
+- 手元ではビルド不要。`python -m http.server` で即プレビュー可能。公開する写しだけ、デプロイのときに軽くします（後述の「[公開時の軽量化](#公開時の軽量化)」）。
+- トップの最初の画面は、絵が主役の **「織りかけの朝」**。字は 1 行だけです。後述の「[最初の画面](#最初の画面-織りかけの朝)」を参照。
 
 ---
 
@@ -26,21 +26,26 @@ shibakenlab/                       # ← このリポジトリ。リポジトリ
 ├─ llms.txt                        # AI 向けのサイト要約（自動生成。手で編集しない）
 ├─ robots.txt / sitemap.xml        # SEO 用
 ├─ scripts/
-│  └─ build-llms.mjs               # data.js から llms.txt を生成（デプロイ時にも実行）
+│  ├─ build-llms.mjs               # data.js から llms.txt を生成（デプロイ時にも実行）
+│  ├─ build-site.mjs               # 公開する写しを軽くする（デプロイ時だけ実行）
+│  └─ og-image.html                # SNS 用の画像の元（1200×630 で撮る）
 ├─ .github/workflows/deploy.yml    # GitHub Pages への自動デプロイ
 ├─ assets/
 │  ├─ css/
 │  │  └─ style.css                 # 全スタイル（CSS Custom Properties でテーマ切替）
 │  ├─ js/
-│  │  ├─ data.js                   # i18n, 業績, 研究テーマ, ニュース, インフォグラフィック, 図解の語彙
+│  │  ├─ data.js                   # i18n, 業績, 研究テーマ, ニュース, インフォグラフィック, 最初の画面の文
 │  │  ├─ tweaks-panel.jsx          # 右下「Tweaks」パネルの共通シェル
-│  │  ├─ hero.jsx                  # Three.js Hero（粒子/幾何/流体 の 3 モード）
-│  │  ├─ hero-field.jsx            # Hero「Personal Field」図解（Canvas 2D・既定モード）
+│  │  ├─ loom.js                   # 最初の画面の絵（WebGL 2。JSX ではない素の JS）
+│  │  ├─ hero-loom.jsx             # 最初の画面と、そのすぐ下の 5 枚の布（既定）
+│  │  ├─ hero-field.jsx            # 前の図「Personal Field」（Canvas 2D。Tweaks で選んだときだけ出る）
+│  │  ├─ hero.jsx                  # Three.js の 3 種類（粒子/幾何/流体。Tweaks で選んだときだけ three.js を読む）
 │  │  ├─ ask-ai.jsx                # 「AI に聞く」— 外部 AI へのリンク集
 │  │  ├─ research-map.jsx          # D3 フォースグラフ
-│  │  ├─ sections.jsx              # About / Research / Gallery / Pubs / Member / Access / News / Contact
+│  │  ├─ sections.jsx              # 研究方針 / 研究 / 卒業研究 / 業績 / 主宰 / アクセス / 更新情報 / お問い合わせ
 │  │  └─ app.jsx                   # トップレベル：Nav・言語切替・Tweaks・スクロール演出
 │  └─ images/
+│     ├─ loom/                     # 最初の画面の静止画・型紙・5 枚の布
 │     └─ infographics/
 │        └─ 01-llm-learning-planner.png   # 卒研インフォグラフィック（NotebookLM 出力）
 └─ news/                           # （将来）Markdown ベースのニュース個別ページ用フォルダ
@@ -82,59 +87,70 @@ python3 -m http.server 8000
 - `uploads/` — 一時アップロード置き場。
 - `README.md` / `.github/` / `.claude/` / `scripts/` — 運用ドキュメントと開発ツール設定、ビルドスクリプト。
 
-加えて、ワークフローは次の 2 つを自動で行ってからアップロードします。
+加えて、ワークフローは次の 3 つを自動で行ってからアップロードします。
 
 - `scripts/build-llms.mjs` を実行して `llms.txt` を生成（コミットし忘れても本番の内容がずれない）
 - `sitemap.xml` の `<lastmod>` をデプロイ時の日付に書き換え
+- `scripts/build-site.mjs` で、公開する写しを軽くする（次の節）
+
+### 公開時の軽量化
+
+ブラウザの Babel（圧縮後 640KB）で JSX を変換する今の作りは、手元では手軽ですが、スマートフォンの回線では見出しが出るまで 9 秒ほどかかっていました。`scripts/build-site.mjs` は、公開する写し（`_site`）に対してだけ次の 5 つを行い、これを 1〜2 秒にします。リポジトリのファイルは変えません。
+
+1. `index.html` が指す CDN のファイルを取り、`integrity` と照合して写しに同梱する（研究マップだけが使う D3 は、図が近づくか、ページを読み終えるまで読まない）
+2. ブラウザで使うのと同じ Babel・同じ設定で、JSX を先に変換しておく（Babel は配らない）
+3. ページの HTML を、日本語と英語の両方で書き込んでおく（JS が届く前から、選んだ言語で文字が読め、届くと同じ中身で動き出す）
+4. 自分の JS と CSS の URL に、中身から決まる印（`?v=…`）を付ける。GitHub Pages のファイルは 10 分間ブラウザに残るので、印が無いと、更新した直後に古い `data.js` と新しいページが組み合わさって真っ白になることがある
+5. 大きい 2 本の JS（react-dom と `data.js`）を、書体より先に取りに行かせる（`fetchpriority`）。日本語の書体は約 950KB あり、付けないと、遅い回線では文字が見えてから 5 秒ほど、押しても反応しない
+
+照合・変換・書き込みのどれかに失敗すると公開は止まり、前の版が残ります。CDN のファイルの版を上げるときは `index.html` の URL と `integrity` を一緒に変えてください。手元で公開用の写しを見るには：
+
+```bash
+mkdir -p /tmp/_site && rsync -a --exclude=.git --exclude=research_infographic ./ /tmp/_site/
+node scripts/build-site.mjs /tmp/_site && python3 -m http.server 8001 -d /tmp/_site
+```
 
 ---
 
-## ヒーロー図解 (Personal Field)
+## 最初の画面 (織りかけの朝)
 
-トップの第一画面は `assets/js/hero-field.jsx`（Canvas 2D、ライブラリ非依存）。
-研究の主張を文章ではなく**動く機構**として置いています。
+トップの第一画面は、布が織り上がっていく絵です。織られるのは 5 つの暮らし（子育て・買い物・サンゴ・住まい・学び）で、どれも研究室の研究です。約 38 秒で一回りします。
+画面の字は「暮らしに溶け込むAI」の 1 行だけ。見出し「あなたを理解し、…」は、すぐ下の「研究方針」の頭にあります。
 
-| 図の部品 | 意味 |
-| --- | --- |
-| 中心の白い核「あなた」 | 本人 |
-| 境界のリング「あなたが決める境界」 | 許可なしには何も越えない。分散 PDS の範囲 |
-| 内側を漂う粒 | 暮らしのデータ断片。色は 5 種別（学び / 暮らし / からだ / 会話 / 予定） |
-| 追従する光点「小さな AI」 | SLM。カーソル＝関心を追い、触れた断片を理解する |
-| 断片の間に残る線 | Graph-Document。理解した断片は繋がり、以後いっしょに動く |
-| 周縁の 3 ノード | 支援サービス（教育 / 介護 / 地域）。押すと同意ゲートが開き、**要約 1 粒だけ**が外へ出て支援が返る |
-| 脈動 | 3 拍子（ワルツ）。1 拍目が強い |
+- 絵を押すと、次の場面へ進みます。指やカーソルでなぞると、布が波打ちます。右下の印で止められます。
+- その下の **5 枚の布** は、それぞれの研究のカードへの入口です。
+- `assets/js/loom.js` が canvas に描き、`assets/js/hero-loom.jsx` が画面に置きます。
+- canvas の下に同じ絵の静止画（`loom-pc.webp`・`loom-sp.webp`）を敷いてあります。WebGL 2 の無い端末、通信量を抑える設定、描画が切れたときは、これが見えます。動きを減らす設定では、1 コマ目で止まります。
+- 遅い機種では、描く細かさが自動で下がります。
 
-### 訪問者のデータの扱い
+### 直すとき
 
-- 学習するのは **カテゴリ別の関心の重みだけ**。カーソル座標・閲覧ページ・日時・個人を特定する情報は保存しません。
-- 保存先は訪問者のブラウザの `localStorage`、キーは **`lab-field-profile`**。**サーバへは何も送りません**。
-- 保存するのは絵ではなくプロファイル。再訪時はそこから構造が生え直します（何度来ても埋め尽くさないよう上限つき）。
-- 「この図について → 保存されているもの」で実際に保存されている中身を表示でき、「忘れる」で消去できます。
+- 文言：`assets/js/data.js` の `window.LAB_I18N.{ja,en}.hero`（`word` が画面の 1 行、`alt` は読み上げ用）、`window.LAB_HEADLINE`（見出し。句の境目でだけ改行します）、`window.LAB_LOOM_FIVE`（5 枚の名前。`id` は研究のカードと同じ）。
+- 色と置き方：`assets/js/loom.js` の `SCN`（`dye` が経糸の染め、`pal` が緯糸の色）。変えたら、静止画・5 枚の布・SNS 用の画像も撮り直してください。
+- 絵のファイル（`assets/images/loom/`）を差し替えるときは、名前も変えてください。絵には版の印が付かないので、同じ名前だと、しばらく古い絵が出ることがあります。
 
-### 文言・語彙の編集
+見出しを変えるときは、`index.html` の説明文も直します。
 
-コードではなく `assets/js/data.js` を編集します。
+### SNS 用の画像
 
-- `window.LAB_FIELD.categories` — 粒の 5 種別。色は `style.css` の `#home` にある `--c-cat-0`〜`--c-cat-4`（並び順）。`hue` は、その変数が無いときだけ使うアクセント色ランプ（a1 → a2 → a3）上の位置 0..1。
-- `window.LAB_FIELD.services` — 周縁の 3 サービス。`angDesk` は方位（度）、`cats` は要約に含む種別、`does` は hover 時の一文。
-- `window.LAB_I18N.{ja,en}.hero.field` — 図中のラベル、「この図について」パネルのタブ名、7 段階の案内 `steps`、保存の説明、`research`（研究との関係）。
+`assets/images/og-image.jpg`（日本語）と `og-image-en.jpg`（英語）は、`scripts/og-image.html`（英語は `?lang=en`）を、手元のサーバーで 1200×630 で開いて撮ったものです。
 
-### 表示の切り替え
+### 前の図に戻すとき
 
-右下 **Tweaks** の Hero モードで `field`（既定）/ `particles` / `geometry` / `fluid` を切り替えられます。Tweaks のボタンは、URL の末尾に `?tweaks` を付けたとき（例：`https://brightwaltz.github.io/shibakenlab/?tweaks`）だけ表示されます。訪問者には見えません。
-`field` 以外は従来の Three.js シーン（`assets/js/hero.jsx`）で、削除していません。
-既定値は `assets/js/app.jsx` の `TWEAK_DEFAULTS.heroMode`。
+前のヒーロー（触れる図解「Personal Field」、`assets/js/hero-field.jsx`）と、Three.js の 3 種類（`assets/js/hero.jsx`）は、削除していません。
+`assets/js/app.jsx` の `TWEAK_DEFAULTS.heroMode` を `"loom"` から `"field"` に変えると戻ります。見くらべるだけなら、URL の末尾に `?tweaks` を付けて（例：`https://brightwaltz.github.io/shibakenlab/?tweaks`）右下の **Tweaks** から選べます。このボタンは訪問者には見えません。
+図の文言は `window.LAB_FIELD` と `window.LAB_I18N.{ja,en}.hero.field` にあります。
 
 ### 変更するときの注意
 
 - **必ずブラウザで実際にマウントさせて確認してください。** ブラウザ側の Babel は `const` を `var` に落とすため、宣言順の誤りが TDZ エラーにならず `undefined` として走り、React 18 はルートごと巻き戻して**ページ全体が真っ白**になります。構文チェックだけでは捕まりません。
-- 「この図について」パネルは画面下端に `position: fixed` で置いています。ヒーローの下端に絶対配置すると、ヒーローが画面より高いときにボタンが画面外に出て押せなくなります。
+- **分割代入の残り（`{ a, ...rest }`）を、ほかのファイルで新しく使わないでください。** Babel が作る補助の変数（`_excluded`）が大域に置かれ、`sections.jsx` の同じ名前の物と上書きし合って、ボタンの中の文字が消えます。
 
 ---
 
 ## 見た目を直すとき
 
-`.claude/skills/site-design-ja/SKILL.md` に、触らないもの（Personal Field・配色：最初の画面だけ紺、本文は明るい地）、文字の大きさの下限（12px）、書体、スマホのメニューなどの決まりと、直すときの手順（診断の一覧 → 見本 → 了承 → 直す）が書いてあります。Claude Code でこのリポジトリを開いて「見た目を直して」と頼むと、このスキルが使われます。
+`.claude/skills/site-design-ja/SKILL.md` に、触らないもの（見出しの言葉・配色：最初の画面だけ紺、本文は明るい地）、文字の大きさの下限（12px）、書体、スマホのメニューなどの決まりと、直すときの手順（診断の一覧 → 見本 → 了承 → 直す）が書いてあります。Claude Code でこのリポジトリを開いて「見た目を直して」と頼むと、このスキルが使われます。
 
 ---
 
@@ -229,7 +245,7 @@ Perplexity  https://www.perplexity.ai/search?q={prompt}
 node scripts/build-llms.mjs      # llms.txt を書き出す
 ```
 
-内容（研究テーマ・進行中のプロジェクト・卒研インフォグラフィック・更新情報・アクセス・
+内容（研究方針・研究テーマ・プロジェクトの一覧・卒研インフォグラフィック・更新情報・アクセス・
 外部リンク）はすべて `data.js` が出どころなので、サイト本体を更新すれば要約も追随します。
 デプロイ時にも同じスクリプトが走るため、生成物のコミットを忘れても本番はずれません。
 
@@ -246,7 +262,7 @@ node scripts/build-llms.mjs      # llms.txt を書き出す
 - URL 長は日本語 1 文字あたり約 9 バイトに膨らみます。現状は約 2,500 文字で、
   4 サービスとも問題なく開きます（Google は 1 万文字超まで受け付けることを実測で確認）。
   `intents` の文面を大幅に長くするときは、この点だけ気にしてください。
-- ボタンは右下に浮かびます（`?tweaks` で Tweaks トリガを出しているときは、その真上に積みます）。スクロール 40px で現れます。
+- ボタンは右下に浮かびます（`?tweaks` で Tweaks トリガを出しているときは、その真上に積みます）。絵に重ならないように、最初の画面を過ぎてから現れます。
 
 ---
 
@@ -264,11 +280,11 @@ CSS Custom Properties で全てコントロールしています（`assets/css/s
 | `--c-surface` | カード・パネル | `#FFFFFF` |
 | `--c-ink` | 文字 | `#15213A` |
 
-最初の画面（`#home`）と、その上に重なっている間のナビだけは、同じ変数を紺の組（地 `#0B2C5C`、文字 `#F2F5FA`、図解の粒の 5 色 `--c-cat-0`〜`--c-cat-4`）に置き換えています。グラデーションと光彩は使いません。
+最初の画面（`#home`）と、その上に重なっている間のナビだけは、同じ変数を紺の組（地 `#0B2C5C`、文字 `#F2F5FA`）に置き換えています。グラデーションと光彩は使いません。織りの絵の色は `loom.js` が持ちます。
 
-ユーザーは右下の **Tweaks** パネルから 4 つのパレット（Tamagawa Night / Linear Cool / Vercel Mono / Ember Glow）を切り替え、Hero モード（`field` / 粒子 / 幾何 / 流体）も即時に試せます。気に入った組み合わせは Tweaks の値が `assets/js/app.jsx` の `TWEAK_DEFAULTS` ブロックに自動保存されます。
+ユーザーは右下の **Tweaks** パネルから 4 つのパレット（Tamagawa Night / Linear Cool / Vercel Mono / Ember Glow）を切り替え、Hero モード（`loom` / `field` / 粒子 / 幾何 / 流体）も即時に試せます。気に入った組み合わせは Tweaks の値が `assets/js/app.jsx` の `TWEAK_DEFAULTS` ブロックに自動保存されます。
 
-図解の粒の色は `#home` の `--c-cat-0`〜`--c-cat-4` から取っています。Tweaks のパレット（開発用）は `--c-a1`〜`--c-a3` などを書き換えますが、地の色は `style.css` が持ちます。
+記録の種類の色は `#home` の `--c-cat-0`〜`--c-cat-4` から取っています。Tweaks のパレット（開発用）は `--c-a1`〜`--c-a3` などを書き換えますが、地の色は `style.css` が持ちます。
 
 ---
 
@@ -329,7 +345,7 @@ CSS Custom Properties で全てコントロールしています（`assets/css/s
 
 ### E. 配色 / アクセントカラーを変更したい / 試したい
 
-> `Tweaks` パネルの「Palette」を `Linear Cool` に切り替えた状態の見栄えをスクリーンショットで確認したいです。気に入ったら、`assets/js/app.jsx` の `TWEAK_DEFAULTS.palette` を `linear-cool` に固定してください。Hero モードもあわせて比較したいので、`field`（既定）・`geometry`・`fluid` の見比べ用の静止画を 3 枚お願いします。
+> `Tweaks` パネルの「Palette」を `Linear Cool` に切り替えた状態の見栄えをスクリーンショットで確認したいです。気に入ったら、`assets/js/app.jsx` の `TWEAK_DEFAULTS.palette` を `linear-cool` に固定してください。Hero モードもあわせて比較したいので、`doc`（既定）・`field`・`geometry` の見比べ用の静止画を 3 枚お願いします。
 
 ### G. 「AI に聞く」の入口や文言を直したいとき
 
@@ -341,12 +357,12 @@ CSS Custom Properties で全てコントロールしています（`assets/css/s
 > 送り先の追加/削除: 例）Copilot を足す（URL テンプレートも）
 > ```
 
-### F. ヒーロー図解の文言を直したいとき
+### F. 最初の画面の文言を直したいとき
 
-> `assets/js/data.js` の `window.LAB_I18N.ja.hero.field` を編集してください。英語（`en` 側）も同じ意味になるよう揃えてください。変更後は、ローカルサーバを立ててブラウザで実際に描画されること（`#root` にマウントされ、コンソールエラーが無いこと）まで確認してからコミットしてください。
+> `assets/js/data.js` の `LAB_I18N.{ja,en}.hero.word`（1 行の字）、`LAB_HEADLINE`（見出し）、`LAB_LOOM_FIVE`（5 枚の名前）を編集してください。英語（`en` 側）も同じ意味になるよう揃えてください。変更後は、ローカルサーバを立ててブラウザで実際に描画されること（`#root` にマウントされ、コンソールエラーが無いこと）まで確認してからコミットしてください。
 > ```
-> 直したいラベル: 例）「あなたが決める境界」→ …
-> 直したい案内文: 例）steps の 3 番目 → …
+> 直したい字: 例）「暮らしに溶け込むAI」→ …
+> 直したい名前: 例）5 枚の「学び」→ …
 > ```
 
 ---
@@ -363,7 +379,8 @@ CSS Custom Properties で全てコントロールしています（`assets/css/s
 ## ライセンス / クレジット
 
 - コンテンツ著作権: 柴田研究室 / 玉川大学
-- フレームワーク: React 18, Three.js, D3.js（CDN ロード）。ヒーロー図解は素の Canvas 2D で、外部ライブラリを使っていません。
+- フレームワーク: React 18, Three.js, D3.js（手元では CDN ロード、公開時は同梱）。最初の画面は WebGL 2 で、ライブラリを使わずに描いています。
+- 最初の画面の人の形: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)（MIT License、`assets/images/loom/LICENSE-rocketbox.md`）から起こしました。
 - フォント: Geist, Noto Sans JP（Google Fonts）
 
 不明点や追加要望は、リポジトリの Issue または主宰までご連絡ください。

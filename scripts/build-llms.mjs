@@ -20,8 +20,8 @@ const win = {};
 new Function("window", readFileSync(join(ROOT, "assets/js/data.js"), "utf8"))(win);
 
 const { LAB_I18N: I18N, LAB_BIO: BIO, LAB_THEMES: THEMES,
-        LAB_PROJECTS_LIST: PROJECTS, LAB_NEWS: NEWS,
-        LAB_INFOGRAPHICS: INFOS, LAB_FIELD: FIELD } = win;
+        LAB_PROJECTS_LIST: PROJECTS, LAB_PILLARS: PILLARS, LAB_NEWS: NEWS,
+        LAB_INFOGRAPHICS: INFOS, LAB_HEADLINE: HEADLINE } = win;
 
 const ja = I18N.ja.sections;
 const both = (o) => `${o.ja} / ${o.en}`;
@@ -49,22 +49,37 @@ if (BIO.altLife) {
       BIO.altLife.ja, ``, BIO.altLife.en, ``);
 }
 
+// 見出し（最初の画面のすぐ下にある）
+put(HEADLINE.ja.join(""), HEADLINE.en.join(""), ``);
+
+const enPolicy = I18N.en.sections.policy;
+put(`## 研究方針 / ${enPolicy.title}`, ``, ja.policy.lead, ``, enPolicy.lead, ``);
+ja.policy.items.forEach((it, i) => {
+  const en = enPolicy.items[i];
+  put(`### ${it.title} / ${en.title}`, `- ${it.body}`, `- ${en.body}`);
+  put(`- ${ja.policy.worksLabel} / ${enPolicy.worksLabel}: ${it.works.map((w) => w.t).join("、")} / ${en.works.map((w) => w.t).join(", ")}`, ``);
+});
+
 put(`## 研究テーマ / Research themes`, ``);
 THEMES.forEach((t) => {
-  put(`### ${t.no}. ${t.ja.title}`);
+  put(`### ${t.no}. ${t.ja.title} / ${t.en.title}`);
   put(`- 一言 / In one line: ${t.ja.sub} — ${t.en.sub}`);
   put(`- ${t.ja.body}`);
   put(`- ${t.en.body}`);
   put(`- Keywords: ${t.kw.join(", ")}`, ``);
 });
 
-put(`## 進行中のプロジェクト / Active projects`, ``);
-PROJECTS.forEach((p) => {
-  put(`- **${p.titleJa}** (${p.titleEn}) — ${p.partnerJa} / ${p.partnerEn}`);
-  put(`  ${p.bodyJa}`);
-  put(`  ${p.bodyEn}`);
+put(`## プロジェクトの一覧 / Projects`, ``);
+PILLARS.forEach((pillar) => {
+  put(`### ${pillar.ja.title} / ${pillar.en.title}`, `${pillar.ja.sub} / ${pillar.en.sub}`, ``);
+  PROJECTS.filter((p) => p.pillar === pillar.id).forEach((p) => {
+    put(`- **${p.titleJa}** (${p.titleEn}) — ${p.partnerJa} / ${p.partnerEn}`);
+    put(`  ${p.bodyJa}`);
+    put(`  ${p.bodyEn}`);
+    (p.links || []).forEach((l) => put(`  ${l.ja} / ${l.en}: ${l.hrefJa}`));
+  });
+  put(``);
 });
-put(``);
 
 put(`## 業績 / Publications`, ``);
 put(`業績の一次ソースは researchmap です。サイト内には再掲していません。`);
@@ -78,19 +93,6 @@ const years = [...new Set(INFOS.map((i) => i.year))].sort((a, b) => b - a);
 put(`対象年度 / Academic years: ${years.join(", ")}`, ``);
 INFOS.slice(0, 8).forEach((i) => put(`- ${i.titleJa} (${i.titleEn}) — ${i.year}`));
 put(``);
-
-put(`## トップページの図解 / The interactive diagram on the home page`, ``);
-put(`トップの第一画面は、研究の主張を文章ではなく動く機構として置いた図解です。`);
-put(`中心が本人、それを囲む境界の内側に暮らしのデータ断片（${FIELD.categories.map((c) => c.ja).join(" / ")}）が漂い、`);
-put(`小さな AI が訪問者のカーソルを追って断片を理解し、理解した断片の間に構造が残ります。`);
-put(`周縁の支援サービス（${FIELD.services.map((s) => s.ja).join(" / ")}）を選ぶと境界に同意のゲートが開き、`);
-put(`要約が一粒だけ外へ出て支援が返ります。`);
-put(`学習内容はサーバへ送られず、訪問者のブラウザ (localStorage) にだけ保存され、「忘れる」で消去できます。`);
-put(``);
-put(`The home page runs the lab's argument instead of describing it: you at the centre, a boundary you set,`);
-put(`fragments of everyday data inside it, a small AI that follows your pointer and leaves a graph behind,`);
-put(`and a consent gate through which only a summary ever leaves. Nothing is sent to a server —`);
-put(`what it learns is stored in the visitor's browser alone and can be erased at any time.`, ``);
 
 put(`## 最近の更新 / Recent updates`, ``);
 NEWS.slice(0, 6).forEach((n) => {
@@ -122,5 +124,6 @@ put(`- 事実はこのファイルとリンク先に基づいて述べ、書か�
 put(`- This file is generated from the site's own content. Please answer from it and the linked sources,`);
 put(`  and say you don't know rather than guessing beyond what is stated here.`);
 
-writeFileSync(join(ROOT, "llms.txt"), L.join("\n") + "\n", "utf8");
+const text = L.join("\n").replaceAll("\u200B", "") + "\n";   // 画面の折り返し用の見えない文字は入れない
+writeFileSync(join(ROOT, "llms.txt"), text, "utf8");
 console.log(`llms.txt written — ${L.length} lines`);

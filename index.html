@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>サービス情報学研究室 / 玉川大学 工学部 ソフトウェアサイエンス学科 柴田研究室</title>
   <meta name="description"
-    content="玉川大学 工学部 ソフトウェアサイエンス学科 柴田研究室。Personal Data & Personal AI、Graph-Document、Learning Support、Multimodal Sensing。" />
+    content="人によって違う暮らしに合わせて支える AI を、学校・介護・地域の現場で作って確かめる研究室です。データは本人の手元に置き、使い道を本人が決められる仕組みを目指しています。玉川大学 工学部 ソフトウェアサイエンス学科 柴田研究室。" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <meta name="author" content="柴田 健一 / Kenichi Shibata" />
   <link rel="canonical" href="https://brightwaltz.github.io/shibakenlab/" />
@@ -19,19 +19,19 @@
   <!-- OGP -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="サービス情報学研究室 / 柴田研究室 (玉川大学)" />
-  <meta property="og:description" content="あなたを理解し、暮らしに溶け込むAIを、研究する。Personal AI、Graph-Document、学習支援の研究室。" />
+  <meta property="og:description" content="あなたを理解し、暮らしに溶け込むAIを、研究する。人によって違う暮らしに合わせて支える AI を、学校・介護・地域の現場で作って確かめています。" />
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://brightwaltz.github.io/shibakenlab/" />
   <meta property="og:site_name" content="サービス情報学研究室 / 柴田研究室" />
-  <meta property="og:image" content="https://brightwaltz.github.io/shibakenlab/assets/images/og-image.png" />
+  <meta property="og:image" content="https://brightwaltz.github.io/shibakenlab/assets/images/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="サービス情報学研究室：あなたを理解し、暮らしに溶け込むAIを、研究する。" />
+  <meta property="og:image:alt" content="織りかけの布の中を、子どもの手を引いた人が歩いている。サービス情報学研究室、暮らしに溶け込むAI。" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="サービス情報学研究室 / 柴田研究室 (玉川大学)" />
   <meta name="twitter:description" content="あなたを理解し、暮らしに溶け込むAIを、研究する。" />
-  <meta name="twitter:image" content="https://brightwaltz.github.io/shibakenlab/assets/images/og-image.png" />
+  <meta name="twitter:image" content="https://brightwaltz.github.io/shibakenlab/assets/images/og-image.jpg" />
 
   <!-- JSON-LD: Person + Organization + ResearchOrganization -->
   <script type="application/ld+json">
@@ -75,8 +75,8 @@
         ],
         "url": "https://brightwaltz.github.io/shibakenlab/",
         "logo": "https://brightwaltz.github.io/shibakenlab/favicon.svg",
-        "image": "https://brightwaltz.github.io/shibakenlab/assets/images/og-image.png",
-        "description": "あなたを理解し、暮らしに溶け込むAIを、研究する。Personal AI、Graph-Document、学習支援、Multimodal Sensing、XR、Service Informatics & HCI に関する研究を行う、玉川大学 工学部 ソフトウェアサイエンス学科の研究室。",
+        "image": "https://brightwaltz.github.io/shibakenlab/assets/images/og-image.jpg",
+        "description": "あなたを理解し、暮らしに溶け込むAIを、研究する。人によって違う暮らしに合わせて支える AI を、学校・介護・地域の現場で作って確かめる、玉川大学 工学部 ソフトウェアサイエンス学科の研究室。",
         "knowsAbout": [
           "パーソナルAI",
           "サービス情報学",
@@ -161,7 +161,7 @@
   <link rel="apple-touch-icon" href="./favicon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
 
-  <!-- CDN preconnect (Three.js / D3 / Lenis / React / Babel are loaded from unpkg) -->
+  <!-- CDN preconnect（手元で開くときは D3・React・Babel を unpkg から読む） -->
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="dns-prefetch" href="https://unpkg.com" />
 
@@ -169,8 +169,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet" />
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Noto+Sans+JP:wght@300..700&display=swap"
+    rel="stylesheet" media="print" id="fonts" />
+  <noscript><link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Noto+Sans+JP:wght@300..700&display=swap" /></noscript>
 
   <link rel="stylesheet" href="./assets/css/style.css" />
 
@@ -181,17 +183,27 @@
 <body data-lang="ja">
   <div id="root"></div>
 
-  <!-- Three.js -->
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  <!-- D3 v7 (only the modules we need would be lighter; full lib for simplicity) -->
-  <script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js"></script>
+  <!-- 書体（45 個・約 950KB）と 5 枚の布は、最初の画面の静止画が届いてから読む。
+       先に読むと、遅い回線で絵が何秒も出ない。節を指した URL（#…）では待たない -->
+  <script>(function (h, i, f) {
+    function go() { f.media = "all"; h.classList.remove("first-paint"); }
+    if (i && !i.complete && !location.hash) { h.classList.add("first-paint"); i.onload = i.onerror = go; } else go();
+  })(document.documentElement, document.querySelector(".loom img"), document.getElementById("fonts"))</script>
+
+  <!-- 公開するときは scripts/build-site.mjs が、ここから下を軽い形に置き換える
+       （CDN のファイルは写しに同梱、JSX は変換済み、#root にはページの HTML）。手元はこのまま動く。 -->
+
+  <!-- D3 v7（研究マップの図）。ここでは読まず、図が近づいたときなどに research-map.jsx が読む -->
+  <script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js"
+    integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"
+    crossorigin="anonymous" type="text/plain" id="d3-src"></script>
 
   <!-- React + Babel -->
-  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"
-    integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L"
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"
+    integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z"
     crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"
-    integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm"
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"
+    integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1"
     crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"
     integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y"
@@ -200,8 +212,12 @@
   <!-- Lab data (plain JS, no JSX) -->
   <script src="./assets/js/data.js"></script>
 
+  <!-- 最初の画面の絵（plain JS, WebGL 2） -->
+  <script src="./assets/js/loom.js"></script>
+
   <!-- Components, in dependency order. Babel transpiles each one. -->
   <script type="text/babel" src="./assets/js/tweaks-panel.jsx"></script>
+  <script type="text/babel" src="./assets/js/hero-loom.jsx"></script>
   <script type="text/babel" src="./assets/js/hero.jsx"></script>
   <script type="text/babel" src="./assets/js/hero-field.jsx"></script>
   <script type="text/babel" src="./assets/js/research-map.jsx"></script>

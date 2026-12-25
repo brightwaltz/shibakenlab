@@ -18,7 +18,22 @@ const HERO_PALETTE = () => {
   };
 };
 
-function Hero({ mode = "particles" }) {
+// three.js は、3D の表示を選んだときだけ読む（ふだんの最初の画面では使わない）
+function Hero(props) {
+  const [ready, setReady] = React.useState(!!window.THREE);
+  React.useEffect(() => {
+    if (window.THREE) return;
+    const s = document.createElement("script");
+    s.src = "https://unpkg.com/three@0.160.0/build/three.min.js";
+    s.integrity = "sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O";
+    s.crossOrigin = "anonymous";
+    s.onload = () => setReady(true);
+    document.head.appendChild(s);
+  }, []);
+  return ready ? <HeroScene {...props} /> : <div className="hero__canvas" aria-hidden="true" />;
+}
+
+function HeroScene({ mode = "particles" }) {
   const mountRef = React.useRef(null);
   const sceneRef = React.useRef(null);
 

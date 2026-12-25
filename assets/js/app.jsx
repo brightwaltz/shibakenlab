@@ -1,6 +1,6 @@
 /* ───────────────────────────────────────────────────────────────────────────
    App composition — Nav, Hero, Section orchestration, Lang toggle, Tweaks,
-   Lenis smooth scroll, reveal-on-scroll, cursor follower.
+   smooth scroll for in-page links, reveal-on-scroll, cursor follower.
    ─────────────────────────────────────────────────────────────────────────── */
 
 const I18N = window.LAB_I18N;
@@ -8,13 +8,18 @@ const palettes = window.LAB_PALETTES;
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "palette": "tama-night",
-  "heroMode": "field",
+  "heroMode": "loom",
   "cursor": false,
   "grain": false
 }/*EDITMODE-END*/;
 
 // 右下の Tweaks ボタンは、URL に ?tweaks を付けたときだけ出す（訪問者には見せない開発用の道具）。
 const SHOW_TWEAKS = new URLSearchParams(window.location.search).has("tweaks");
+
+// 公開版は、ページの HTML を、選ばれている言語で #root に書き込んである（scripts/build-site.mjs）。
+// そのときは作り直さずに引き継ぐので、入場の動きや読んでいる位置が途切れない。
+const rootEl = document.getElementById("root");
+const WRITTEN = !!rootEl.firstElementChild && !SHOW_TWEAKS;
 
 // Apply a palette to the document root (CSS custom properties).
 function applyPalette(id) {
@@ -52,59 +57,56 @@ function BrandMark() {
   );
 }
 
-const NAV_IDS = ["about", "research", "map", "gallery", "publications", "access", "news", "contact"];
-
 function Nav({ lang, setLang }) {
   const i = I18N[lang].nav;
-  const [atTop, setAtTop] = React.useState(true);
+  const [atTop, setAtTop] = React.useState(true);     // 最初の画面の上にいる：研究室名とメニューの印だけ
+  const [moved, setMoved] = React.useState(false);    // 絵が動き始めた：字が読めるように紺の地を敷く
   const [open, setOpen] = React.useState(false);
   React.useEffect(() => {
-    const onScroll = () => setAtTop(window.scrollY < 24);
+    const onScroll = () => {
+      setAtTop(window.scrollY < document.getElementById("home").offsetHeight - 64);
+      setMoved(window.scrollY > 24);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
-  // スマホのメニュー：開いている間は背面をスクロールさせない。Esc と画面幅の拡大で閉じる
+  // メニューの板：開いている間は背面をスクロールさせない。Esc で閉じる
   React.useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     document.documentElement.classList.toggle("menu-open", open);
     if (!open) return;
     const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
-    const wide = window.matchMedia("(min-width: 881px)");
-    const onWide = (m) => { if (m.matches) setOpen(false); };
     window.addEventListener("keydown", onKey);
-    wide.addEventListener("change", onWide);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      wide.removeEventListener("change", onWide);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-  const link = (id, label) => (
-    <a href={`#${id}`} key={id}>{label}</a>
+  const langs = (
+    <div className="nav__lang" role="group" aria-label={I18N[lang].aria.langtoggle}>
+      <button aria-pressed={lang === "ja"} onClick={() => setLang("ja")}
+              title="Switch to Japanese (press L)">JA</button>
+      <button aria-pressed={lang === "en"} onClick={() => setLang("en")}
+              title="Switch to English (press L)">EN</button>
+    </div>
   );
   return (
     <>
-    <header className="nav" data-at-top={atTop}>
-      <a href="#home" className="nav__brand">
+    <header className="nav" data-at-top={atTop} data-moved={moved}>
+      <a href="#home" className="nav__brand" aria-label={lang === "ja" ? "サービス情報学研究室 トップへ" : "Service Informatics Lab, top"}>
         <BrandMark />
-        <span>{lang === "ja" ? "サービス情報学研究室" : "Service Informatics Lab"}</span>
+        <span>
+          {lang === "ja"
+            ? <><span className="nav__univ">玉川大学 </span>サービス情報学研究室</>
+            : <>Service Informatics Lab<span className="nav__univ">, Tamagawa University</span></>}
+        </span>
       </a>
       <nav className="nav__menu">
-        {link("about",        i.about)}
-        {link("research",     i.research)}
-        {link("map",          i.map)}
-        {link("gallery",      i.gallery)}
-        {link("publications", i.publications)}
-        {link("access",       i.access)}
-        {link("news",         i.news)}
-        {link("contact",      i.contact)}
+        {window.LAB_SECTIONS.map((id) => <a href={`#${id}`} key={id}>{i[id]}</a>)}
       </nav>
-      <div className="nav__lang" role="group" aria-label={I18N[lang].aria.langtoggle}>
-        <button aria-pressed={lang === "ja"} onClick={() => setLang("ja")}
-                title="Switch to Japanese (press L)">JA</button>
-        <button aria-pressed={lang === "en"} onClick={() => setLang("en")}
-                title="Switch to English (press L)">EN</button>
-      </div>
+      {langs}
       <button type="button" className="nav__burger"
               aria-expanded={open} aria-controls="nav-panel"
               aria-label={open
@@ -115,13 +117,15 @@ function Nav({ lang, setLang }) {
       </button>
     </header>
     {/* ヘッダーの外に置く（ヘッダーの backdrop-filter の中だと全画面にならないため） */}
+    <div className="nav__scrim" data-open={open} onClick={() => setOpen(false)}></div>
     <div id="nav-panel" className="nav__panel" data-open={open}
          onClick={(e) => { if (e.target.closest("a")) setOpen(false); }}>
       <nav aria-label={lang === "ja" ? "ページ内の目次" : "On this page"}>
-        {NAV_IDS.map((id, idx) => (
+        {["home", ...window.LAB_SECTIONS].map((id, idx) => (
           <a href={`#${id}`} key={id} style={{ "--i": idx }}>{i[id]}</a>
         ))}
       </nav>
+      {langs}
     </div>
     </>
   );
@@ -141,8 +145,9 @@ function HeroSection({ lang, mode }) {
   const Hero = window.Hero;
   const HeroField = window.HeroField;
   const MagneticButton = window.MagneticButton;
-  // "field" は Canvas 2D のインタラクティブ図解 (hero-field.jsx)。
-  // それ以外は従来の Three.js シーン。
+  // "loom" は織りかけの朝 (hero-loom.jsx)。"field" は前の図 (hero-field.jsx、Canvas 2D)、
+  // それ以外は従来の Three.js シーンで、どちらも ?tweaks で選んだときだけ出る。
+  if (mode === "loom") return <window.HeroLoom lang={lang} />;
   const isField = mode === "field";
   return (
     <section id="home" className={"hero" + (isField ? " hero--field" : "")}>
@@ -195,11 +200,11 @@ function LabTweaks({ palette, setPalette, heroMode, setHeroMode, cursor, setCurs
         options={paletteOptions}
         onChange={onPaletteIdx}
       />
-      <TweakSection label="Hero 3D" />
-      <TweakRadio
+      <TweakSection label="Hero" />
+      <TweakSelect
         label="Mode"
         value={heroMode}
-        options={["field", "particles", "geometry", "fluid"]}
+        options={["loom", "field", "particles", "geometry", "fluid"]}
         onChange={setHeroMode}
       />
       <TweakSection label="Atmosphere" />
@@ -208,6 +213,17 @@ function LabTweaks({ palette, setPalette, heroMode, setHeroMode, cursor, setCurs
     </TweaksPanel>
   );
 }
+
+// 選んだ言語を覚える。保存を禁じているブラウザでは例外になるので、覚えないだけで先へ進む。
+function savedLang(next) {
+  try {
+    if (next) localStorage.setItem("lab-lang", next);
+    return localStorage.getItem("lab-lang");
+  } catch (e) { return null; }
+}
+// 最初の言語：前に選んだもの。無ければ URL の ?lang=en を見る（build-site.mjs の PICK も同じ順）
+const startLang = () =>
+  savedLang() || (new URLSearchParams(window.location.search).get("lang") === "en" ? "en" : "ja");
 
 // ── App ─────────────────────────────────────────────────────────────────────
 function App() {
@@ -223,12 +239,10 @@ function App() {
   const News             = window.News;
   const Contact          = window.Contact;
   const Footer           = window.Footer;
-  const [lang, setLangState] = React.useState(() =>
-    localStorage.getItem("lab-lang") || (new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ja")
-  );
+  const [lang, setLangState] = React.useState(startLang);
   const setLang = (l) => {
     setLangState(l);
-    localStorage.setItem("lab-lang", l);
+    savedLang(l);
     document.documentElement.lang = l;
     document.body.setAttribute("data-lang", l);
   };
@@ -240,8 +254,8 @@ function App() {
     const ogPng = document.querySelector('meta[property="og:image"]');
     const twPng = document.querySelector('meta[name="twitter:image"]');
     const url   = lang === "en"
-      ? "https://brightwaltz.github.io/shibakenlab/assets/images/og-image-en.png"
-      : "https://brightwaltz.github.io/shibakenlab/assets/images/og-image.png";
+      ? "https://brightwaltz.github.io/shibakenlab/assets/images/og-image-en.jpg"
+      : "https://brightwaltz.github.io/shibakenlab/assets/images/og-image.jpg";
     if (ogPng) ogPng.setAttribute("content", url);
     if (twPng) twPng.setAttribute("content", url);
   }, [lang]);
@@ -335,9 +349,16 @@ function App() {
   }, [tw.cursor]);
 
   // Reveal-on-scroll
-  //   Uses IntersectionObserver where possible, plus a viewport-rect sweep
-  //   triggered by Lenis's own scroll event (Lenis's instant scrolls don't
-  //   always re-trigger IO callbacks in all engines).
+  //   開いた時点で画面に入っている物はそのまま見せ、残りを隠してから、見張りを始める。
+  React.useLayoutEffect(() => {
+    document.querySelectorAll(".reveal").forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("is-in", "is-still");
+    });
+    document.documentElement.classList.add("js-reveal");
+  }, []);
+
+  //   Uses IntersectionObserver where possible, plus a viewport-rect sweep on
+  //   scroll (instant scrolls don't always re-trigger IO callbacks in all engines).
   React.useEffect(() => {
     const sweep = () => {
       document.querySelectorAll(".reveal:not(.is-in)").forEach((el) => {
@@ -362,8 +383,8 @@ function App() {
 
     const t0 = setTimeout(sweep, 200);
     const t1 = setTimeout(sweep, 700);
-    // Heartbeat sweep: catches throttled/backgrounded contexts where Lenis's
-    // rAF loop never advances and IO callbacks don't trigger.
+    // Heartbeat sweep: catches throttled/backgrounded contexts where IO
+    // callbacks don't trigger.
     const heartbeat = setInterval(sweep, 1500);
     const onVis = () => { if (document.visibilityState === "visible") sweep(); };
     document.addEventListener("visibilitychange", onVis);
@@ -382,14 +403,22 @@ function App() {
   // native scrolling for snappier feel and broader compatibility.
   React.useEffect(() => {
     const onClick = (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // 別のタブで開く操作は、ブラウザに任せる
       const a = e.target.closest('a[href^="#"]');
       if (!a) return;
       const id = a.getAttribute("href").slice(1);
       const target = document.getElementById(id);
       if (!target) return;
       e.preventDefault();
-      const y = target.getBoundingClientRect().top + window.scrollY - 64;
-      window.scrollTo({ top: y, behavior: "smooth" });
+      if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);   // 「戻る」で、押した所へ戻れるように
+      // 出現の前の物は下へずらしてあるので、そのずれを含まない offsetTop で測る
+      let y = -parseFloat(getComputedStyle(target).scrollMarginTop);
+      for (let n = target; n; n = n.offsetParent) y += n.offsetTop;
+      window.scrollTo({ top: y, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      // 焦点も行き先へ移す（キーボードの次の Tab が、押したリンクの所へ戻らないように）
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+      if (target.matches("[data-project-id], [data-theme-id]")) window.flashCard(target);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
@@ -406,19 +435,19 @@ function App() {
       <div className="stage-bg" aria-hidden="true"></div>
       <div className="cursor" id="cursor-glow" aria-hidden="true"></div>
       <Nav lang={lang} setLang={setLang} />
-      <HeroSection lang={lang} mode={tw.heroMode} />
-      <window.KeywordTicker lang={lang} />
-      <About lang={lang} />
-      <window.Manifesto lang={lang} />
-      <ResearchThemes lang={lang} />
-      <MapSection lang={lang} />
-      <Gallery lang={lang} />
-      <Publications lang={lang} />
-      <Access lang={lang} />
-      <News lang={lang} />
-      <Contact lang={lang} />
+      <main>
+        <HeroSection lang={lang} mode={tw.heroMode} />
+        <window.Policy lang={lang} />
+        <ResearchThemes lang={lang} />
+        <MapSection lang={lang} />
+        <Gallery lang={lang} />
+        <Publications lang={lang} />
+        <About lang={lang} />
+        <Access lang={lang} />
+        <News lang={lang} />
+        <Contact lang={lang} />
+      </main>
       <Footer lang={lang} />
-      <LangHint lang={lang} />
       <window.AskAI lang={lang} />
       <LabTweaks
         palette={tw.palette}
@@ -432,30 +461,6 @@ function App() {
       />
       {SHOW_TWEAKS && <TweaksTrigger />}
     </>
-  );
-}
-
-// Subtle keyboard-hint pill that auto-dismisses after a few seconds (or first
-// scroll). Tells visitors that L toggles language.
-function LangHint({ lang }) {
-  const [visible, setVisible] = React.useState(true);
-  React.useEffect(() => {
-    const dismiss = () => setVisible(false);
-    const t = setTimeout(dismiss, 8000);
-    window.addEventListener("scroll", dismiss, { passive: true, once: true });
-    window.addEventListener("keydown", dismiss, { once: true });
-    return () => { clearTimeout(t); };
-  }, []);
-  if (!visible) return null;
-  return (
-    <div className="lang-hint" role="note" aria-live="polite">
-      <kbd>L</kbd>
-      <span>
-        {lang === "ja"
-          ? "を押して English へ"
-          : "to switch to 日本語"}
-      </span>
-    </div>
   );
 }
 
@@ -505,5 +510,5 @@ function TweaksTrigger() {
 }
 
 window.App = App;
-const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(<App />);
+if (WRITTEN) ReactDOM.hydrateRoot(rootEl, <App />);
+else ReactDOM.createRoot(rootEl).render(<App />);

@@ -44,16 +44,16 @@
   --type-micro:   12px;
 
   --pad-x: clamp(20px, 5vw, 96px);
+  --edge:  clamp(20px, 2.6vw, 40px);   /* 最初の画面の字と印の、端からの距離 */
 
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   --ease-in-out: cubic-bezier(.65, .05, .35, 1);
 }
 
 /* 最初の画面（#home）と、その上に重なっている間のナビは玉川ネイビーの地。
-   図解（hero-field.jsx）はこの組の色を #home から読む。--c-cat-0..4 は粒の 5 種別。 */
+   前の図解（hero-field.jsx）はこの組の色を #home から読む。--c-cat-0..4 は粒の 5 種別。 */
 #home,
-.nav[data-at-top="true"],
-.ticker {
+.nav[data-at-top="true"] {
   color-scheme: dark;
   --c-bg:      #0B2C5C;
   --c-bg-2:    #0B2C5C;
@@ -84,8 +84,8 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 html {
-  /* default; Lenis takes over once it boots */
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth は書かない。# の付いた URL を開いたとき、行き先を通り越したり手前で
+     止まったりする。リンクを押したときのなめらかな動きは app.jsx が付ける */
   background: var(--c-bg);
   color: var(--c-ink);
   -webkit-font-smoothing: antialiased;
@@ -139,11 +139,18 @@ button { font: inherit; color: inherit; }
   color: var(--c-ink);
   transition: background 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
 }
-/* ヒーローの上では透明。backdrop-filter を掛けると紺が明るい青の帯になるので外す */
+/* 最初の画面の上では、研究室名とメニューの印だけ。絵が動き始めたら、読めるように紺の地を敷く。
+   backdrop-filter を掛けると紺が明るい青の帯になるので外す */
 .nav[data-at-top="true"] {
+  padding-inline: var(--edge);
   background: transparent; border-bottom-color: transparent;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
+.nav[data-at-top="true"][data-moved="true"] { background: color-mix(in srgb, var(--c-bg) 94%, transparent); }
+.nav[data-at-top="true"] :is(.brand-mark, .nav__menu, .nav__lang),
+.nav[data-at-top="false"] .nav__univ { display: none; }
+.nav[data-at-top="true"] .nav__brand { font-size: clamp(12px, 3.75vw, 15px); font-weight: 600; letter-spacing: .04em; text-transform: none; }
+.nav[data-at-top="true"] .nav__brand span:last-child { display: inline; }
 
 .nav__brand {
   display: flex; align-items: center; gap: 12px;
@@ -160,7 +167,7 @@ button { font: inherit; color: inherit; }
   display: flex; gap: 22px; align-items: center;
   font-size: var(--type-small); color: var(--c-ink-2);
 }
-.nav__menu a { position: relative; padding: 4px 0; transition: color .25s; }
+.nav__menu a { position: relative; padding: 4px 0; white-space: nowrap; transition: color .25s; }
 .nav__menu a::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px;
   background: var(--c-ui); transform: scaleX(0); transform-origin: left;
@@ -183,63 +190,58 @@ button { font: inherit; color: inherit; }
   color: var(--c-on-ui); background: var(--c-ui);
 }
 
-.nav__burger { display: none; }
-.nav__panel { display: none; }
+/* 狭い PC とタブレットの横：項目が 9 つあるので、名前は印だけにして場所を空ける */
+@media (max-width: 1080px) { .nav__brand > span:last-child { display: none; } }
+
+/* メニューの印と板。スマホではいつも、PC では最初の画面の上にいる間だけ使う */
+.nav__burger {
+  display: inline-block; position: relative; flex: none; width: 44px; height: 44px; margin-right: -10px;
+  appearance: none; border: 0; background: none; cursor: pointer;
+}
+.nav__burger span {
+  position: absolute; left: 10px; right: 10px; top: 50%; height: 2px; margin-top: -1px;
+  background: var(--c-ink); transition: transform 0.2s var(--ease-out);
+}
+.nav__burger span:first-child { transform: translateY(-4.5px); }
+.nav__burger span:last-child  { transform: translateY(4.5px); }
+.nav__burger[aria-expanded="true"] span:first-child { transform: rotate(45deg); }
+.nav__burger[aria-expanded="true"] span:last-child  { transform: rotate(-45deg); }
+
+.nav__panel, .nav__scrim {
+  position: fixed; inset: 0; opacity: 0; visibility: hidden;
+  transition: opacity 0.3s var(--ease-out), visibility 0s linear 0.3s;
+}
+.nav__scrim { z-index: 48; background: rgba(11, 44, 92, .3); }
+.nav__panel {
+  z-index: 49; left: auto; width: min(420px, 100%); padding: 80px var(--edge) 40px;
+  overflow-y: auto; overscroll-behavior: contain; background: var(--c-bg);
+}
+:is(.nav__panel, .nav__scrim)[data-open="true"] {
+  opacity: 1; visibility: visible;
+  transition: opacity 0.3s var(--ease-out), visibility 0s;
+}
+.nav__panel a {
+  display: block; padding: 12px 0;
+  font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--c-ink); border-bottom: 1px solid var(--c-line-2);
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+  transition-delay: calc(min(var(--i) * 40ms, 160ms));
+}
+.nav__panel[data-open="true"] a { opacity: 1; transform: none; }
+.nav__panel .nav__lang { margin-top: 24px; }
+.nav__panel .nav__lang button { min-width: 56px; min-height: 36px; }
+/* 開いている間は「×」が板の上に乗るので、印だけ紺にする */
+html.menu-open .nav { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.menu-open .nav__burger { --c-ink: #15213A; }
+html.menu-open .askai { visibility: hidden; }  /* 出現アニメーションが opacity を固定するので visibility で隠す */
+@media (min-width: 881px) { .nav[data-at-top="false"] .nav__burger { display: none; } }
 @media (max-width: 880px) {
-  .nav { padding: 12px 16px; gap: 10px; }
-  .nav__brand span:last-child { display: none; }
+  .nav { padding: 8px 16px; gap: 10px; }
   .nav__menu { display: none; }
   .nav__lang { margin-left: auto; }
-  .nav__burger {
-    display: inline-block; position: relative; flex: none;
-    width: 40px; height: 40px; border-radius: 999px;
-    appearance: none; border: 1px solid var(--c-line);
-    background: var(--c-glass); cursor: pointer;
-  }
-  .nav__burger span {
-    position: absolute; left: 12px; right: 12px; top: 50%; height: 1.5px; margin-top: -0.75px;
-    border-radius: 2px; background: var(--c-ink);
-    transition: transform 0.2s var(--ease-out);
-  }
-  .nav__burger span:first-child { transform: translateY(-4px); }
-  .nav__burger span:last-child  { transform: translateY(4px); }
-  .nav__burger[aria-expanded="true"] span:first-child { transform: rotate(45deg); }
-  .nav__burger[aria-expanded="true"] span:last-child  { transform: rotate(-45deg); }
-
-  .nav__panel {
-    display: block; position: fixed; inset: 0; z-index: 49;
-    padding: 88px 24px 40px; overflow-y: auto;
-    background: var(--c-bg);
-    opacity: 0; visibility: hidden;
-    transition: opacity 0.3s var(--ease-out), visibility 0s linear 0.3s;
-  }
-  .nav__panel[data-open="true"] {
-    opacity: 1; visibility: visible;
-    transition: opacity 0.3s var(--ease-out), visibility 0s;
-  }
-  .nav__panel a {
-    display: block; padding: 14px 0;
-    font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: 0.01em;
-    color: var(--c-ink); border-bottom: 1px solid var(--c-line-2);
-    opacity: 0; transform: translateY(24px);
-    transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
-    transition-delay: calc(min(var(--i) * 40ms, 160ms));
-  }
-  .nav__panel[data-open="true"] a { opacity: 1; transform: none; }
-  /* パネルは明るい地。開いている間はヒーローの上でもナビを明るい組に戻す */
-  html.menu-open .nav {
-    color-scheme: light;
-    --c-bg: #F3F5F8; --c-bg-2: #F3F5F8;
-    --c-ink: #15213A; --c-ink-2: rgba(21, 33, 58, 0.78); --c-ink-3: rgba(21, 33, 58, 0.64);
-    --c-line: rgba(21, 33, 58, 0.13); --c-line-2: rgba(21, 33, 58, 0.08); --c-line-strong: rgba(21, 33, 58, 0.28);
-    --c-glass: #FFFFFF; --c-glass-2: #FFFFFF; --c-surface: #FFFFFF;
-    --c-a1: #2E6E8E; --c-a2: #0B2C5C; --c-a3: #6A5AA5;
-    --c-ui: #0B2C5C; --c-on-ui: #FFFFFF;
-    --grad-accent: linear-gradient(var(--c-ui), var(--c-ui));
-    background: var(--c-bg); border-bottom-color: var(--c-line);
-  }
-  /* メニューを開いている間は「AI に聞く」を隠す */
-  .menu-open .askai { visibility: hidden; }  /* 出現アニメーションが opacity を固定するので visibility で隠す */
+  .nav__panel { width: 100%; }
+  html.menu-open .nav__brand { visibility: hidden; }
 }
 
 /* ── Hero ─────────────────────────────────────────────────────────────────── */
@@ -617,12 +619,61 @@ button { font: inherit; color: inherit; }
   .hfield__panel { bottom: 58px; max-height: min(52vh, 420px); }
 }
 
+/* ── 最初の画面：織りかけの朝（hero-loom.jsx と loom.js） ─────────────────────
+   静止画の上に canvas を重ね、描けたら替える。字は左下の 1 行だけ。 */
+.loom {
+  position: relative; height: 100vh; height: 100svh; min-height: 320px; overflow: hidden;
+  background-image: linear-gradient(#0F356B 20%, #CF6A62 21%, #F0B69A 55%, #F5DCC2 86%, #0F2850 88%);   /* 静止画が届くまでの、布の色 */
+}
+.loom :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.loom img { object-fit: cover; object-position: 50% 100%; }
+.loom canvas { display: block; opacity: 0; touch-action: manipulation; transition: opacity .35s; }
+.loom[data-ready="true"] canvas { opacity: 1; }
+.loom__word {
+  position: absolute; left: var(--edge); right: calc(var(--edge) + 44px); bottom: clamp(20px, 2.5vw, 38px);
+  margin: 0; pointer-events: none;
+  font-size: clamp(22px, 2.35vw, 36px); font-weight: 600; line-height: 1.3; letter-spacing: .03em;
+}
+[data-lang="en"] .loom__word { letter-spacing: -.005em; }
+.loom__play {
+  position: absolute; right: calc(var(--edge) - 13px); bottom: clamp(8px, 1.4vw, 24px);
+  display: grid; place-content: center; width: 44px; height: 44px; padding: 0;
+  border: 0; background: none; opacity: .75; cursor: pointer;
+}
+.loom__play:is(:hover, :focus-visible) { opacity: 1; }
+
+/* 5 枚の布。PC は画面の端から端まで続き、スマホは横へ送る */
+.five {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0;
+  list-style: none; margin: 0 calc(var(--pad-x) * -1); padding: 0;
+}
+.five a { display: block; }
+.five img { width: 100%; height: auto; transition: filter .25s var(--ease-out); }
+.five span {
+  display: block; width: fit-content; margin: 14px auto 0; padding: 4px 2px;
+  font-size: clamp(16px, 1.4vw, 20px); font-weight: 600; line-height: 1.4;
+  border-bottom: 2px solid transparent;
+}
+.first-paint .five img { display: none; }   /* 最初の画面の静止画が届くまで、取りに行かせない（index.html） */
+.five a:is(:hover, :focus-visible) span { border-color: currentColor; }
+.five a:hover img { filter: brightness(1.07); }
+.five a:focus-visible { outline-offset: -4px; }
+@media (max-width: 700px) {
+  .five {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+  }
+  .five li { scroll-snap-align: center; }
+}
+
 /* ── Section wrapper ──────────────────────────────────────────────────────── */
 .section {
   position: relative;
   padding: clamp(80px, 11vw, 160px) var(--pad-x);
-  scroll-margin-top: 80px;
 }
+/* 上の帯に題が隠れないように、行き先の上を空ける（ページ内のリンクも、app.jsx がこの値を読んで送る） */
+:is(.section, #contact) { scroll-margin-top: 64px; }
+:is(.proj-item, .policy__item, [data-theme-id]) { scroll-margin-top: 96px; }
 .section__head {
   display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
   align-items: end; margin-bottom: clamp(40px, 6vw, 80px);
@@ -635,11 +686,17 @@ button { font: inherit; color: inherit; }
   font-size: var(--type-h2); letter-spacing: -0.005em; line-height: 1.08;
   margin: 12px 0 0; font-weight: 600; text-wrap: balance;
 }
+/* 日本語の見出しは語の途中で折らない。文節で折れるブラウザはそれに任せ、
+   ほかは「、」と空白の後だけで折る（入りきらないときだけ途中で折る）。 */
+:is(.section__title, .policy__title, .theme__title, .pillar__title, .pillar__sub, .proj-item__title,
+    .news-title, .pub-card__title):lang(ja) {
+  word-break: keep-all; word-break: auto-phrase; overflow-wrap: anywhere;
+}
 /* Short JA titles (e.g. 「業績」, 「更新情報」) look weak at default scale;
    bump them up so they hold the page. */
 .section__title:not(:has(*)):lang(ja) { font-size: clamp(32px, 4.4vw, 56px); }
 .section__sub {
-  color: var(--c-ink-2); max-width: 56ch; margin: 0;
+  color: var(--c-ink-2); max-width: 56ch; margin: 0; text-wrap: balance;
 }
 @media (max-width: 760px) {
   .section__head { grid-template-columns: 1fr; }
@@ -703,180 +760,31 @@ button { font: inherit; color: inherit; }
 .chip:hover { color: var(--c-ink); border-color: var(--c-line-strong); transform: translateY(-2px); }
 .chip svg { width: 12px; height: 12px; }
 
-/* ── Keyword ticker (Now exploring belt) ──────────────────────────────────── */
-.ticker {
-  position: relative; z-index: 3;
-  display: flex; align-items: center; gap: 24px;
-  margin-top: -60px; margin-bottom: -20px;
-  padding: 16px var(--pad-x);
-  border-top: 1px solid var(--c-line);
-  border-bottom: 1px solid var(--c-line);
-  background: var(--c-bg);
-  overflow: hidden;
+/* ── Policy（研究方針）：見出し、5 枚の布、3 つの原則 ───────────────────────── */
+.policy { padding-top: clamp(72px, 9vw, 140px); }
+.policy__h1 {
+  margin: 0 0 clamp(36px, 5vw, 72px); text-align: center;
+  font-size: clamp(27px, 4.3vw, 64px); line-height: 1.42; font-weight: 700; letter-spacing: .01em; text-wrap: balance;
 }
-.ticker__label {
-  flex-shrink: 0;
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: var(--type-micro); letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--c-ink-3);
+.policy__h1 span { display: inline-block; white-space: pre; }
+[data-lang="en"] .policy__h1 { line-height: 1.2; letter-spacing: -.02em; }
+[data-lang="en"] .policy__h1 span { display: inline; white-space: normal; }
+.policy__head {
+  display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px clamp(28px, 5vw, 80px);
+  align-items: start; margin: clamp(72px, 9vw, 140px) 0 clamp(36px, 5vw, 64px);
 }
-.ticker__label::before {
-  content: ""; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--c-ink-3);
-  animation: tickerPulse 1.8s ease-in-out infinite;
+.policy__lead {
+  margin: 0; max-width: 42em;
+  font-size: clamp(16px, 1.3vw, 19px); line-height: 1.9; text-wrap: pretty;
 }
-@keyframes tickerPulse {
-  0%, 100% { opacity: 0.4; transform: scale(0.9); }
-  50%      { opacity: 1;   transform: scale(1.15); }
+.policy__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 clamp(28px, 4vw, 64px); }
+.policy__item { padding: clamp(24px, 2.6vw, 36px) 0; border-top: 1px solid var(--c-line-strong); }
+.policy__title {
+  margin: 0 0 12px; font-size: clamp(20px, 1.8vw, 26px); font-weight: 600; line-height: 1.35;
+  letter-spacing: -0.005em; text-wrap: balance;
 }
-.ticker__track {
-  flex: 1; overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent);
-}
-.ticker__row {
-  display: flex; gap: 32px; align-items: center;
-  animation: tickerMarquee 60s linear infinite;
-  width: max-content;
-}
-@keyframes tickerMarquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-.ticker__chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: var(--type-small); letter-spacing: 0.04em;
-  color: var(--c-ink-2);
-  white-space: nowrap;
-}
-.ticker__dot {
-  width: 4px; height: 4px; border-radius: 50%;
-  background: var(--c-ink-3);
-}
-
-/* ── Manifesto (sticky horizontal sequence of 3 principles) ───────────────── */
-.manifesto {
-  position: relative;
-  /* Tall wrapper enables sticky-scroll behavior.
-     stage = 100vh, each transition adds 80vh of scroll space,
-     plus 30vh tail so card 3 has time to settle at center. */
-  height: calc(100vh + (var(--m-len, 3) - 1) * 80vh + 30vh);
-  padding: 0 var(--pad-x);
-}
-.manifesto__rule {
-  position: absolute; left: var(--pad-x); right: var(--pad-x); top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--c-line), transparent);
-}
-.manifesto__stage {
-  position: sticky; top: 0; height: 100vh;
-  display: flex; flex-direction: column; justify-content: center;
-  overflow: hidden;
-}
-.manifesto__head {
-  display: flex; justify-content: space-between; align-items: baseline;
-  margin-bottom: clamp(24px, 4vh, 56px);
-}
-.manifesto__kicker {
-  font-size: var(--type-micro); letter-spacing: 0.24em; text-transform: uppercase;
-  color: var(--c-ink-3);
-}
-.manifesto__count {
-  font-variant-numeric: tabular-nums;
-  font-size: var(--type-small); letter-spacing: 0.12em;
-  color: var(--c-ink-3);
-}
-.manifesto__count em {
-  font-style: normal; font-weight: 600;
-  color: var(--c-ink);
-  font-size: clamp(20px, 2.4vw, 28px);
-  margin-right: 4px;
-}
-
-.manifesto__viewport {
-  position: relative;
-  flex: 1;
-  display: grid;
-  place-items: center;
-  /* Cards stack on top of each other; we move them with transform. */
-}
-.manifesto__card {
-  grid-column: 1; grid-row: 1;
-  width: 100%; max-width: 900px;
-  text-align: center;
-  padding: 0 24px;
-  /* No transition — opacity & transform track scroll position directly.
-     A 60Hz scroll already produces smooth motion; a CSS transition on top
-     just lags + restarts on every scroll event. */
-  will-change: transform, opacity;
-}
-.manifesto__no {
-  font-size: clamp(60px, 12vw, 160px); line-height: 1;
-  font-weight: 700; font-variant-numeric: tabular-nums;
-  color: var(--c-ink-3);
-  letter-spacing: -0.04em;
-  margin-bottom: 8px;
-  opacity: 0.32;
-}
-.manifesto__title {
-  font-size: clamp(28px, 4.5vw, 56px);
-  line-height: 1.15; letter-spacing: -0.012em;
-  margin: 0 auto 20px; font-weight: 600;
-  text-wrap: balance;
-  max-width: 18ch;
-}
-.manifesto__body {
-  font-size: clamp(15px, 1.4vw, 19px); line-height: 1.78;
-  color: var(--c-ink-2); margin: 0 auto;
-  text-wrap: pretty;
-  max-width: 52ch;
-}
-
-.manifesto__nav {
-  display: flex; gap: 10px; justify-content: center;
-  margin-top: clamp(24px, 4vh, 48px);
-}
-.manifesto__dot {
-  width: 56px; height: 3px;
-  background: var(--c-line);
-  border-radius: 999px; overflow: hidden;
-  position: relative;
-}
-.manifesto__dotfill {
-  position: absolute; inset: 0;
-  background: var(--c-ui);
-  transform: scaleX(0); transform-origin: 0 50%;
-  transition: transform 0.1s linear;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .manifesto {
-    height: auto;
-    padding: clamp(96px, 12vw, 180px) var(--pad-x);
-  }
-  .manifesto__stage { position: static; height: auto; }
-  .manifesto__viewport { display: flex; flex-direction: column; gap: 48px; }
-  .manifesto__card {
-    transform: none !important; opacity: 1 !important; filter: none !important;
-  }
-  .manifesto__nav { display: none; }
-}
-
-@media (max-width: 880px) {
-  .manifesto {
-    height: auto;
-    padding: 96px var(--pad-x);
-  }
-  .manifesto__stage { position: static; height: auto; }
-  .manifesto__count { display: none; }
-  .manifesto__viewport { display: flex; flex-direction: column; gap: 56px; }
-  .manifesto__card {
-    transform: none !important; opacity: 1 !important; filter: none !important;
-    pointer-events: auto !important;
-    padding: 0;
-  }
-  .manifesto__nav { display: none; }
-}
+.policy__body { margin: 0; color: var(--c-ink-2); line-height: 1.85; text-wrap: pretty; }
+@media (max-width: 880px) { .policy__head, .policy__list { grid-template-columns: 1fr; } }
 
 /* ── Research theme cards ─────────────────────────────────────────────────── */
 .themes {
@@ -911,10 +819,20 @@ button { font: inherit; color: inherit; }
 }
 .theme--feature .theme__title { font-size: clamp(26px, 2.4vw, 34px); }
 .theme--feature .theme__sub   { font-size: clamp(15px, 1.2vw, 17px); }
+.theme__figure { container-type: inline-size; min-width: 0; }
 .theme__diagram {
   width: 100%;
   height: auto;
   display: block;
+}
+.theme__flow { display: none; }
+@container (max-width: 519.98px) {
+  .theme__diagram text { display: none; }
+  .theme__flow {
+    display: flex; flex-wrap: wrap; justify-content: center; margin: 0;
+    font-size: var(--type-micro); color: var(--c-ink-2);
+  }
+  .theme__flow span:not(:last-child)::after { content: "→"; margin: 0 .5em; color: var(--c-ink-3); }
 }
 @media (max-width: 980px) {
   .theme--feature { grid-template-columns: 1fr; }
@@ -970,8 +888,8 @@ button { font: inherit; color: inherit; }
   margin-right: 6px; vertical-align: middle;
 }
 .map-node circle { transition: transform .25s var(--ease-out), opacity .25s; cursor: pointer; }
-.map-node text { fill: var(--c-ink); font-size: 12px; letter-spacing: 0.02em; pointer-events: none; }
-.map-node--theme text { font-weight: 600; font-size: 12.5px; }
+.map-node text { fill: var(--c-ink); font-size: 12.5px; letter-spacing: 0.02em; pointer-events: none; }
+.map-node--theme text { font-weight: 600; paint-order: stroke; stroke: var(--c-surface); stroke-width: 5px; stroke-linejoin: round; }
 /* Non-theme labels hidden until the node is hovered; eliminates dense
    collisions in the static view. */
 .map-node:not(.map-node--theme) .map-node__label {
@@ -1013,9 +931,10 @@ button { font: inherit; color: inherit; }
 }
 
 .gallery {
-  column-count: 2; column-gap: clamp(14px, 1.6vw, 22px);
+  /* 段組み（column-count）は使わない。Safari では送る間に高さが変わり、下の節へのリンクが行き過ぎる */
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(14px, 1.6vw, 22px);
 }
-@media (max-width: 760px) { .gallery { column-count: 1; } }
+@media (max-width: 760px) { .gallery { grid-template-columns: minmax(0, 1fr); } }
 .gallery-item {
   display: block; break-inside: avoid; margin: 0 0 clamp(14px, 1.6vw, 22px);
   position: relative; overflow: hidden; border-radius: var(--r-lg);
@@ -1027,6 +946,7 @@ button { font: inherit; color: inherit; }
 }
 .gallery-item img {
   width: 100%; height: auto; transition: transform 0.3s var(--ease-out);
+  aspect-ratio: auto 1600 / 893;   /* 読み込む前から高さを取る。無いと、下の節へのリンクが手前で止まる */
 }
 .gallery-item:hover img { transform: scale(1.04); }
 .gallery-cap {
@@ -1040,8 +960,9 @@ button { font: inherit; color: inherit; }
 .gallery-cap span { font-size: var(--type-micro); color: rgba(255,255,255,0.7); }
 
 /* lightbox */
-.lightbox {
-  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+.lightbox[open] {
+  position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+  display: grid; place-items: center; overscroll-behavior: contain;
   background: rgba(2, 4, 12, 0.85);
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
   padding: clamp(28px, 6vw, 72px);
@@ -1209,6 +1130,9 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
 .access-map-svg {
   display: block; width: 100%; height: 100%; min-height: 320px;
 }
+/* 図は箱に合わせて伸び縮みする。縮む幅だけ中の字を大きくして、画面の上で 12px を切らないようにする */
+@media (min-width: 821px) and (max-width: 1100px) { .access-map-svg text { font-size: 15.5px; } }
+@media (max-width: 480px) { .access-map-svg text { font-size: 17.5px; } }
 .access-map-cta {
   position: absolute; left: 18px; bottom: 18px;
   display: inline-flex; align-items: center; gap: 8px;
@@ -1253,14 +1177,15 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
   text-align: center; padding: clamp(80px, 12vw, 160px) var(--pad-x);
 }
 .contact__big {
-  font-size: clamp(40px, 6vw, 84px); line-height: 1.05; font-weight: 700;
+  font-size: clamp(26px, 8.2vw, 40px); line-height: 1.05; font-weight: 700;
   margin: 16px auto; max-width: 18ch; text-wrap: balance;
 }
+@media (min-width: 721px) { .contact__big { font-size: clamp(40px, 6vw, 84px); } }
 .contact__big em {
   font-style: normal;
   color: inherit;
 }
-.contact__body { max-width: 56ch; margin: 0 auto 28px; color: var(--c-ink-2); }
+.contact__body { max-width: 56ch; margin: 0 auto 28px; color: var(--c-ink-2); text-wrap: balance; }
 .contact__links {
   display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
 }
@@ -1319,8 +1244,9 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
   outline-offset: 3px;
   border-radius: 4px;
 }
-/* Disable outline on non-keyboard focus (default in modern browsers) */
-:focus:not(:focus-visible) { outline: none; }
+/* Disable outline on non-keyboard focus (default in modern browsers)。
+   ページ内リンクの行き先（app.jsx が焦点を移す節やカード）にも枠は出さない */
+:focus:not(:focus-visible), [tabindex="-1"]:focus { outline: none; }
 
 /* ── Reading progress bar (top edge) ──────────────────────────────────────── */
 .read-progress {
@@ -1354,9 +1280,12 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
    A floating way to hand this site to whichever AI the visitor already uses.
    It stacks above the Tweaks trigger, which owns the very corner. */
 .askai {
-  position: fixed; right: 18px; bottom: 66px; z-index: 2147483643;
+  position: fixed; right: 18px; bottom: 18px; z-index: 2147483643;
   animation: askaiIn 0.6s var(--ease-out) both;
 }
+/* 右下の隅は、開発用の Tweaks ボタンが出ているときだけ空ける */
+body:has(.tweaks-trigger) .askai { bottom: 66px; }
+.askai:not(.is-past) { visibility: hidden; }   /* 最初の画面では、絵に重ねない */
 @keyframes askaiIn {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }
@@ -1471,38 +1400,9 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
 }
 
 @media (max-width: 760px) {
-  .askai { right: 12px; bottom: 62px; }
+  .askai { right: 12px; bottom: 12px; }
   .askai__panel { right: -6px; width: calc(100vw - 24px); }
 }
-
-/* ── Language-hint pill ───────────────────────────────────────────────────── */
-.lang-hint {
-  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
-  z-index: 2147483644; pointer-events: none;
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 14px; border-radius: 999px;
-  background: var(--c-surface); border: 1px solid var(--c-line-strong);
-  font-size: var(--type-micro); letter-spacing: 0.06em; color: var(--c-ink-2);
-  animation: hintIn 0.6s var(--ease-out) 1s both,
-             hintOut 0.6s var(--ease-out) 7.4s forwards;
-}
-@keyframes hintIn {
-  from { opacity: 0; transform: translate(-50%, 16px); }
-  to   { opacity: 1; transform: translate(-50%, 0); }
-}
-@keyframes hintOut {
-  to { opacity: 0; transform: translate(-50%, 16px); }
-}
-.lang-hint kbd {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  background: var(--c-bg);
-  border: 1px solid var(--c-line);
-  border-radius: 4px;
-  padding: 2px 8px;
-  font-size: 12px;
-  color: var(--c-ink);
-}
-@media (pointer: coarse) { .lang-hint { display: none; } }
 
 /* ── Magnetic button wrapper ──────────────────────────────────────────────── */
 .magnetic {
@@ -1590,8 +1490,8 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
     --c-ui: #0B2C5C; --c-on-ui: #ffffff;
   }
   body { background: #fff !important; color: #111 !important; }
-  .stage-bg, .cursor, .hero__canvas, .hfield, .ticker, .tweaks-trigger, .twk-panel, .askai,
-  .read-progress, .lang-hint, .skip-link, .nav__lang, .hero__scroll {
+  .stage-bg, .cursor, .hero__canvas, .hfield, .tweaks-trigger, .twk-panel, .askai,
+  .read-progress, .skip-link, .nav__lang, .hero__scroll, .loom, .nav__burger, .nav__panel, .nav__scrim {
     display: none !important;
   }
   .nav {
@@ -1609,13 +1509,9 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
   .hero__title { color: #111 !important; }
   .hero__title em { color: #111 !important; background: none !important;
                     -webkit-text-fill-color: #111 !important; }
-  .section, .manifesto, .footer-x { padding: 24px 0 !important; }
-  .manifesto { height: auto !important; }
-  .manifesto__stage { position: static !important; height: auto !important; }
-  .manifesto__viewport { display: flex !important; flex-direction: column; gap: 32px; }
-  .manifesto__card { transform: none !important; opacity: 1 !important; filter: none !important;
-                     text-align: left !important; }
-  .manifesto__no, .gallery-group__year, .contact__big em, .pub-card__title em {
+  .section, .footer-x { padding: 24px 0 !important; }
+  .pillar__head { position: static !important; }
+  .gallery-group__year, .contact__big em, .pub-card__title em {
     background: none !important;
     -webkit-text-fill-color: currentColor !important;
     color: #111 !important;
@@ -1634,27 +1530,24 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
   .reveal { opacity: 1 !important; transform: none !important; }
   .map-wrap, .access-map-card { page-break-inside: avoid; }
   .theme--feature { grid-template-columns: 1fr !important; }
-  .theme__diagram { display: none !important; }
+  .theme__figure { display: none !important; }
 }
 
 /* ── Reveal animations (scroll-driven) ────────────────────────────────────── */
-/* Final state (opacity:1, transform:none) is asserted explicitly on .is-in so
-   the page is readable even when the browser pauses CSS animations (hidden
-   tabs, preview iframes, prefers-reduced-motion).  The keyframes are pure
-   visual sugar layered on top. */
+/* 何もしなければ見えている。隠すのは app.jsx が出現を受け持っている間（html.js-reveal）だけなので、
+   JS が届く前や動かない環境でも、書き込まれたページをそのまま読める。
+   開いた時点で画面に入っていた要素（.is-still）は動かさない。 */
 @keyframes revealIn {
   from { opacity: 0; transform: translateY(28px); }
   to   { opacity: 1; transform: none; }
 }
-.reveal {
+.reveal { overflow-anchor: none; }   /* Safari は出現の動きをページのずれと見て、送りを途中で止める */
+.js-reveal .reveal:not(.is-in) {
   opacity: 0;
   transform: translateY(28px);
 }
-.reveal.is-in {
-  opacity: 1;
-  transform: none;
-  animation: revealIn 0.85s var(--ease-out);
-}
+.reveal.is-in { animation: revealIn 0.85s var(--ease-out) backwards; }
+.reveal.is-still { animation: none; }
 .reveal[data-d="1"].is-in { animation-delay:  80ms; }
 .reveal[data-d="2"].is-in { animation-delay: 160ms; }
 .reveal[data-d="3"].is-in { animation-delay: 240ms; }
@@ -1668,7 +1561,8 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
     animation: none !important;
     transition-property: opacity, color, background-color, border-color !important;
   }
-  .reveal { opacity: 1; transform: none; }
+  .js-reveal .reveal:not(.is-in) { opacity: 1; transform: none; }
+  .theme__pulse { display: none; }   /* SVG の中の動きは、上の指定では止まらない */
 }
 
 /* ── Cursor follower (subtle) ─────────────────────────────────────────────── */
@@ -1695,50 +1589,41 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
   color: var(--c-ink-3);
   font-size: var(--type-small);
   line-height: 1.6;
-  max-width: 64ch;
+  max-width: 64em; text-wrap: pretty;
 }
-.proj-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(12px, 1.4vw, 18px);
+.pillar {
+  display: grid; grid-template-columns: 1fr 2.6fr; gap: 0 clamp(28px, 4vw, 64px);
+  padding-top: clamp(20px, 2vw, 28px); margin-top: clamp(32px, 4vw, 56px);
+  border-top: 1px solid var(--c-line-strong);
 }
-@media (max-width: 1100px) { .proj-list { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 640px)  { .proj-list { grid-template-columns: 1fr; } }
+.pillar__head { align-self: start; position: sticky; top: 88px; }
+.pillar__title { margin: 0 0 8px; font-size: clamp(20px, 1.6vw, 24px); font-weight: 600; line-height: 1.35; }
+.pillar__sub { margin: 0; color: var(--c-ink-2); font-size: var(--type-small); line-height: 1.7; text-wrap: balance; }
 .proj-item {
-  padding: clamp(16px, 1.8vw, 22px);
-  display: flex; flex-direction: column; gap: 10px;
+  display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px clamp(20px, 2.6vw, 40px);
+  padding: clamp(18px, 1.8vw, 24px) 0;
+  border-bottom: 1px solid var(--c-line);
 }
-.proj-item__partner {
-  font-size: var(--type-micro);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-ink-3);
+.proj-item:first-child { padding-top: 0; }
+.proj-item:last-child { border-bottom: 0; }
+.proj-item__title { margin: 0 0 6px; font-size: clamp(16px, 1.15vw, 18px); font-weight: 600; line-height: 1.5; text-wrap: pretty; }
+.proj-item__partner { margin: 0; font-size: var(--type-small); color: var(--c-ink-2); }
+.proj-item__body { margin: 0; font-size: 14px; color: var(--c-ink-2); line-height: 1.8; text-wrap: pretty; }
+.proj-item__kw { margin: 8px 0 0; font-size: var(--type-micro); color: var(--c-ink-3); }
+@media (max-width: 1000px) {
+  .pillar { grid-template-columns: 1fr; row-gap: 24px; }
+  .pillar__head { position: static; }
 }
-.proj-item__title {
-  margin: 0;
-  font-size: clamp(15px, 1.1vw, 17px);
-  font-weight: 600;
-  line-height: 1.35;
-}
-.proj-item__body {
-  margin: 0;
-  font-size: var(--type-small);
-  color: var(--c-ink-2);
-  line-height: 1.65;
-}
-.proj-item__kw {
-  display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto;
-}
-.proj-item__kw span {
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--c-bg);
-  border: 1px solid var(--c-line);
-  color: var(--c-ink-3);
-}
+@media (max-width: 640px) { .proj-item { grid-template-columns: 1fr; } }
 
+/* 文の流れの中のリンク（外のサイトへ） */
+.text-link {
+  appearance: none; border: 0; background: none; cursor: pointer; margin-right: 20px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 0;
+  font-size: 14px; text-decoration: underline; text-decoration-color: var(--c-line-strong); text-underline-offset: 4px;
+}
+.text-link:hover { text-decoration-color: currentColor; }
+.text-link svg { width: 12px; height: 12px; }
 
 /* ── Flash highlight (used when scrolling from the research map) ──────────── */
 @keyframes flashRing {
@@ -1753,7 +1638,7 @@ select.pub-tag option { background: var(--c-surface); color: var(--c-ink); }
   transition: outline-color .4s;
 }
 
-/* スマホのメニュー：動きを減らす設定では、ずらして出さずにそのまま表示 */
+/* メニュー：動きを減らす設定では、ずらして出さずにそのまま表示 */
 @media (prefers-reduced-motion: reduce) {
   .nav__panel a, .nav__burger span { transition: none; }
   .nav__panel a { transform: none; }

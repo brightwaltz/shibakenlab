@@ -192,7 +192,7 @@ function About({ lang }) {
             }}
           >
             {lang === "ja"
-              ? "卒業研究や共同研究に興味のある学生・社会人の方は、Contact からご相談ください。"
+              ? "卒業研究や共同研究に興味のある学生・社会人の方は、お問い合わせからご相談ください。"
               : "Students and external collaborators interested in joint work: please reach out via the Contact section below."}
           </p>
         </div>
@@ -203,129 +203,35 @@ function About({ lang }) {
 window.About = About;
 
 // ─────────────────────────────────────────────────────────────────────────
-// Manifesto — three principles delivered as a sticky horizontal sequence
+// Policy — 研究方針。3 つの原則を、その方針で進めている研究と並べて置く
 // ─────────────────────────────────────────────────────────────────────────
-function Manifesto({ lang }) {
-  const i = t(lang).sections.manifesto;
-  const wrapRef = React.useRef(null);
-  const [progress, setProgress] = React.useState(0);   // 0..(items.length-1)
-
-  React.useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    const items = i.items.length;
-    const onScroll = () => {
-      const rect = wrap.getBoundingClientRect();
-      const vp = window.innerHeight;
-      // Sticky stage is `vp` tall; total scroll length = items * vp + extra.
-      // We compute how far into the wrapper we are (0 at top, 1 at end of stage).
-      const total = wrap.offsetHeight - vp;
-      if (total <= 0) return;
-      const into = Math.min(total, Math.max(0, -rect.top));
-      const t = into / total;          // 0..1
-      // Domain is [0, items-1] so the last card lands at offset=0 (centered).
-      setProgress(t * (items - 1));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [i.items.length]);
-
-  const active = Math.min(i.items.length - 1, Math.floor(progress + 0.0001));
-
+function Policy({ lang }) {
+  const i = t(lang).sections.policy;
   return (
-    <section id="manifesto" className="manifesto" ref={wrapRef}
-             style={{ "--m-len": i.items.length }}>
-      <div className="manifesto__rule" aria-hidden="true"></div>
-
-      <div className="manifesto__stage">
-        <div className="manifesto__head">
-          <span className="manifesto__kicker">{i.kicker}</span>
-          <span className="manifesto__count">
-            <em>{String(Math.min(active + 1, i.items.length)).padStart(2, "0")}</em>
-            <span> / {String(i.items.length).padStart(2, "0")}</span>
-          </span>
+    <section id="policy" className="section policy">
+      <h1 className="policy__h1">
+        {window.LAB_HEADLINE[lang].map((p, n) => <React.Fragment key={n}>{n > 0 && <wbr />}<span>{p}</span></React.Fragment>)}
+      </h1>
+      <window.LoomFive lang={lang} />
+      <div className="policy__head reveal">
+        <div>
+          <div className="section__kicker">{i.kicker}</div>
+          <h2 className="section__title">{i.title}</h2>
         </div>
-
-        <div className="manifesto__viewport">
-          {i.items.map((it, idx) => {
-            const offset = idx - progress;        // -2..+2 range
-            // Translate ~110% of card width so adjacent cards don't overlap
-            // when both are partially visible; fade with a soft cosine so
-            // there's always something readable on screen.
-            const tx = offset * 110;
-            const fade = Math.max(0, 1 - Math.abs(offset) * 0.85);
-            const blurAmt = Math.min(6, Math.abs(offset) * 5);
-            const cardStyle = {
-              transform: `translate3d(${tx}%, 0, 0)`,
-              opacity: fade,
-              filter: blurAmt > 0.1 ? `blur(${blurAmt}px)` : "none",
-              pointerEvents: Math.abs(offset) < 0.4 ? "auto" : "none",
-            };
-            return (
-              <article key={it.no} className="manifesto__card" style={cardStyle}>
-                <div className="manifesto__no">{it.no}</div>
-                <h3 className="manifesto__title">{it.title}</h3>
-                <p className="manifesto__body">{it.body}</p>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="manifesto__nav" aria-hidden="true">
-          {i.items.map((it, idx) => {
-            // Dot N fills when the scroll progress reaches card N.
-            const fill = Math.max(0, Math.min(1, progress + 1 - idx));
-            return (
-              <div key={it.no}
-                   className={`manifesto__dot ${idx === active ? "is-active" : ""}`}>
-                <div className="manifesto__dotfill"
-                     style={{ transform: `scaleX(${fill})` }}>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <p className="policy__lead">{i.lead}</p>
+      </div>
+      <div className="policy__list">
+        {i.items.map((it) => (
+          <article key={it.id} id={`policy-${it.id}`} className="policy__item reveal">
+            <h3 className="policy__title">{it.title}</h3>
+            <p className="policy__body">{it.body}</p>
+          </article>
+        ))}
       </div>
     </section>
   );
 }
-window.Manifesto = Manifesto;
-
-// ─────────────────────────────────────────────────────────────────────────
-// Keyword ticker — "Now exploring" belt that scrolls under the hero
-// ─────────────────────────────────────────────────────────────────────────
-function KeywordTicker({ lang }) {
-  const kws = [
-    "Personal AI", "Distributed PDS", "Graph-Document", "Small LMs",
-    "LiDAR Home Sensing", "Recurrent Education", "Consent-by-Design",
-    "Engagement Evaluation", "RAG Quality", "Dementia Care",
-    "Service Informatics", "Critical Thinking",
-  ];
-  // Duplicate the list so the marquee loops seamlessly.
-  const line = [...kws, ...kws];
-  return (
-    <div className="ticker" aria-hidden="true">
-      <div className="ticker__label">
-        {lang === "ja" ? "Now exploring" : "Now exploring"}
-      </div>
-      <div className="ticker__track">
-        <div className="ticker__row">
-          {line.map((k, idx) => (
-            <span key={idx} className="ticker__chip">
-              <span className="ticker__dot"></span>{k}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-window.KeywordTicker = KeywordTicker;
+window.Policy = Policy;
 
 // ─────────────────────────────────────────────────────────────────────────
 // Research themes
@@ -360,7 +266,7 @@ function ResearchThemes({ lang }) {
 
       <div className="themes">
         {/* Feature card — Personal AI gets a wider footprint + diagram */}
-        <article data-theme-id={feature.id} className="theme theme--feature glass reveal"
+        <article id={`t-${feature.id}`} data-theme-id={feature.id} className="theme theme--feature glass reveal"
                  onMouseEnter={onThemeHoverEnter(feature.id)}
                  onMouseLeave={onThemeHoverLeave}>
           <div className="theme__feature-text">
@@ -378,7 +284,7 @@ function ResearchThemes({ lang }) {
 
         {/* Remaining themes — regular grid */}
         {rest.map((th, idx) => (
-          <article key={th.id} data-theme-id={th.id} className="theme glass reveal" data-d={(idx % 4) + 1}
+          <article key={th.id} id={`t-${th.id}`} data-theme-id={th.id} className="theme glass reveal" data-d={(idx % 4) + 1}
                    onMouseEnter={onThemeHoverEnter(th.id)}
                    onMouseLeave={onThemeHoverLeave}>
             <div className="theme__no">{th.no}</div>
@@ -393,56 +299,65 @@ function ResearchThemes({ lang }) {
         ))}
       </div>
 
-      {projects.length > 0 && (
-        <>
-          <div className="proj-list__head reveal">
-            <h3 className="proj-list__title">
-              {lang === "ja" ? "進行中の研究プロジェクト" : "Active projects"}
-            </h3>
-            <p className="proj-list__sub">
-              {lang === "ja"
-                ? "上記 5 テーマを軸に、企業・地域・学内連携で進めている取り組み。"
-                : "Concrete projects we're pursuing with partners, communities and within the university — all aligned to the five threads above."}
-            </p>
+      <div className="proj-list__head reveal">
+        <h3 className="proj-list__title">{i.projects}</h3>
+        <p className="proj-list__sub">{i.projectsSub}</p>
+      </div>
+      {window.LAB_PILLARS.map((pl) => (
+        <div key={pl.id} className="pillar" data-pillar={pl.id}>
+          <div className="pillar__head reveal">
+            <h3 className="pillar__title">{pl[lang].title}</h3>
+            <p className="pillar__sub">{pl[lang].sub}</p>
           </div>
-          <div className="proj-list">
-            {projects.map((p, idx) => (
-              <article
-                key={p.id}
-                data-project-id={`p-${p.id}`}
-                className="proj-item glass reveal"
-                data-d={(idx % 4) + 1}
-              >
-                <div className="proj-item__partner">
-                  {lang === "ja" ? p.partnerJa : p.partnerEn}
-                </div>
-                <h4 className="proj-item__title">
-                  {lang === "ja" ? p.titleJa : p.titleEn}
-                </h4>
-                <p className="proj-item__body">
-                  {lang === "ja" ? p.bodyJa : p.bodyEn}
-                </p>
-                {p.kw && p.kw.length > 0 && (
-                  <div className="proj-item__kw">
-                    {p.kw.map((k) => <span key={k}>{k}</span>)}
-                  </div>
-                )}
-              </article>
+          <div className="pillar__list">
+            {projects.filter((p) => p.pillar === pl.id).map((p) => (
+              <ProjectItem key={p.id} p={p} lang={lang} />
             ))}
           </div>
-        </>
-      )}
+        </div>
+      ))}
     </section>
   );
 }
 window.ResearchThemes = ResearchThemes;
 
+// 研究プロジェクト 1 件。左に題と相手、右に中身。
+function ProjectItem({ p, lang }) {
+  const ja = lang === "ja";
+  return (
+    <article id={`p-${p.id}`} data-project-id={`p-${p.id}`} className="proj-item reveal">
+      <div>
+        <h4 className="proj-item__title">{ja ? p.titleJa : p.titleEn}</h4>
+        <p className="proj-item__partner">{ja ? p.partnerJa : p.partnerEn}</p>
+      </div>
+      <div>
+        <p className="proj-item__body">{ja ? p.bodyJa : p.bodyEn}</p>
+        <p className="proj-item__kw">{p.kw.join(" / ")}</p>
+        {(p.links || []).map((l) => (
+          <a key={l.hrefJa} className="text-link" href={ja ? l.hrefJa : l.hrefEn} target="_blank" rel="noopener noreferrer">
+            {ja ? l.ja : l.en} <Icon name="external" />
+          </a>
+        ))}
+        {p.figure && (
+          <button type="button" className="text-link" onClick={() => window.openFigure(p.figure)}
+                  aria-label={`${t(lang).sections.research.figure}${ja ? "：" : ": "}${ja ? p.titleJa : p.titleEn}`}>
+            {t(lang).sections.research.figure}
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
+
 // Tiny inline diagram for the Personal AI feature card.
 //   user (person) ─ PDS (distributed dots) ─ SLM agent ─ services
 // Pure SVG, no external deps. Animates a "data → agent" pulse.
+// 図の幅が狭いと中の字が 12px を切るので、そのときは名前を図の下に出す（style.css の @container）。
 function PaiDiagram({ lang }) {
+  const names = lang === "ja" ? ["本人", "PDS", "パーソナル AI", "支援サービス"] : ["Person", "PDS", "Personal AI", "Services"];
   return (
-    <svg className="theme__diagram" viewBox="0 0 520 180" aria-hidden="true">
+    <div className="theme__figure" aria-hidden="true">
+    <svg className="theme__diagram" viewBox="0 0 520 180">
       {/* Backdrop grid */}
       <rect x="0" y="0" width="520" height="180" fill="none"/>
 
@@ -451,8 +366,8 @@ function PaiDiagram({ lang }) {
         <circle r="22" fill="var(--c-surface)" stroke="var(--c-line-strong)" strokeWidth="1.2"/>
         <circle cy="-6" r="6" fill="var(--c-ink-2)"/>
         <path d="M -10 10 Q 0 4 10 10 L 10 14 Q 0 8 -10 14 Z" fill="var(--c-ink-2)"/>
-        <text x="0" y="44" fill="var(--c-ink-2)" fontSize="10"
-              textAnchor="middle" letterSpacing="0.1em">{lang === "ja" ? "本人" : "Person"}</text>
+        <text x="0" y="44" fill="var(--c-ink-2)" fontSize="12"
+              textAnchor="middle" letterSpacing="0.1em">{names[0]}</text>
       </g>
 
       {/* PDS — scattered data points */}
@@ -466,18 +381,18 @@ function PaiDiagram({ lang }) {
                   fill={i % 3 === 0 ? "var(--c-a1)" : i % 3 === 1 ? "var(--c-a2)" : "var(--c-a3)"}
                   opacity="0.85"/>
         ))}
-        <text x="0" y="62" fill="var(--c-ink-2)" fontSize="10"
-              textAnchor="middle" letterSpacing="0.1em">PDS</text>
+        <text x="0" y="62" fill="var(--c-ink-2)" fontSize="12"
+              textAnchor="middle" letterSpacing="0.1em">{names[1]}</text>
       </g>
 
       {/* SLM agent — central node */}
       <g transform="translate(330, 90)">
         <circle r="36" fill="none"/>
         <circle r="22" fill="var(--c-ui)" stroke="var(--c-ui)" strokeWidth="1.6"/>
-        <text x="0" y="4" fill="var(--c-on-ui)" fontSize="11" fontWeight="600"
+        <text x="0" y="4" fill="var(--c-on-ui)" fontSize="12" fontWeight="600"
               textAnchor="middle" letterSpacing="0.06em">SLM</text>
-        <text x="0" y="56" fill="var(--c-ink-2)" fontSize="10"
-              textAnchor="middle" letterSpacing="0.1em">{lang === "ja" ? "パーソナル AI" : "Personal AI"}</text>
+        <text x="0" y="56" fill="var(--c-ink-2)" fontSize="12"
+              textAnchor="middle" letterSpacing="0.1em">{names[2]}</text>
       </g>
 
       {/* Services — three small endpoints on the right */}
@@ -488,8 +403,8 @@ function PaiDiagram({ lang }) {
                   fill="var(--c-surface)" stroke="var(--c-line-strong)"/>
           </g>
         ))}
-        <text x="-30" y="58" fill="var(--c-ink-2)" fontSize="10"
-              textAnchor="middle" letterSpacing="0.1em">{lang === "ja" ? "支援サービス" : "Services"}</text>
+        <text x="-30" y="58" fill="var(--c-ink-2)" fontSize="12"
+              textAnchor="middle" letterSpacing="0.1em">{names[3]}</text>
       </g>
 
       {/* Connecting lines + animated pulse */}
@@ -499,23 +414,25 @@ function PaiDiagram({ lang }) {
         <line x1="362" y1="90" x2="420" y2="90" stroke="var(--c-line-strong)"/>
         <line x1="430" y1="62" x2="430" y2="118" stroke="var(--c-line)"/>
         {/* Pulses */}
-        <circle r="3" fill="var(--c-a1)">
+        <circle className="theme__pulse" r="3" fill="var(--c-a1)" opacity="0">
           <animate attributeName="cx" values="80;142" dur="2.4s" repeatCount="indefinite"/>
           <animate attributeName="opacity" values="0;1;0" dur="2.4s" repeatCount="indefinite"/>
           <animate attributeName="cy" values="90;90" dur="2.4s" repeatCount="indefinite"/>
         </circle>
-        <circle r="3" fill="var(--c-a2)">
+        <circle className="theme__pulse" r="3" fill="var(--c-a2)" opacity="0">
           <animate attributeName="cx" values="220;298" dur="2.4s" begin="0.4s" repeatCount="indefinite"/>
           <animate attributeName="opacity" values="0;1;0" dur="2.4s" begin="0.4s" repeatCount="indefinite"/>
           <animate attributeName="cy" values="90;90" dur="2.4s" repeatCount="indefinite"/>
         </circle>
-        <circle r="3" fill="var(--c-a3)">
+        <circle className="theme__pulse" r="3" fill="var(--c-a3)" opacity="0">
           <animate attributeName="cx" values="362;420" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
           <animate attributeName="opacity" values="0;1;0" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
           <animate attributeName="cy" values="90;90" dur="2.4s" repeatCount="indefinite"/>
         </circle>
       </g>
     </svg>
+    <p className="theme__flow">{names.map((n) => <span key={n}>{n}</span>)}</p>
+    </div>
   );
 }
 
@@ -534,7 +451,7 @@ function MapSectionWrap({ lang }) {
         </div>
         <p className="section__sub">{i.hint}</p>
       </div>
-      <div className="reveal"><RM /></div>
+      <div className="reveal"><RM lang={lang} /></div>
     </section>
   );
 }
@@ -562,10 +479,14 @@ function Gallery({ lang }) {
     return [...map.entries()].sort((a, b) => b[0] - a[0]);
   }, [items]);
 
+  // 研究の一覧の「図を見る」から、同じ図を開く（ファイル名で指定）
+  React.useEffect(() => {
+    window.openFigure = (file) => setOpen(items.findIndex((it) => it.src.endsWith("/" + file)));
+  }, [items]);
+
   React.useEffect(() => {
     const onKey = (e) => {
       if (open === null) return;
-      if (e.key === "Escape") setOpen(null);
       if (e.key === "ArrowLeft") setOpen((o) => (o + items.length - 1) % items.length);
       if (e.key === "ArrowRight") setOpen((o) => (o + 1) % items.length);
     };
@@ -664,8 +585,16 @@ function Gallery({ lang }) {
 }
 function Lightbox({ item, lang, onClose, onPrev, onNext }) {
   const ar = t(lang).aria;
+  const ref = React.useRef(null);
+  // 標準の dialog。後ろの操作を止め、Esc で閉じ、閉じると押したボタンへ焦点を戻すのは、ブラウザが受け持つ。
+  // dialog を知らないブラウザ（Safari 15.3 以前など）では、ページの上に重ねて出すだけにする
+  React.useLayoutEffect(() => {
+    if (ref.current.showModal) ref.current.showModal();
+    else ref.current.setAttribute("open", "");
+  }, []);
+  const close = () => (ref.current.close ? ref.current.close() : onClose());
   return (
-    <div className="lightbox" onClick={onClose} role="dialog" aria-label={ar.lightbox}>
+    <dialog ref={ref} className="lightbox" onClose={onClose} onClick={close} aria-label={ar.lightbox}>
       <div onClick={(e) => e.stopPropagation()}>
         <img src={item.src} alt={item[lang === "ja" ? "titleJa" : "titleEn"]} />
         <div className="lightbox-caption">
@@ -674,14 +603,14 @@ function Lightbox({ item, lang, onClose, onPrev, onNext }) {
           <span style={{ color: "rgba(255,255,255,0.65)" }}>{item[lang === "ja" ? "sumJa" : "sumEn"]}</span>
         </div>
       </div>
-      <button className="lightbox-btn lightbox-btn--close" onClick={onClose} aria-label={ar.close}>✕</button>
+      <button className="lightbox-btn lightbox-btn--close" onClick={close} aria-label={ar.close}>✕</button>
       {window.LAB_INFOGRAPHICS.length > 1 && (
         <>
           <button className="lightbox-btn lightbox-btn--prev" onClick={(e) => { e.stopPropagation(); onPrev(); }} aria-label={ar.prev}>‹</button>
           <button className="lightbox-btn lightbox-btn--next" onClick={(e) => { e.stopPropagation(); onNext(); }} aria-label={ar.next}>›</button>
         </>
       )}
-    </div>
+    </dialog>
   );
 }
 window.Gallery = Gallery;
@@ -855,8 +784,8 @@ function News({ lang }) {
         </div>
         <p className="section__sub">
           {lang === "ja"
-            ? "サイト・研究室の更新情報。Markdown で執筆し、GitHub にコミットして公開しています。"
-            : "Site and lab updates. Authored in Markdown, committed to GitHub."}
+            ? "サイトと研究室の更新情報です。"
+            : "Site and lab updates."}
         </p>
       </div>
 
@@ -867,6 +796,11 @@ function News({ lang }) {
             <div>
               <h3 className="news-title">{lang === "ja" ? n.titleJa : n.titleEn}</h3>
               <p className="news-body">{lang === "ja" ? n.bodyJa : n.bodyEn}</p>
+              {n.link && (
+                <a className="text-link" href={lang === "ja" ? n.link.hrefJa : n.link.hrefEn} target="_blank" rel="noopener noreferrer">
+                  {n.link[lang]} <Icon name="external" />
+                </a>
+              )}
               <div className="news-tags">
                 {n.tags.map((tg) => <span key={tg}>#{tg}</span>)}
               </div>
@@ -913,26 +847,18 @@ window.Contact = Contact;
 function Footer({ lang }) {
   const f = t(lang).foot;
   const i = t(lang).nav;
-  const lastUpdated = "2026-05-28";
+  const lastUpdated = window.LAB_NEWS[0].date;
   const groups = [
     {
       heading: lang === "ja" ? "サイト内" : "Site",
-      links: [
-        { id: "about", label: i.about },
-        { id: "research", label: i.research },
-        { id: "map", label: i.map },
-        { id: "gallery", label: i.gallery },
-        { id: "publications", label: i.publications },
-        { id: "access", label: i.access },
-        { id: "news", label: i.news },
-        { id: "contact", label: lang === "ja" ? "コンタクト" : "Contact" },
-      ],
+      links: window.LAB_SECTIONS.map((id) => ({ id, label: i[id] })),
     },
     {
       heading: lang === "ja" ? "外部リンク" : "External",
       links: [
         { href: "https://www.tamagawa.ac.jp/college_of_engineering/teachers/detail/209shibata.html", label: lang === "ja" ? "玉川大学 公式" : "Tamagawa University", external: true },
         { href: "https://researchmap.jp/brightwaltz", label: "researchmap", external: true },
+        { href: lang === "ja" ? "https://brightwaltz.github.io/coral/" : "https://brightwaltz.github.io/coral/en.html", label: lang === "ja" ? "サンゴの共同研究" : "Coral research", external: true },
         { href: "https://brightwaltz.github.io/portfolio/", label: "Portfolio", external: true },
         { href: "https://brightwaltz.mystrikingly.com/", label: "Strikingly", external: true },
         // AI 向け要約。クローラが辿れるよう、見える場所に置く

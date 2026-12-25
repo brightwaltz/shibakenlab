@@ -6,27 +6,37 @@
    ───────────────────────────────────────────────────────────────────────── */
 
 // ── i18n ────────────────────────────────────────────────────────────────────
+// ナビ・スマホのメニュー・フッターの並び（節の id。名前は LAB_I18N の nav）
+window.LAB_SECTIONS = ["policy", "research", "map", "gallery", "publications", "about", "access", "news", "contact"];
+
 window.LAB_I18N = {
   ja: {
     nav: {
-      home: "Home",
-      about: "About",
-      research: "Research",
-      map: "Map",
-      gallery: "Gallery",
-      publications: "Publications",
-      access: "Access",
-      news: "News",
-      contact: "Contact",
+      home: "トップ",
+      policy: "研究方針",
+      research: "研究",
+      map: "研究マップ",
+      gallery: "卒業研究",
+      publications: "業績",
+      about: "教員紹介",
+      access: "アクセス",
+      news: "更新情報",
+      contact: "お問い合わせ",
     },
     hero: {
+      // 最初の画面 (hero-loom.jsx)。画面に出る字は word だけ。alt と pause・play は読み上げ用。
+      word: "暮らしに溶け込むAI",
+      alt: "織りかけの布。金色の朝日の中を、子どもの手を引いた人が歩いている。",
+      pause: "動きを止める",
+      play: "動かす",
+      cta1: "研究テーマを見る",
+      cta2: "お問い合わせ",
+      // ここから下は、前の図 (hero-field.jsx) と 3D で使う。いまは ?tweaks で選んだときだけ出る。
       eyebrow: "サービス情報学研究室 / Service Informatics Lab",
       title_a: "あなたを理解し、",
       // 狭い画面では「｜」の位置（配列の区切り）でだけ改行する。語の途中では切らない。
       title_b: ["暮らしに", "溶け込む", "AIを、", "研究する。"],
       sub: "パーソナルデータと小さな AI が、\n本人の手で扱える社会へ。",
-      cta1: "研究テーマを見る",
-      cta2: "コンタクト",
       scroll: "Scroll",
       // ヒーロー図解 (hero-field.jsx) のラベル。説明文ではなく、図の部品名。
       field: {
@@ -95,36 +105,64 @@ window.LAB_I18N = {
       },
     },
     sections: {
-      about: { kicker: "01 — About", title: "主宰について" },
-      manifesto: {
-        kicker: "PRINCIPLES",
+      // 研究方針。リードは研究室紹介（2026-06-14）の先生の文。works は、その方針で進めている研究
+      // （画面には出さず、llms.txt に載る）。
+      policy: {
+        kicker: "01 — Approach",
+        title: "研究方針",
+        lead:
+          "柴田研究室では、社会に存在する多様なサービス（福祉サービスや教育サービスなど）を、ソフトウェアの力でアップデートするための研究に取り組んでいます。" +
+          "近年の ICT の進展によって、多様で大量のパーソナルデータ（個人に関する情報）を柔軟に扱えるようになったことから、" +
+          "人と環境に最適化した、現場で役立つ支援サービスの研究開発を進めています。",
+        worksLabel: "この方針で進めている研究",
         items: [
           {
-            no: "01",
+            id: "sovereign",
             title: "本人主権の、データへ。",
             body: "誰のものでもなかったパーソナルデータを、本人の手に戻す。分散 PDS と同意設計を、研究の前提条件にする。",
+            works: [
+              { t: "パーソナルデータ分散管理アプリ", href: "#p-pds-app" },
+              { t: "手元の LLM で答える子育て相談", href: "#p-parenting" },
+            ],
           },
           {
-            no: "02",
+            id: "personal",
             title: "個人最適化を、現場で。",
             body: "実験室の中ではなく、教育・介護・地域コミュニティ。実際に人が暮らす場所で、Personal AI を機能させる。",
+            works: [
+              { t: "個人に合わせた学習計画の支援", href: "#p-study" },
+              { t: "視覚障害者向けの買い物支援", href: "#p-shopping" },
+              { t: "作業療法士のための住空間評価", href: "#p-housing" },
+            ],
           },
           {
-            no: "03",
+            id: "visible",
             title: "見える思考、再利用できる知。",
             body: "Graph-Document による思考の構造化と協働編集。学んだことが消えずに残り、次の学びの足場になる環境を。",
+            works: [
+              { t: "グラフ文書の協働編集", href: "#t-graphdoc" },
+              { t: "見分ける根拠を示すサンゴの学習", href: "#p-coral" },
+            ],
           },
         ],
       },
-      research: { kicker: "02 — Research", title: "研究プロジェクト" },
+      research: {
+        kicker: "02 — Research",
+        title: "研究プロジェクト",
+        projects: "プロジェクトの一覧",
+        projectsSub: "上記 5 テーマを軸に、企業・地域・学内連携で進めている取り組みを、研究の 3 つの柱に分けて紹介します。",
+        figure: "卒業研究の図を見る",
+      },
       map: {
         kicker: "03 — Research Map",
         title: "研究のつながりを、グラフで見る",
         hint: "ノードをドラッグ・クリックして探索",
+        aria: "研究テーマ・キーワード・論文・プロジェクトのつながりを示す図",
+        legend: { theme: "テーマ", keyword: "キーワード", work: "論文・プロジェクト" },
       },
       gallery: {
         kicker: "04 — Gallery",
-        title: "卒業研究インフォグラフィック",
+        title: "卒業研究\u200Bインフォグラフィック",   // \u200B＝狭い画面で折ってよい所
         sub: "学生の卒業研究を NotebookLM で再構成した可視化アーカイブ",
       },
       pubs: {
@@ -139,14 +177,15 @@ window.LAB_I18N = {
         first: "筆頭",
       },
       access: {
-        kicker: "06 — Access",
+        kicker: "07 — Access",
         title: "ラボへのアクセス",
         addr: "〒194-8610 東京都町田市玉川学園 6-1-1",
         building: "玉川大学 STREAM Hall2019",
         nearest: "小田急線「玉川学園前」駅 徒歩約 15 分",
-        visit: "訪問の前にコンタクトからご一報ください。",
+        visit: "訪問の前に、お問い合わせからご一報ください。",
       },
-      news: { kicker: "07 — News", title: "更新情報" },
+      about: { kicker: "06 — About", title: "主宰について" },
+      news: { kicker: "08 — News", title: "更新情報" },
       // 外部 AI に、この研究室について尋ねてもらうための文言。
       // 送信先は普通のリンク。API も鍵も使わない（llms.txt を読ませる方式）。
       askai: {
@@ -178,7 +217,7 @@ window.LAB_I18N = {
         close: "閉じる",
       },
       contact: {
-        kicker: "08 — Contact",
+        kicker: "09 — Contact",
         title: "共同研究・取材・進学相談",
         body:
           "研究・教育・社会実装に関するご相談、共同研究やメディア取材からのご連絡を歓迎します。",
@@ -201,22 +240,27 @@ window.LAB_I18N = {
   en: {
     nav: {
       home: "Home",
-      about: "About",
+      policy: "Approach",
       research: "Research",
       map: "Map",
       gallery: "Gallery",
       publications: "Publications",
+      about: "About",
       access: "Access",
       news: "News",
       contact: "Contact",
     },
     hero: {
+      word: "AI woven into everyday life",
+      alt: "A cloth on the loom: someone walks hand in hand with a child, in front of a golden morning sun.",
+      pause: "Pause the animation",
+      play: "Play the animation",
+      cta1: "See research",
+      cta2: "Get in touch",
       eyebrow: "Service Informatics Lab / Tamagawa University",
       title_a: "We research AI that understands you",
       title_b: "and blends into everyday life.",
       sub: "Personal data and small AI, returned to the hands of the person.",
-      cta1: "See research",
-      cta2: "Get in touch",
       scroll: "Scroll",
       field: {
         you: "You",
@@ -280,32 +324,58 @@ window.LAB_I18N = {
       },
     },
     sections: {
-      about: { kicker: "01 — About", title: "About the PI" },
-      manifesto: {
-        kicker: "PRINCIPLES",
+      policy: {
+        kicker: "01 — Approach",
+        title: "Our approach",
+        lead:
+          "We work on updating the many services that already exist in society, such as welfare and education, with software. " +
+          "Now that large and varied personal data can be handled flexibly, we research and develop support services " +
+          "that are optimized for people and their environments, and that are useful in the field.",
+        worksLabel: "Research guided by this principle",
         items: [
           {
-            no: "01",
+            id: "sovereign",
             title: "Data, returned to the person.",
             body: "Personal data shouldn't belong to anyone but the person it's about. We make distributed PDS and consent design the precondition of every research thread.",
+            works: [
+              { t: "Distributed personal-data app", href: "#p-pds-app" },
+              { t: "Parenting support on a local LLM", href: "#p-parenting" },
+            ],
           },
           {
-            no: "02",
+            id: "personal",
             title: "Personalization, in the field.",
             body: "Not in the lab, but in classrooms, eldercare homes, and local communities. We make Personal AI work in the places where people actually live.",
+            works: [
+              { t: "Study planning for each learner", href: "#p-study" },
+              { t: "Shopping support for people with visual impairments", href: "#p-shopping" },
+              { t: "Home assessment for occupational therapists", href: "#p-housing" },
+            ],
           },
           {
-            no: "03",
+            id: "visible",
             title: "Thinking made visible, knowledge made reusable.",
             body: "Graph-Documents as a substrate for visible reasoning and shared learning. What was thought once should remain — to scaffold what comes next.",
+            works: [
+              { t: "Collaborative graph documents", href: "#t-graphdoc" },
+              { t: "Coral identification that shows its evidence", href: "#p-coral" },
+            ],
           },
         ],
       },
-      research: { kicker: "02 — Research", title: "Research projects" },
+      research: {
+        kicker: "02 — Research",
+        title: "Research projects",
+        projects: "Projects",
+        projectsSub: "Our work with companies, communities and schools on the five themes above, grouped under the lab's three pillars.",
+        figure: "See the graduation-research figure",
+      },
       map: {
         kicker: "03 — Research Map",
         title: "An interactive map of what we study",
         hint: "Drag nodes · click to focus",
+        aria: "Map of how themes, keywords, papers and projects connect",
+        legend: { theme: "Theme", keyword: "Keyword", work: "Paper / Project" },
       },
       gallery: {
         kicker: "04 — Gallery",
@@ -324,14 +394,15 @@ window.LAB_I18N = {
         first: "First author",
       },
       access: {
-        kicker: "06 — Access",
+        kicker: "07 — Access",
         title: "Visiting the lab",
         addr: "6-1-1 Tamagawagakuen, Machida, Tokyo 194-8610, Japan",
         building: "School of Engineering, Dept. of Software Science, Tamagawa Univ.",
         nearest: "≈15 min walk from Tamagawagakuen-mae Sta. (Odakyu Line)",
         visit: "Please contact ahead before visiting.",
       },
-      news: { kicker: "07 — News", title: "News" },
+      about: { kicker: "06 — About", title: "About the PI" },
+      news: { kicker: "08 — News", title: "News" },
       askai: {
         btn: "Ask an AI",
         title: "Ask an AI about this lab",
@@ -361,7 +432,7 @@ window.LAB_I18N = {
         close: "Close",
       },
       contact: {
-        kicker: "08 — Contact",
+        kicker: "09 — Contact",
         title: "Collaborate, interview, or apply",
         body:
           "We welcome inquiries about joint research, interviews, and prospective students who want to join the lab.",
@@ -433,7 +504,7 @@ window.LAB_THEMES = [
     no: "T1",
     icon: "brain-circuit",
     ja: {
-      title: "Personal Data & Personal AI",
+      title: "パーソナルデータと\u200Bパーソナル AI",
       sub: "分散 PDS と SLM が、本人に専属する。",
       body: "分散型パーソナルデータストア（PDS）に基づく個人最適化型支援サービス。本人同意とガバナンス、小規模言語モデルを核としたパーソナル AI（PAI）の社会実装設計。"
     },
@@ -449,7 +520,7 @@ window.LAB_THEMES = [
     no: "T2",
     icon: "graph",
     ja: {
-      title: "Graph-Document",
+      title: "グラフ文書",
       sub: "考えを構造化し、再利用可能にする。",
       body: "グラフ文書の協働編集による思考の可視化と再利用。学習・研修・社内ナレッジでの構造化、RAG 入出力の品質設計を扱う。"
     },
@@ -465,7 +536,7 @@ window.LAB_THEMES = [
     no: "T3",
     icon: "compass",
     ja: {
-      title: "Learning Support",
+      title: "学習支援",
       sub: "「いつ・何を」を、本人と設計する。",
       body: "大学教育・社会人学び直しのための学習支援。生成 AI を組み込んだ授業デザイン、LLM × 個人特性 × カレンダーの統合による学習計画支援。"
     },
@@ -481,7 +552,7 @@ window.LAB_THEMES = [
     no: "T4",
     icon: "waveform",
     ja: {
-      title: "Multimodal Sensing",
+      title: "マルチモーダルセンシング",
       sub: "現場に馴染む、軽い計測。",
       body: "音・映像・行動データなど多視点観察から状態理解と評価を行う。LiDAR や XR デバイスによる在宅環境の 3 次元化と空間センシング、エンゲージメント評価、認知症ケアでの多職種連携支援。"
     },
@@ -497,7 +568,7 @@ window.LAB_THEMES = [
     no: "T5",
     icon: "compass-rose",
     ja: {
-      title: "Service Informatics & HCI",
+      title: "サービス情報学と HCI",
       sub: "技術と現場をつなぐ、サービス設計。",
       body: "Web & サービス情報学、ヒューマンインタフェース。鍼灸院での症例 DB、ゲームセンター向け対話 AI、企業マッチング RAG など、現場ドメインへの実装。"
     },
@@ -510,12 +581,106 @@ window.LAB_THEMES = [
   },
 ];
 
-// ── Active research projects (smaller cards rendered after LAB_THEMES) ──────
+// ── 見出しと、5 枚の布 (hero-loom.jsx) ──────────────────────────────────────
+// LAB_HEADLINE   研究方針の見出し。句ごとに分けてあり、句の境目でだけ改行する。
+// LAB_LOOM_FIVE  最初の画面で織っている 5 つの場面。id は研究のカード（LAB_PROJECTS_LIST）と同じで、
+//                絵は assets/images/loom/five-<id>.webp。
+window.LAB_HEADLINE = {
+  ja: ["あなたを理解し、", "暮らしに溶け込む", "AIを、研究する。"],
+  en: ["We research AI ", "that understands you ", "and blends into everyday life."],
+};
+window.LAB_LOOM_FIVE = [
+  { id: "parenting", ja: "子育て", en: "Parenting" },
+  { id: "shopping",  ja: "買い物", en: "Shopping" },
+  { id: "coral",     ja: "サンゴ", en: "Corals" },
+  { id: "housing",   ja: "住まい", en: "Home" },
+  { id: "study",     ja: "学び",   en: "Study" },
+];
+
+// ── 研究の 3 つの柱（研究室紹介 2026-06-14 の言葉） ─────────────────────────
+//   プロジェクトの一覧は、この柱ごとに分けて並ぶ。
+window.LAB_PILLARS = [
+  {
+    id: "field",
+    ja: { title: "社会・教育連携 AI", sub: "学校や現場と一緒に、実社会で使う AI を作る研究" },
+    en: { title: "AI with schools and communities", sub: "Building AI for the real world together with schools and field partners" },
+  },
+  {
+    id: "apps",
+    ja: { title: "人を支える AI アプリ", sub: "生活の困りごと支援を、AI アプリとして形にする研究" },
+    en: { title: "AI apps that support people", sub: "Turning support for everyday difficulties into working AI apps" },
+  },
+  {
+    id: "sensing",
+    ja: { title: "マルチモーダル・XR センシング", sub: "VR やセンサを使って、人の状態や行動を理解し支援する研究" },
+    en: { title: "Multimodal and XR sensing", sub: "Using VR and sensors to understand and support people's states and actions" },
+  },
+];
+
+// ── Active research projects (rendered after LAB_THEMES, grouped by pillar) ─
 //   Compact entries: partner / context tag, title, 1–3 sentence body, keywords.
-//   Add/edit freely; cards auto-grid below the 5 themes in the Research section.
+//   pillar は LAB_PILLARS の id。links は任意（{ ja, en, hrefJa, hrefEn }）、
+//   figure は任意（卒業研究の図。LAB_INFOGRAPHICS の src のファイル名）。
 window.LAB_PROJECTS_LIST = [
   {
+    id: "study",
+    pillar: "apps",
+    partnerJa: "2025 年度 卒業研究",
+    partnerEn: "Graduation research, FY2025",
+    titleJa: "個人に合わせた学習計画の支援",
+    titleEn: "Study planning for each learner",
+    bodyJa:
+      "得意・不得意や集中しやすい時間帯などの個人特性と、カレンダーの予定を LLM が合わせて読み、「いつ、何をするか」を具体的な時間帯まで提案するシステム。",
+    bodyEn:
+      "An LLM reads personal traits, such as strengths and hours of best focus, together with the calendar, and proposes what to do and when, down to the time slot.",
+    kw: ["LLM", "Personal Traits", "Calendar"],
+    figure: "01-llm-learning-planner.png",
+  },
+  {
+    id: "parenting",
+    pillar: "apps",
+    partnerJa: "関連団体と連携",
+    partnerEn: "With partner organizations",
+    titleJa: "パーソナル情報を活用した対話型の子育て支援",
+    titleEn: "Conversational parenting support using personal information",
+    bodyJa:
+      "子どもの年齢や通っている園など、個別の状況に合わせた回答を 24 時間提供する対話型 AI システム。個人情報を守るため、ローカル LLM と RAG で実装。",
+    bodyEn:
+      "A conversational AI that answers around the clock according to each family's situation, such as the child's age and nursery. To protect personal information it runs on a local LLM with RAG.",
+    kw: ["Local LLM", "RAG", "Parenting"],
+    figure: "08-parenting-ai-architecture.png",
+  },
+  {
+    id: "shopping",
+    pillar: "apps",
+    partnerJa: "当事者の方々と連携",
+    partnerEn: "With people who have visual impairments",
+    titleJa: "視覚障害者向けの買い物支援アプリ",
+    titleEn: "Shopping support for people with visual impairments",
+    bodyJa:
+      "買い物の前に、在庫の確認と買い物リストづくりを音声の対話だけで行うアプリ「LisTalk」を開発。店内での商品の購入を、物体認識（YOLO）と音声案内で支援するアプリも開発。",
+    bodyEn:
+      "LisTalk checks what is at home and makes the shopping list by voice alone, before the trip. We also built an app that supports in-store shopping with object recognition (YOLO) and voice guidance.",
+    kw: ["YOLO", "Voice", "Accessibility"],
+    figure: "16-vi-shopping-support.png",
+  },
+  {
+    id: "housing",
+    pillar: "sensing",
+    partnerJa: "作業療法士の大学教員と共同研究",
+    partnerEn: "Joint research with an occupational therapy faculty member",
+    titleJa: "VR と AI を活用した、作業療法士のための住空間評価支援",
+    titleEn: "Home assessment for occupational therapists with VR and AI",
+    bodyJa:
+      "LiDAR で 3D モデル化した住空間を VR で体験し、見ている場所について AI とマルチモーダルに対話できる支援ツールを開発。",
+    bodyEn:
+      "A support tool for exploring a LiDAR-scanned home in VR while talking with a multimodal AI about what is in view.",
+    kw: ["LiDAR", "VR", "Occupational Therapy"],
+    figure: "03-vr-ai-housing-eval.png",
+  },
+  {
     id: "heroic",
+    pillar: "sensing",
     partnerJa: "株式会社 HEROIC 共同研究",
     partnerEn: "Joint research with HEROIC, Inc.",
     titleJa: "マルチモーダルセンシングによる人的資本エンゲージメント評価",
@@ -528,18 +693,24 @@ window.LAB_PROJECTS_LIST = [
   },
   {
     id: "coral",
-    partnerJa: "玉川学園サンゴ研究部 連携",
-    partnerEn: "with Tamagawa Coral Research Club",
+    pillar: "field",
+    partnerJa: "玉川学園中学部 サンゴ研究部と連携",
+    partnerEn: "With the Tamagawa Gakuen Coral Research Club",
     titleJa: "サンゴ養殖支援サービスアプリの開発",
     titleEn: "Coral aquaculture support app",
     bodyJa:
-      "新入部員や学生がサンゴの飼育・養殖を理解しやすくするための教育支援アプリ。飼育過程を学べるアニメーション生成 AI、長文から音声ポッドキャストを生成する仕組み、対話型 AI による Q&A サポートを組み合わせる。",
+      "沖縄県伊江島のサンゴを学園の水槽で育てる部員と一緒に、育成の記録とサンゴの学びを支える研究。写真から種を推定し、その根拠を示しながら見分け方を学べるアプリや、スマートフォンの LiDAR で 1 株ずつ 3D に記録する方法を作っている。",
     bodyEn:
-      "An educational app that helps new club members and students get into coral husbandry — combining generative animation, long-form-text-to-podcast synthesis, and a conversational AI Q&A assistant.",
-    kw: ["Education", "Generative AI", "Podcast"],
+      "With club members who raise corals from Ie Island, Okinawa, in the school's tanks, we support growth records and learning: an app that suggests the species from a photo and shows the evidence, and a way to record each colony in 3D with a smartphone's LiDAR.",
+    kw: ["Education", "Image Recognition", "LiDAR"],
+    links: [
+      { ja: "共同研究サイト", en: "Project site", hrefJa: "https://brightwaltz.github.io/coral/", hrefEn: "https://brightwaltz.github.io/coral/en.html" },
+    ],
+    figure: "11-coral-id-system.png",
   },
   {
     id: "sawaru",
+    pillar: "field",
     partnerJa: "東京藝術大学 × 萩 × 筑波技術大学 × 玉川大学（2026）",
     partnerEn: "Tokyo Univ. of the Arts × Hagi × Tsukuba Tech × Tamagawa (2026)",
     titleJa: "「さわるかたち みるかたち」展",
@@ -552,6 +723,7 @@ window.LAB_PROJECTS_LIST = [
   },
   {
     id: "arcade",
+    pillar: "field",
     partnerJa: "ゲームセンター企業 連携アプリ",
     partnerEn: "Arcade-operator collaboration",
     titleJa: "LINE × ChatGPT による現場トラブル即時解決",
@@ -564,6 +736,7 @@ window.LAB_PROJECTS_LIST = [
   },
   {
     id: "match",
+    pillar: "field",
     partnerJa: "企業マッチング対話システム",
     partnerEn: "Enterprise–user matching dialog",
     titleJa: "RAG × LINE による最適マッチング",
@@ -576,6 +749,7 @@ window.LAB_PROJECTS_LIST = [
   },
   {
     id: "manawakari",
+    pillar: "apps",
     partnerJa: "LINE 公式アカウント「ものわかりの良い上司」",
     partnerEn: "LINE bot “The Understanding Boss”",
     titleJa: "気軽に相談できる共感型 AI ボット",
@@ -588,6 +762,7 @@ window.LAB_PROJECTS_LIST = [
   },
   {
     id: "pds-app",
+    pillar: "apps",
     partnerJa: "パーソナルデータ分散管理アプリ",
     partnerEn: "Distributed personal-data management app",
     titleJa: "iOS / Android / macOS 対応の PDS クライアント",
@@ -600,6 +775,7 @@ window.LAB_PROJECTS_LIST = [
   },
   {
     id: "acupuncture",
+    pillar: "field",
     partnerJa: "鍼灸院 症例データベース（国内共同研究）",
     partnerEn: "Acupuncture case database (domestic collaboration)",
     titleJa: "電子システムで筋骨格痛症例を構造化",
@@ -616,41 +792,45 @@ window.LAB_PROJECTS_LIST = [
 window.LAB_GRAPH = {
   nodes: [
     // theme nodes (5)
-    { id: "pai", group: "theme", label: "Personal AI" },
-    { id: "graphdoc", group: "theme", label: "Graph-Document" },
-    { id: "learn", group: "theme", label: "Learning Support" },
-    { id: "sense", group: "theme", label: "Multimodal Sensing" },
-    { id: "service", group: "theme", label: "Service Informatics" },
+    { id: "pai", group: "theme", ja: "パーソナル AI", en: "Personal AI" },
+    { id: "graphdoc", group: "theme", ja: "グラフ文書", en: "Graph-Document" },
+    { id: "learn", group: "theme", ja: "学習支援", en: "Learning Support" },
+    { id: "sense", group: "theme", ja: "マルチモーダルセンシング", en: "Multimodal Sensing" },
+    { id: "service", group: "theme", ja: "サービス情報学", en: "Service Informatics" },
     // keyword nodes
-    { id: "kw-pds", group: "keyword", label: "PDS" },
-    { id: "kw-slm", group: "keyword", label: "SLM" },
-    { id: "kw-consent", group: "keyword", label: "Consent" },
-    { id: "kw-rag", group: "keyword", label: "RAG" },
-    { id: "kw-llm", group: "keyword", label: "LLM" },
-    { id: "kw-line", group: "keyword", label: "LINE" },
-    { id: "kw-lidar", group: "keyword", label: "LiDAR" },
-    { id: "kw-dementia", group: "keyword", label: "Dementia" },
-    { id: "kw-eng", group: "keyword", label: "Engagement" },
-    { id: "kw-recur", group: "keyword", label: "Recurrent Edu." },
-    { id: "kw-collab", group: "keyword", label: "Collaboration" },
-    { id: "kw-acc", group: "keyword", label: "Accessibility" },
+    { id: "kw-pds", group: "keyword", ja: "PDS（分散管理）", en: "PDS" },
+    { id: "kw-slm", group: "keyword", ja: "小規模言語モデル", en: "SLM" },
+    { id: "kw-consent", group: "keyword", ja: "同意", en: "Consent" },
+    { id: "kw-rag", group: "keyword", ja: "RAG", en: "RAG" },
+    { id: "kw-llm", group: "keyword", ja: "LLM", en: "LLM" },
+    { id: "kw-line", group: "keyword", ja: "LINE", en: "LINE" },
+    { id: "kw-lidar", group: "keyword", ja: "LiDAR", en: "LiDAR" },
+    { id: "kw-dementia", group: "keyword", ja: "認知症", en: "Dementia" },
+    { id: "kw-eng", group: "keyword", ja: "エンゲージメント", en: "Engagement" },
+    { id: "kw-recur", group: "keyword", ja: "学び直し", en: "Recurrent Edu." },
+    { id: "kw-collab", group: "keyword", ja: "協働", en: "Collaboration" },
+    { id: "kw-acc", group: "keyword", ja: "アクセシビリティ", en: "Accessibility" },
     // paper nodes
-    { id: "p-slmpai", group: "paper", label: "SLM × PAI '25" },
-    { id: "p-graph24", group: "paper", label: "Graph-Doc '24" },
-    { id: "p-class24", group: "paper", label: "Gen-AI Class '24" },
-    { id: "p-elder", group: "paper", label: "Elder SNS '25" },
-    { id: "p-care", group: "paper", label: "Dementia obs. '17" },
+    { id: "p-slmpai", group: "paper", ja: "SLM とパーソナル AI ’25", en: "SLM × PAI '25" },
+    { id: "p-graph24", group: "paper", ja: "グラフ文書の協働作成 ’24", en: "Graph-Doc '24" },
+    { id: "p-class24", group: "paper", ja: "生成 AI の授業デザイン ’24", en: "Gen-AI Class '24" },
+    { id: "p-elder", group: "paper", ja: "高齢者の地域交流 ’25", en: "Elder SNS '25" },
+    { id: "p-care", group: "paper", ja: "認知症の多視点観察 ’17", en: "Dementia obs. '17" },
     // project nodes (active projects from LAB_PROJECTS_LIST + KAKEN grants)
-    { id: "p-heroic", group: "project", label: "HEROIC Engagement" },
-    { id: "p-coral", group: "project", label: "Coral × AI" },
-    { id: "p-sawaru", group: "project", label: "Sawaru Art '26" },
-    { id: "p-arcade", group: "project", label: "Arcade LINE" },
-    { id: "p-match", group: "project", label: "Matching RAG" },
-    { id: "p-manawakari", group: "project", label: "LINE Wellness" },
-    { id: "p-pds-app", group: "project", label: "PDS App" },
-    { id: "p-acupuncture", group: "project", label: "Acupuncture DB" },
-    { id: "p-lidar", group: "project", label: "KAKEN: LiDAR Home" },
-    { id: "p-recur", group: "project", label: "KAKEN: Graph-Doc" },
+    { id: "p-heroic", group: "project", ja: "人的資本エンゲージメント", en: "HEROIC Engagement" },
+    { id: "p-coral", group: "project", ja: "サンゴの学習支援", en: "Coral × AI" },
+    { id: "p-sawaru", group: "project", ja: "さわるかたち展 ’26", en: "Sawaru Art '26" },
+    { id: "p-arcade", group: "project", ja: "ゲームセンター支援", en: "Arcade LINE" },
+    { id: "p-match", group: "project", ja: "企業マッチング", en: "Matching RAG" },
+    { id: "p-manawakari", group: "project", ja: "LINE の相談ボット", en: "LINE Wellness" },
+    { id: "p-pds-app", group: "project", ja: "PDS アプリ", en: "PDS App" },
+    { id: "p-acupuncture", group: "project", ja: "鍼灸の症例 DB", en: "Acupuncture DB" },
+    { id: "p-study", group: "project", ja: "学習計画の支援", en: "Study planning" },
+    { id: "p-parenting", group: "project", ja: "子育て相談", en: "Parenting support" },
+    { id: "p-shopping", group: "project", ja: "買い物支援", en: "Shopping support" },
+    { id: "p-housing", group: "project", ja: "住空間評価", en: "Home assessment" },
+    { id: "p-lidar", group: "project", ja: "科研費：在宅の LiDAR", en: "KAKEN: LiDAR Home" },
+    { id: "p-recur", group: "project", ja: "科研費：グラフ文書", en: "KAKEN: Graph-Doc" },
   ],
   links: [
     // Personal AI
@@ -673,6 +853,11 @@ window.LAB_GRAPH = {
     ["service", "p-arcade"], ["service", "p-match"], ["service", "p-manawakari"],
     ["service", "p-sawaru"],
     ["service", "kw-rag"], ["service", "kw-line"], ["service", "kw-acc"],
+    // 研究室紹介（2026-06-14）の 4 件
+    ["learn", "p-study"], ["pai", "p-study"], ["p-study", "kw-llm"],
+    ["pai", "p-parenting"], ["service", "p-parenting"], ["p-parenting", "kw-rag"], ["p-parenting", "kw-llm"],
+    ["service", "p-shopping"], ["sense", "p-shopping"], ["p-shopping", "kw-acc"],
+    ["sense", "p-housing"], ["service", "p-housing"], ["p-housing", "kw-lidar"], ["p-housing", "p-lidar"],
     // Project ↔ keyword wiring (deeper connections so hovering reveals stack)
     ["p-heroic", "kw-eng"],
     ["p-arcade", "kw-line"], ["p-arcade", "kw-llm"],
@@ -972,7 +1157,29 @@ window.LAB_INFOGRAPHICS = [
 
 // ── News (front-matter normalized) ──────────────────────────────────────────
 // Add a new entry by copying the shape; the most recent goes first.
+// link は任意。フッターの「最終更新」は、先頭の date を使う。
 window.LAB_NEWS = [
+  {
+    slug: "2026-12-26-home-loom",
+    date: "2026-12-26",
+    tags: ["site"],
+    titleJa: "トップページを新しくしました",
+    titleEn: "The home page has a new first screen.",
+    bodyJa: "布が織り上がるなかで、5 つの暮らしが動きます。子育て・買い物・サンゴ・住まい・学びは、どれも研究室で進めている研究です。",
+    bodyEn: "Five scenes of everyday life move inside a cloth as it is woven: parenting, shopping, corals, home and study. Each one is a project in our lab.",
+  },
+  {
+    slug: "2026-12-10-coral-site",
+    date: "2026-12-10",
+    tags: ["coral", "collab"],
+    titleJa: "サンゴの共同研究サイトを公開しました",
+    titleEn: "The coral research site is open.",
+    bodyJa:
+      "玉川学園中学部サンゴ研究部との共同研究をまとめたサイトを公開しました。部員が量ったサンゴの育ちの記録、3D での記録、種を見分けて学ぶアプリ、学会での発表を載せています。",
+    bodyEn:
+      "A site for our joint research with the Tamagawa Gakuen Coral Research Club is now public: growth records weighed by club members, 3D records, the species-learning app, and conference presentations.",
+    link: { ja: "サンゴの共同研究サイト", en: "Coral research site", hrefJa: "https://brightwaltz.github.io/coral/", hrefEn: "https://brightwaltz.github.io/coral/en.html" },
+  },
   {
     slug: "2026-09-08-field-guide",
     date: "2026-09-08",
