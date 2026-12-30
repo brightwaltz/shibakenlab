@@ -11,6 +11,8 @@
 - Also: 玉川大学 学術研究所 K-16一貫教育研究センター（兼任） / Tamagawa Academic Research Institute, K-16 Education Research Center (concurrent)
 - Also: 理化学研究所 革新知能統合研究センター (AIP) 客員研究員 / Visiting Researcher, RIKEN Center for AIP
 - Degree: 博士（情報学）静岡大学大学院 2017 / Ph.D. in Informatics, Shizuoka University Graduate School, 2017
+- 委員 / Service: 人工知能学会 編集委員（2025 年〜）、情報処理学会 高齢社会デザイン研究会 運営委員（2023 年〜）、産業日本語研究会 文書作成支援分科会 委員（2021 年〜） / Editorial board, The Japanese Society for Artificial Intelligence (2025–); Steering committee, IPSJ SIG on Aged Society Design (2023–); Member, document authoring support subcommittee, Technical Japanese study group (2021–)
+- 受賞 / Awards: ヒューマンインタフェース学会 論文賞（2025 年、共著）、人工知能学会 学生奨励賞（2013 年・2015 年）、静岡大学 創造科学技術大学院長賞（2013 年） / Paper Award, Human Interface Society (2025, co-author); Student Incentive Award, The Japanese Society for Artificial Intelligence (2013, 2015); Dean's Award, Graduate School of Science and Technology, Shizuoka University (2013)
 - Languages: Japanese (native), English
 - Contact: 問い合わせ窓口のフォームから / via the contact page and its form (https://brightwaltz.github.io/contact/)
 
@@ -34,6 +36,12 @@ We research AI that understands you and blends into everyday life.
 柴田研究室では、社会に存在する多様なサービス（福祉サービスや教育サービスなど）を、ソフトウェアの力でアップデートするための研究に取り組んでいます。近年の ICT の進展によって、多様で大量のパーソナルデータ（個人に関する情報）を柔軟に扱えるようになったことから、人と環境に最適化した、現場で役立つ支援サービスの研究開発を進めています。
 
 We work on updating the many services that already exist in society, such as welfare and education, with software. Now that large and varied personal data can be handled flexibly, we research and develop support services that are optimized for people and their environments, and that are useful in the field.
+
+### これからの方向 / Where we are heading
+
+便利になるほど、人は考えることを AI に任せがちになる。目指すのは、正解を渡すのではなく、問いを引き出し、人と一緒に学ぶ AI だ。個人のデータは本人の手元に置き、小規模言語モデルで動かす。学校や医療、地域の現場で確かめながら作っていく。
+
+The more convenient AI becomes, the easier it is to leave the thinking to it. We aim for AI that draws out questions and learns together with people, rather than handing over answers. Personal data stays with the person, and small language models do the work. We keep testing what we build in schools, in healthcare and in local communities.
 
 ### 本人主権の、データへ。 / Data, returned to the person.
 - 誰のものでもなかったパーソナルデータを、本人の手に戻す。分散 PDS と同意設計を、研究の前提条件にする。
@@ -84,12 +92,15 @@ We work on updating the many services that already exist in society, such as wel
   LiDAR で 3D モデル化した住空間を VR で体験し、見ている場所について AI とマルチモーダルに対話できる支援ツールを開発。退院後の住まいについて、離れた場所にいる人どうしで話し合うための使い方も研究している（2026 年に学会で発表）。
   A support tool for exploring a LiDAR-scanned home in VR while talking with a multimodal AI about what is in view. We also study its use in reaching agreement remotely on a patient's home after discharge (presented in 2026).
   使う技術 / Technologies: XR・計測 / XR & sensing
+- **認知症ケアを学ぶ人の、つまずきを見つける** (Finding where learners of dementia care get stuck) — 作業療法士の大学教員との共同研究 / Joint research with occupational therapy faculty
+  認知症ケアを学ぶ人がどこでつまずくかを、書いた文章から自然言語処理で見つける研究。作業療法士 13 名と学生 11 名の記述を比べると、学び始めの人は、本人に残っている力や社会とのつながりを見落としやすかった。2024 年の論文で、2025 年にヒューマンインタフェース学会の論文賞を受けた。
+  We use natural language processing on written descriptions to find where people learning dementia care get stuck. Comparing 13 occupational therapists with 11 students showed that beginners tend to overlook a person's remaining abilities and social connections. The 2024 paper received the Human Interface Society's paper award in 2025.
 
 ### 学び・学び直し / Learning
 
 - **グラフ文書を一緒に作る学習の支援** (Learning by composing graph documents together) — 国際会議論文（2023・2024） / Conference papers, 2023 and 2024
-  何人かで 1 つのグラフ文書を編集し、考えのつながりを見せ合いながら学ぶ環境を作っている。協働で作ると効率がよく、余分な手間をかけずに批判的思考力が高まることを、2024 年の論文で報告した。社会人の学び直しや、鍼灸師向けのオンライン学習での使い方も検討している。
-  An environment where several people edit one graph document and learn by showing each other how their ideas connect. Our 2024 paper reported that composing together is efficient and strengthens critical-thinking skills at no extra cost. We are also looking at recurrent education and online learning for acupuncturists.
+  何人かで 1 つのグラフ文書を編集し、考えのつながりを見せ合いながら学ぶ環境を作っている。協働で作ると効率がよく、余分な手間をかけずに批判的思考力が高まることを、2024 年の論文で報告した。社会人のグループでも文章と比べ、自分たちの作った文書への満足度が高く、ほかの人の文書も理解しやすい可能性が見えてきた。鍼灸師向けのオンライン学習での使い方も検討している。
+  An environment where several people edit one graph document and learn by showing each other how their ideas connect. Our 2024 paper reported that composing together is efficient and strengthens critical-thinking skills at no extra cost. Trials with groups of working adults suggest that, compared with plain text, they are more satisfied with what they make and find one another's documents easier to understand. We are also looking at online learning for acupuncturists.
   使う技術 / Technologies: グラフ文書 / Graph documents
 - **個人に合わせた学習計画の支援** (Study planning for each learner) — 2025 年度 卒業研究 / Graduation research, FY2025
   得意・不得意や集中しやすい時間帯などの個人特性と、カレンダーの予定を LLM が合わせて読み、「いつ、何をするか」を具体的な時間帯まで提案するシステム。
@@ -99,31 +110,27 @@ We work on updating the many services that already exist in society, such as wel
 ### サンゴ / Corals
 
 - **サンゴ養殖支援サービスアプリの開発** (Coral aquaculture support app) — 玉川学園中学部 サンゴ研究部と連携 / With the Tamagawa Gakuen Coral Research Club
-  沖縄県伊江島のサンゴを学園の水槽で育てる部員と一緒に、育成の記録とサンゴの学びを支える研究。写真から種を推定し、その根拠を示しながら見分け方を学べるアプリや、スマートフォンの LiDAR で 1 株ずつ 3D に記録する方法を作っている。
-  With club members who raise corals from Ie Island, Okinawa, in the school's tanks, we support growth records and learning: an app that suggests the species from a photo and shows the evidence, and a way to record each colony in 3D with a smartphone's LiDAR.
+  沖縄県伊江島のサンゴを学園の水槽で育てる部員と一緒に、育成の記録とサンゴの学びを支える研究。写真から種を推定し、その根拠を示しながら見分け方を学べるアプリや、スマートフォンの LiDAR で 1 株ずつ 3D に記録する方法を作っている。2026 年は台湾サンゴ礁国際会議と日本サンゴ礁学会で発表した。
+  With club members who raise corals from Ie Island, Okinawa, in the school's tanks, we support growth records and learning: an app that suggests the species from a photo and shows the evidence, and a way to record each colony in 3D with a smartphone's LiDAR. In 2026 we presented at the Taiwan International Symposium on Coral Reefs and the Japanese Coral Reef Society.
   使う技術 / Technologies: XR・計測 / XR & sensing
   共同研究サイト / Project site: https://brightwaltz.github.io/coral/
 
 ### 鍼灸 / Acupuncture
 
 - **鍼灸院の症例データベースと、患者の実態調査** (A case database and patient surveys in acupuncture clinics) — 鍼灸師・鍼灸院との共同研究 / Joint research with acupuncturists and their clinics
-  鍼灸院を訪れた筋骨格痛の患者の症例を、電子システムで同じ形に記録して集め、臨床研究や教育に使える基盤を作っている。うつや不安の症状がある患者の実態も、鍼灸師と共同で、複数の鍼灸院で調べてきた（学会発表 2022〜2025 年、論文 2026 年）。将来は AI で症状を分類することも見据え、記録の形をそろえている。
-  We collect cases of musculoskeletal pain from acupuncture clinics in one shared electronic format, as a basis for clinical research and education. With acupuncturists we have also surveyed patients who have symptoms of depression and anxiety across several clinics (conference reports 2022–2025, paper 2026). The records are structured so that AI could classify symptoms in the future.
+  鍼灸院を訪れた筋骨格痛の患者の症例を、電子システムで同じ形に記録して集め、臨床研究や教育に使える基盤を作っている。患者のうつや不安の状態も、鍼灸師と共同で調べてきた（学会発表 2022〜2025 年）。2026 年の論文では、10 の鍼灸院に通う 470 人について報告した。将来は AI で症状を分類することも見据え、記録の形をそろえている。
+  We collect cases of musculoskeletal pain from acupuncture clinics in one shared electronic format, as a basis for clinical research and education. With acupuncturists we have also surveyed depression and anxiety among patients (conference reports 2022–2025); our 2026 paper reports on 470 people visiting 10 clinics. The records are structured so that AI could classify symptoms in the future.
   使う技術 / Technologies: パーソナルデータ / Personal data
 
 ### 地域の見守り / Community care
 
-- **パーソナルデータを活用した、高齢者の見守り** (Watching over older people with personal data) — 南アルプス市での事例研究 / Case study in Minami-Alps City
-  地域で高齢者を見守る活動に、パーソナルデータのアプリを役立てる研究。南アルプス市での活動を事例研究としてまとめ、2026 年に論文にした。
-  We study how a personal-data app can help communities watch over their older residents. A case study of the activity in Minami-Alps City, Yamanashi, was published as a paper in 2026.
+- **自分のデータを自分で管理し、地域の見守りに役立てるアプリ** (An app for managing your own data, to support community care) — 南アルプス市での事例研究（iOS・Android・macOS 対応） / Case study in Minami-Alps City (iOS, Android, macOS)
+  自分のデータを記録し、誰に、何のために見せるかを自分で決めるアプリ。読めるのは同意した相手だけで、いつ使われたかも後から確かめられる。地域で高齢者を見守る活動に役立てる研究を進め、南アルプス市での活動を事例研究として 2026 年に論文にした。半年の実証で専門家への相談は 14 件にとどまり、アプリに加えて、対面の機会と運営側からの声かけが要ると分かった。将来は、パーソナル AI がこのデータをもとに手助けする形につなげる。
+  Record your own data and decide who may see it and for what. Only those you agreed to can read it, and you can check later when it was used. We study how the app can help communities watch over their older residents, and a case study of the activity in Minami-Alps City, Yamanashi, was published as a paper in 2026. In six months only 14 consultations reached the specialists, which showed that the app also needs face-to-face occasions and outreach from the organizers. In the future, a Personal AI will draw on this data to help you.
   使う技術 / Technologies: パーソナルデータ / Personal data
 
 ### 暮らしの支援 / Everyday life
 
-- **自分のデータを、自分で管理するアプリ** (An app for managing your own data) — iOS / Android / macOS 対応 / For iOS, Android and macOS
-  自分のデータを記録し、誰に、何のために見せるかを自分で決めるアプリ。読めるのは同意した相手だけで、いつ使われたかも後から確かめられる。将来は、パーソナル AI がこのデータをもとに手助けする形につなげる。実装は Flutter。
-  Record your own data and decide who may see it and for what. Only those you agreed to can read it, and you can check later when it was used. In the future, a Personal AI will draw on this data to help you. Built with Flutter.
-  使う技術 / Technologies: パーソナルデータ / Personal data
 - **パーソナル情報を活用した対話型の子育て支援** (Conversational parenting support using personal information) — 関連団体と連携 / With partner organizations
   子どもの年齢や通っている園など、個別の状況に合わせた回答を 24 時間提供する対話型 AI システム。個人情報を守るため、ローカル LLM と RAG で実装。
   A conversational AI that answers around the clock according to each family's situation, such as the child's age and nursery. To protect personal information it runs on a local LLM with RAG.
@@ -157,15 +164,46 @@ We work on updating the many services that already exist in society, such as wel
 ### 音楽 / Music
 
 - **イマーシブ作品『Nox』の音楽** (Music for the immersive work “Nox”) — XR 作品（2026） / XR work, 2026
-  ナカダリオ監督の XR 作品『Nox』で、柴田が brightwaltz の名義で音楽を担当した。第 83 回ヴェネチア国際映画祭の Venice Immersive Competition に正式選出された。
-  Shibata composed the music, as brightwaltz, for Rio Nakada's XR work “Nox”, an official selection of the Venice Immersive Competition at the 83rd Venice International Film Festival.
+  ナカダリオ監督の XR 作品『Nox』で、柴田が brightwaltz の名義で音楽を担当した。第 83 回ヴェネチア国際映画祭の Venice Immersive Competition に正式選出され、高雄国際映画祭の XR コンペティション部門などにも選ばれた。
+  Shibata composed the music, as brightwaltz, for Rio Nakada's XR work “Nox”, an official selection of the Venice Immersive Competition at the 83rd Venice International Film Festival. It was also selected for the XR competition at the Kaohsiung Film Festival, among others.
   使う技術 / Technologies: XR・計測 / XR & sensing
 
 ## 業績 / Publications
 
-業績の一次ソースは researchmap です。サイト内には再掲していません。
-The authoritative list lives on researchmap; this site does not duplicate it.
+全件の一次ソースは researchmap です。サイトには代表の成果だけを載せています。
+The authoritative list lives on researchmap; this site shows selected work only.
 https://researchmap.jp/brightwaltz
+
+- 2026 研究ノート / Research note: [南アルプス市におけるパーソナルデータアプリを活用した高齢者見守り活動の事例研究](https://infosocio.org/archives/paper/vol21no1-4) — 情報社会学会誌 21(1) 45–56
+  51 人が参加した見守りの実証から、アプリに加えて、対面の機会と運営側からの声かけが要ることを示した。
+  A trial with 51 participants showed that an app needs face-to-face contact and active outreach alongside it.
+- 2026 論文 / Journal: [Mental Health Profiles in Community Acupuncture Clinics in Japan: A Multicenter Exploratory Cross-Sectional Study](https://doi.org/10.1177/19336586261489226) — Medical Acupuncture
+  10 の鍼灸院に通う 470 人について、うつと不安の状態を調べた。
+  A survey of depression and anxiety among 470 patients at 10 acupuncture clinics.
+- 2026 国際会議 / Conference: [Coral Reef Conservation and Science Education Through A School–university Partnership: Hands-on Aquaculture, AI-based Species Identification, and Digital Learning Support](https://researchmap.jp/brightwaltz/published_papers/55000149) — 3rd Taiwan International Symposium on Coral Reefs
+  中学生と大学生が一緒に、サンゴの養殖と、AI を使った種の見分けの学習に取り組む。
+  Junior high and university students work together on coral aquaculture and AI-supported species identification.
+- 2026 学会発表 / Talk: [VRとLiDARを活用した在宅環境評価および遠隔合意形成支援システムの構築](https://researchmap.jp/brightwaltz/misc/55001619) — 第31回日本バーチャルリアリティ学会大会
+  LiDAR で写し取った家に VR で入り、離れた場所にいる人どうしで住まいを確かめ、話し合う。
+  People in different places enter a LiDAR scan of a home in VR, check it and discuss it together.
+- 2025 解説 / Review article: [小規模言語モデルによるパーソナル AI の展望](https://doi.org/10.11517/jjsai.40.3_337) — 人工知能 40(3) 337–344
+  手元で動く小規模言語モデルで、その人の文脈に合わせて支えるパーソナル AI を展望した。
+  An outlook on personal AI that runs on small local language models and works within each person's context.
+- 2024 論文（学会論文賞） / Journal (Paper Award): [作業療法的思考に基づく認知症支援者教育プログラムの構築に向けた学習者のつまづき評価システムの検証](https://www.jstage.jst.go.jp/article/his/26/4/26_379/_article/-char/ja) — ヒューマンインタフェース学会論文誌 26(4) 379–390
+  認知症ケアを学ぶ人がどこでつまずくかを、書いた文章から見つける仕組みを確かめた。
+  Tested a way to find, from what learners write, where people studying dementia care stumble.
+- 2024 国際会議 / Conference: [Collaborative Graph-Document Composition is Efficient and Enhances Critical-Thinking Skills Without Extra Cost](https://doi.org/10.1007/978-3-031-71291-3_39) — Lecture Notes in Computer Science 462–466
+  グラフ文書を一緒に作ると、文章で作るより効率がよく、高校の授業では批判的思考力も高まった。
+  Writing graph documents together was more efficient than writing text, and improved critical thinking in high school classes.
+
+## 関わっているプロジェクト / Projects we take part in
+
+- LiDARによって3次元化した在宅環境情報の臨床利用に関する研究 (Study on the Clinical Utilization of 3D-modeled Home Environment Information by LiDAR) — 科研費 基盤研究 (C)、2024〜2026 年度、研究分担者（代表：京都橘大学 川﨑一平）
+- リカレント教育のためのグラフ文書を用いたデータ駆動型の学習環境構築 (A data-driven learning environment with graph documents for recurrent education) — 科研費 若手研究、2023〜2025 年度（終了）、研究代表者
+- サンゴ保全活動を高度化するための支援アプリ開発 (Support apps for advancing coral conservation) — 小原國芳教育学術奨励基金、2025 年〜、玉川学園中学部 サンゴ研究部と連携
+- 開業鍼灸院の患者実態調査と、筋骨格痛の症例データベース (Patient surveys and a musculoskeletal pain case database at acupuncture clinics) — 共同研究、2021 年〜、鍼灸師・鍼灸院と共同
+- 人的資本可視化のためのマルチモーダルセンシング (Multimodal sensing to visualize human capital) — 共同研究、株式会社 HEROIC と共同
+- 個人が自分で管理する、分散型パーソナルデータの研究 (Decentralized personal data managed by each person) — 理化学研究所 革新知能統合研究センター、2023 年〜、客員研究員
 
 ## 学生の卒業研究 / Student work
 
@@ -187,9 +225,9 @@ https://researchmap.jp/brightwaltz
 - 2026-12-30 — 最初の画面の 5 つの場面を新しくしました / The home page has five new scenes.
 - 2026-12-26 — トップページを新しくしました / The home page has a new first screen.
 - 2026-12-10 — サンゴの共同研究サイトを公開しました / The coral research site is open.
-- 2026-09-08 — トップの図解に「この図について」を追加しました / The hero diagram can now explain itself.
-- 2026-09-06 — トップページを、触って確かめられる図解に刷新しました / A new home page you can touch and check.
-- 2026-05-27 — 研究室公式サイトを公開しました / The lab website is now live.
+- 2026-11-08 — 日本サンゴ礁学会で、サンゴの研究を 3 件発表しました / Three talks at the Japanese Coral Reef Society meeting.
+- 2026-10 — 地域の見守りの事例研究が、情報社会学会誌に載りました / Our case study on community care is published.
+- 2026-09-16 — 鍼灸院の患者調査が、Medical Acupuncture に載りました / Our survey of acupuncture patients is published in Medical Acupuncture.
 
 ## アクセス / Access
 

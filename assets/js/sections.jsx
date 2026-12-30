@@ -153,6 +153,15 @@ function About({ lang }) {
         <div className="reveal" data-d="1">
           <p className="about-bio">{bio.bio[lang]}</p>
 
+          <dl className="about-record">
+            {bio.record.map((r) => (
+              <div key={r.en}>
+                <dt>{r[lang]}</dt>
+                {r.items.map((it) => <dd key={it.en}>{it[lang]}</dd>)}
+              </div>
+            ))}
+          </dl>
+
           <div className="about-alt">
             <b>{lang === "ja" ? "Music" : "And, in parallel"}</b>
             {bio.altLife[lang]}
@@ -219,6 +228,10 @@ function Policy({ lang }) {
           <h2 className="section__title">{i.title}</h2>
         </div>
         <p className="policy__lead">{i.lead}</p>
+      </div>
+      <div className="policy__next reveal">
+        <h3 className="policy__title">{i.next.title}</h3>
+        <p className="policy__lead">{i.next.body}</p>
       </div>
       <div className="policy__list">
         {i.items.map((it) => (
@@ -616,11 +629,12 @@ function Lightbox({ item, lang, onClose, onPrev, onNext }) {
 window.Gallery = Gallery;
 
 // ─────────────────────────────────────────────────────────────────────────
-// Publications — concise card pointing to researchmap, plus KAKENHI strip.
-//   ※ 業績一覧は researchmap が一次ソースなので、サイト内では掲載しない。
+// Publications — 代表の成果、researchmap への案内、関わっているプロジェクト。
+//   ※ 全件の一次ソースは researchmap。サイトには data.js で pick を付けた代表だけを出す。
 // ─────────────────────────────────────────────────────────────────────────
 function Publications({ lang }) {
   const i = t(lang).sections.pubs;
+  const picks = window.LAB_PUBLICATIONS.filter((p) => p.pick);
   return (
     <section id="publications" className="section">
       <div className="section__head reveal">
@@ -628,12 +642,24 @@ function Publications({ lang }) {
           <div className="section__kicker">{i.kicker}</div>
           <h2 className="section__title">{i.title}</h2>
         </div>
-        <p className="section__sub">
-          {lang === "ja"
-            ? "論文・解説・受賞などの一次ソースは researchmap に集約しています。"
-            : "Our primary publication record is maintained on researchmap."}
-        </p>
+        <p className="section__sub">{i.sub}</p>
       </div>
+
+      <h3 className="pubs__subtitle reveal">{i.picks}</h3>
+      <ul className="works">
+        {picks.map((p) => (
+          <li key={p.link} className="work reveal">
+            <p className="work__when">{p.year}<span>{p.pick[lang].kind}</span></p>
+            <div>
+              <a className="work__title" href={p.link} target="_blank" rel="noopener noreferrer">
+                {(lang === "en" && p.titleEn) || p.title}
+              </a>
+              <p className="work__meta">{p.venue}<span>{p.first ? i.first : i.co}</span></p>
+            </div>
+            <p className="work__note">{p.pick[lang].note}</p>
+          </li>
+        ))}
+      </ul>
 
       <a
         href="https://researchmap.jp/brightwaltz"
@@ -645,7 +671,7 @@ function Publications({ lang }) {
           <div className="pub-card__kicker">researchmap</div>
           <h3 className="pub-card__title">
             {lang === "ja"
-              ? <>研究業績の<em> 全件</em>を researchmap で。</>
+              ? <>研究業績の<em>全件</em>を researchmap で。</>
               : <>The <em>full record</em> of publications, on researchmap.</>}
           </h3>
           <p className="pub-card__sub">
@@ -658,41 +684,34 @@ function Publications({ lang }) {
             <Icon name="arrow" />
           </div>
         </div>
-        <div className="pub-card__right" aria-hidden="true">
-          <div className="pub-card__stat">
-            <b>20+</b>
-            <span>{lang === "ja" ? "Paper" : "Papers"}</span>
-          </div>
-          <div className="pub-card__stat">
-            <b>33+</b>
-            <span>MISC</span>
-          </div>
-          <div className="pub-card__stat">
-            <b>3</b>
-            <span>{lang === "ja" ? "Award" : "Awards"}</span>
-          </div>
-          <div className="pub-card__stat">
-            <b>2</b>
-            <span>{lang === "ja" ? "Grant" : "KAKENHI"}</span>
-          </div>
+        <div className="pub-card__right">
+          {Object.keys(i.counts).map((k) => (
+            <div key={k} className="pub-card__stat">
+              <b>{window.LAB_RECORD_COUNTS[k]}</b>
+              <span>{i.counts[k]}</span>
+            </div>
+          ))}
+          <p className="pub-card__asof">{i.asOf}</p>
         </div>
       </a>
 
-      {/* KAKENHI / projects strip — rendered only when data is provided */}
-      {Array.isArray(window.LAB_PROJECTS) && window.LAB_PROJECTS.length > 0 && (
-        <div className="projects">
-          {window.LAB_PROJECTS.map((pr, idx) => (
-            <div key={idx} className="project glass reveal">
-              <p className="project__fund">{pr.fund}</p>
-              <p className="project__title">{pr[lang].title}</p>
-              <div className="project__meta">
-                <span>{pr.term}</span>
-                <span>{pr[lang].role}</span>
-              </div>
+      <h3 className="pubs__subtitle reveal">{i.projects}</h3>
+      <div className="projects">
+        {window.LAB_PROJECTS.map((pr) => (
+          <div key={pr.ja.title} className="project glass reveal">
+            <p className="project__fund">{pr[lang].fund}</p>
+            <p className="project__title">
+              {pr.href
+                ? <a href={pr.href} target="_blank" rel="noopener noreferrer">{pr[lang].title}</a>
+                : pr[lang].title}
+            </p>
+            <div className="project__meta">
+              {pr[lang].term && <span>{pr[lang].term}</span>}
+              <span>{pr[lang].role}</span>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

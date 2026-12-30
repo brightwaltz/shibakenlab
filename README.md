@@ -180,7 +180,7 @@ window.LAB_NEWS = [
 
 ### 2) Publications（業績）について
 
-業績一覧は **researchmap が一次ソース** のため、サイト内では再掲しません。代わりに、Publications セクションでは researchmap への大きな CTA カードを表示しています（`assets/js/sections.jsx` の `Publications()` で実装）。新しい論文を追加した際は researchmap 側を更新するだけで十分です。
+全件は **researchmap が一次ソース** です。サイトには、`window.LAB_PUBLICATIONS` のうち `pick` を付けた代表の成果だけを、研究課題（`window.LAB_PROJECTS`）と一緒に出します。件数は `window.LAB_RECORD_COUNTS`、その年月は i18n の `pubs.asOf` で直します。その間に researchmap への大きな CTA カードを表示しています（`assets/js/sections.jsx` の `Publications()` で実装）。新しい論文は、まず researchmap に足します。代表の成果に出したいときだけ、`LAB_PUBLICATIONS` に足して `pick`（日英の種別と 1 文）を付けます。入れ替えるときは、外すほうの `pick` を消します。著者に学生がいるものは `authors` を書きません。
 
 > 参考: サイト内に旧版の「種別フィルタ＋検索＋年フィルタ付き業績リスト」を復活させたい場合は、`window.LAB_PUBLICATIONS` のデータが残っているので、`Publications()` を従来版に差し戻すだけで動きます。
 
@@ -210,7 +210,7 @@ window.LAB_NEWS = [
 
 ### 5) 連絡先・プロフィール
 
-`window.LAB_BIO` を編集。所属・経歴・外部リンクなどはここに集約しています。
+`window.LAB_BIO` を編集。所属・経歴・委員と受賞（`record`）・外部リンクなどはここに集約しています。
 
 Contact の節のボタン（問い合わせ窓口 https://brightwaltz.github.io/contact/ と researchmap）は `assets/js/sections.jsx` の `Contact` に書いています。問い合わせは窓口サイトの Google フォームで受け、メールアドレスはこのサイトに載せません。
 
@@ -317,7 +317,8 @@ CSS Custom Properties で全てコントロールしています（`assets/css/s
 > 査読: あり/なし
 > 筆頭: はい/いいえ
 > タイトル: …
-> 著者: …（researchmap の表記をそのままコピー）
+> 著者: …（researchmap の表記をそのままコピー。学生がいるときは書かない）
+> 代表の成果に出す: はい（`pick` の 1 文も書く）/いいえ
 > 掲載: 雑誌名 巻(号) ページ
 > researchmap URL: https://researchmap.jp/brightwaltz/published_papers/…
 > ```
