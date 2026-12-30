@@ -199,7 +199,7 @@ https://researchmap.jp/brightwaltz
 ## 関わっているプロジェクト / Projects we take part in
 
 - LiDARによって3次元化した在宅環境情報の臨床利用に関する研究 (Study on the Clinical Utilization of 3D-modeled Home Environment Information by LiDAR) — 科研費 基盤研究 (C)、2024〜2026 年度、研究分担者（代表：京都橘大学 川﨑一平）
-- リカレント教育のためのグラフ文書を用いたデータ駆動型の学習環境構築 (A data-driven learning environment with graph documents for recurrent education) — 科研費 若手研究、2023〜2025 年度（終了）、研究代表者
+- リカレント教育のためのグラフ文書を用いたデータ駆動型の学習環境構築 (A data-driven learning environment with graph documents for recurrent education) — 科研費 若手研究、2023〜2025 年度、研究代表者
 - サンゴ保全活動を高度化するための支援アプリ開発 (Support apps for advancing coral conservation) — 小原國芳教育学術奨励基金、2025 年〜、玉川学園中学部 サンゴ研究部と連携
 - 開業鍼灸院の患者実態調査と、筋骨格痛の症例データベース (Patient surveys and a musculoskeletal pain case database at acupuncture clinics) — 共同研究、2021 年〜、鍼灸師・鍼灸院と共同
 - 人的資本可視化のためのマルチモーダルセンシング (Multimodal sensing to visualize human capital) — 共同研究、株式会社 HEROIC と共同
