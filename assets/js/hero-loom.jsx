@@ -1,6 +1,6 @@
 /* ───────────────────────────────────────────────────────────────────────────
-   HeroLoom — 最初の画面。布が織り上がり、その中で 5 つの暮らしが動く。字は 1 行だけ。
-   LoomFive — その布の 5 枚。もとになった研究のカードへの入口（研究方針の節の頭に置く）。
+   HeroLoom — 最初の画面。布が織り上がり、その中で研究の 5 つの場面が動く。字は 1 行だけ。
+   LoomFive — その布の 5 枚。研究のカードへの入口（研究方針の節の頭に置く）。札は「技術」と「現場」の 2 段。
 
    絵は loom.js が canvas に描く。下に同じ絵の静止画を敷いてあり、描けない端末、通信量を
    抑える設定、描画が切れたときは、それが見える。動きを減らす設定では 1 コマ目で止まる。
@@ -54,8 +54,8 @@
     return (
       <section id="home" className="loom" data-ready={ready} aria-label={window.LAB_I18N[lang].nav.home}>
         <picture>
-          <source media="(max-aspect-ratio: 4/5)" srcSet={DIR + "loom-sp.webp"} />
-          <img src={DIR + "loom-pc.webp"} alt={h.alt} fetchpriority="high" />
+          <source media="(max-aspect-ratio: 4/5)" srcSet={DIR + "cloth-sp.webp"} />
+          <img src={DIR + "cloth-pc.webp"} alt={h.alt} fetchpriority="high" />
         </picture>
         <canvas key={take} ref={canvas} aria-hidden="true" onClick={press((l) => l.next())}></canvas>
         <p className="loom__word">{h.word}</p>
@@ -77,8 +77,8 @@
         {window.LAB_LOOM_FIVE.map((f) => (
           <li key={f.id}>
             <a href={`#p-${f.id}`}>
-              <img src={`${DIR}five-${f.id}.webp`} width="560" height="796" alt="" loading="lazy" decoding="async" />
-              <span>{f[lang]}</span>
+              <img src={`${DIR}scene-${f.id}.webp`} width="560" height="796" alt="" loading="lazy" decoding="async" />
+              <span><small>{f[lang].tech}</small> {f[lang].place}</span>
             </a>
           </li>
         ))}

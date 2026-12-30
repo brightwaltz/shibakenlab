@@ -1,9 +1,9 @@
 # サービス情報学研究室 / Service Informatics Lab (Shibata Lab)
 
 > 玉川大学 工学部 ソフトウェアサイエンス学科 講師・柴田 健一（Kenichi Shibata）の研究室。
-> 本人主権のパーソナルデータと、暮らしに溶け込む小さな AI を研究しています。
-> Lab of Kenichi Shibata, Lecturer, Dept. of Software Science, Tamagawa University. We research user-sovereign personal data
-> and small AI that fits into everyday life.
+> パーソナルデータ × AI × XR で、一人ひとりに寄り添う支援サービスをつくる研究です。柱になる技術は 4 つあります。（XR と空間の計測、グラフ文書、パーソナル AI、パーソナルデータの利活用）
+> Lab of Kenichi Shibata, Lecturer, Dept. of Software Science, Tamagawa University.
+> We combine personal data, AI and XR to build support services that fit each person. Four technologies carry the work. (XR & Spatial Sensing, Graph Documents, Personal AI, Putting Personal Data to Use)
 
 - Site: https://brightwaltz.github.io/shibakenlab/
 - PI: 柴田 健一 / Kenichi Shibata（シバタ ケンイチ）
@@ -16,9 +16,9 @@
 
 ## About
 
-「本人主権のパーソナルデータ」と「個人最適化型支援サービス」をテーマに、教育・介護・地域コミュニティの現場で研究と実証を重ねてきました。近年は小規模言語モデル（SLM）とパーソナル AI、グラフ文書による思考の可視化と RAG 設計、LiDAR を用いた在宅環境センシングに取り組んでいます。
+「本人主権のパーソナルデータ」と「個人最適化型支援サービス」をテーマに、教育・介護・地域コミュニティの現場で研究と実証を重ねてきました。近年は、LiDAR と VR を使った在宅環境の評価、グラフ文書による協働学習、小規模言語モデル（SLM）を使うパーソナル AI、鍼灸院の症例データベースに取り組んでいます。
 
-I work on user-sovereign personal data and individually-optimized support services, with field trials across education, eldercare and community design. Recent threads: small language models as Personal AI, graph-document authoring for thinking & RAG, and LiDAR-based in-home sensing for clinical use.
+I work on user-sovereign personal data and individually-optimized support services, with field trials across education, eldercare and community design. Recent work covers home assessment with LiDAR and VR, collaborative learning with graph documents, Personal AI built on small language models, and a case database for acupuncture clinics.
 
 ### 主宰の第二の顔 / The PI's other practice
 
@@ -48,90 +48,118 @@ We work on updating the many services that already exist in society, such as wel
 ### 見える思考、再利用できる知。 / Thinking made visible, knowledge made reusable.
 - Graph-Document による思考の構造化と協働編集。学んだことが消えずに残り、次の学びの足場になる環境を。
 - Graph-Documents as a substrate for visible reasoning and shared learning. What was thought once should remain — to scaffold what comes next.
-- この方針で進めている研究 / Research guided by this principle: グラフ文書の協働編集、見分ける根拠を示すサンゴの学習 / Collaborative graph documents, Coral identification that shows its evidence
+- この方針で進めている研究 / Research guided by this principle: グラフ文書を一緒に作る学習、見分ける根拠を示すサンゴの学習 / Learning by composing graph documents together, Coral identification that shows its evidence
 
 ## 研究テーマ / Research themes
 
-### T1. パーソナルデータとパーソナル AI / Personal Data & Personal AI
-- 一言 / In one line: 分散 PDS と SLM が、本人に専属する。 — Decentralized PDS + small LMs, owned by the user.
-- 分散型パーソナルデータストア（PDS）に基づく個人最適化型支援サービス。本人同意とガバナンス、小規模言語モデルを核としたパーソナル AI（PAI）の社会実装設計。
-- Individually-optimized services on top of distributed Personal Data Stores. Consent, governance and small language models combined into Personal AI agents fielded in real contexts.
-- Keywords: PDS, PAI, Consent, Privacy-by-Design, SLM
+### T1. XR と空間の計測 / XR & Spatial Sensing
+- 一言 / In one line: 測った家に、VR 端末で入って確かめる。 — Scan a home, then step inside it with a VR headset.
+- LiDAR で住まいを 3D に写し取り、VR 端末でその中に入って評価する。退院後の住まいについて、離れた場所にいる人どうしで話し合うための使い方も研究している。音声・映像・動きを組み合わせて人の状態を捉える研究は、働く人のエンゲージメント評価や認知症ケアで行ってきた。
+- We capture homes in 3D with LiDAR and assess them from the inside with a VR headset. We also study how people in different places can use the same scan to discuss a patient's home after discharge. Our work on reading people's states from audio, video and movement has covered engagement at work and dementia care.
+- Keywords: XR, VR, LiDAR, Multimodal Sensing
 
-### T2. グラフ文書 / Graph-Document
-- 一言 / In one line: 考えを構造化し、再利用可能にする。 — Structured thinking that survives copy-paste.
-- グラフ文書の協働編集による思考の可視化と再利用。学習・研修・社内ナレッジでの構造化、RAG 入出力の品質設計を扱う。
-- Collaborative graph-document authoring as a substrate for visible reasoning and reuse — applied to education, training, and the I/O quality of retrieval-augmented generation.
-- Keywords: Graph, Collaboration, Critical Thinking, RAG
+### T2. グラフ文書 / Graph Documents
+- 一言 / In one line: 考えや知識の関係を、図で表す文書。 — Documents that draw how ideas connect.
+- グラフ文書は、考えや知識の関係を、マインドマップのような図で表す。何人かで一緒に作ると、互いの考えを見比べながら理解を整理できる。教育の現場で使って確かめ、社会人の学び直しや、生成 AI に渡す資料（RAG）への応用も研究している。
+- A graph document shows the relations between ideas as a diagram, much like a mind map. Composing one together lets people compare their thinking and sort out what they understand. We test it in education and study its use in recurrent education and as source material for generative AI (RAG).
+- Keywords: Graph Documents, Collaboration, Critical Thinking, RAG
 
-### T3. 学習支援 / Learning Support
-- 一言 / In one line: 「いつ・何を」を、本人と設計する。 — Designing the “when” and “what” with the learner.
-- 大学教育・社会人学び直しのための学習支援。生成 AI を組み込んだ授業デザイン、LLM × 個人特性 × カレンダーの統合による学習計画支援。
-- Learning support for higher and recurrent education. Class design with generative AI in the loop; LLM × personal traits × external calendar for individualized planning.
-- Keywords: Higher Ed, Recurrent, LLM-in-the-loop, Evaluation
+### T3. パーソナル AI / Personal AI
+- 一言 / In one line: その人の特性や予定に合わせて支える AI。 — AI that works around your traits and your schedule.
+- 得意・不得意や予定を踏まえて、その人に合う手助けを考える AI。学習計画の支援や子育ての相談で試作してきた。手元で動く小規模言語モデルを使い、個人の情報を外に出さずに支える形を目指している。
+- AI that considers a person's strengths, weaknesses and plans, and works out the help that suits them. We have built prototypes for study planning and parenting support. With small language models that run locally, we aim to support people without sending their personal information elsewhere.
+- Keywords: Personal AI, SLM, LLM, Local LLM
 
-### T4. マルチモーダルセンシング / Multimodal Sensing
-- 一言 / In one line: 現場に馴染む、軽い計測。 — Light-weight observation that fits the field.
-- 音・映像・行動データなど多視点観察から状態理解と評価を行う。LiDAR や XR デバイスによる在宅環境の 3 次元化と空間センシング、エンゲージメント評価、認知症ケアでの多職種連携支援。
-- Multi-perspective observation across audio, video and behavior. LiDAR- and XR-based 3-D in-home modeling and spatial sensing, engagement evaluation, and multidisciplinary support for dementia care.
-- Keywords: LiDAR, XR, Engagement, Aging Society, Dementia
-
-### T5. サービス情報学と HCI / Service Informatics & HCI
-- 一言 / In one line: 技術と現場をつなぐ、サービス設計。 — Service design that connects tech to the field.
-- Web & サービス情報学、ヒューマンインタフェース。鍼灸院での症例 DB、ゲームセンター向け対話 AI、企業マッチング RAG など、現場ドメインへの実装。
-- Web & service informatics with HCI. Field implementations include a case-record DB for acupuncture clinics, conversational AI for arcades, and RAG-based matching for enterprises.
-- Keywords: Service, HCI, RAG, Field Implementation
+### T4. パーソナルデータの利活用 / Putting Personal Data to Use
+- 一言 / In one line: 本人が管理し、同意した分だけ使う。 — Managed by the person, used only as they agree.
+- 自分のデータを自分で持ち、誰に、何のために、どこまで渡すかを本人が決める。そのための分散型パーソナルデータストア（PDS）と、同意の仕組みを研究している。データは本人が同意した範囲で、パーソナル AI や地域の見守りなどの支援サービスに使う。
+- People keep their own data and decide who receives it, for what, and how much. We research the decentralized Personal Data Stores (PDS) and the consent design this needs. Within the agreed range, the data serves Personal AI and support services such as community care for older people.
+- Keywords: PDS, Consent, Privacy by Design, Governance
 
 ## プロジェクトの一覧 / Projects
 
-### 社会・教育連携 AI / AI with schools and communities
-学校や現場と一緒に、実社会で使う AI を作る研究 / Building AI for the real world together with schools and field partners
+### 住まい・リハビリ / Homes and rehabilitation
+
+- **VR と AI を活用した、作業療法士のための住空間評価支援** (Home assessment for occupational therapists with VR and AI) — 作業療法士の大学教員と共同研究 / Joint research with an occupational therapy faculty member
+  LiDAR で 3D モデル化した住空間を VR で体験し、見ている場所について AI とマルチモーダルに対話できる支援ツールを開発。退院後の住まいについて、離れた場所にいる人どうしで話し合うための使い方も研究している（2026 年に学会で発表）。
+  A support tool for exploring a LiDAR-scanned home in VR while talking with a multimodal AI about what is in view. We also study its use in reaching agreement remotely on a patient's home after discharge (presented in 2026).
+  使う技術 / Technologies: XR・計測 / XR & sensing
+
+### 学び・学び直し / Learning
+
+- **グラフ文書を一緒に作る学習の支援** (Learning by composing graph documents together) — 国際会議論文（2023・2024） / Conference papers, 2023 and 2024
+  何人かで 1 つのグラフ文書を編集し、考えのつながりを見せ合いながら学ぶ環境を作っている。協働で作ると効率がよく、余分な手間をかけずに批判的思考力が高まることを、2024 年の論文で報告した。社会人の学び直しや、鍼灸師向けのオンライン学習での使い方も検討している。
+  An environment where several people edit one graph document and learn by showing each other how their ideas connect. Our 2024 paper reported that composing together is efficient and strengthens critical-thinking skills at no extra cost. We are also looking at recurrent education and online learning for acupuncturists.
+  使う技術 / Technologies: グラフ文書 / Graph documents
+- **個人に合わせた学習計画の支援** (Study planning for each learner) — 2025 年度 卒業研究 / Graduation research, FY2025
+  得意・不得意や集中しやすい時間帯などの個人特性と、カレンダーの予定を LLM が合わせて読み、「いつ、何をするか」を具体的な時間帯まで提案するシステム。
+  An LLM reads personal traits, such as strengths and hours of best focus, together with the calendar, and proposes what to do and when, down to the time slot.
+  使う技術 / Technologies: パーソナル AI / Personal AI
+
+### サンゴ / Corals
 
 - **サンゴ養殖支援サービスアプリの開発** (Coral aquaculture support app) — 玉川学園中学部 サンゴ研究部と連携 / With the Tamagawa Gakuen Coral Research Club
   沖縄県伊江島のサンゴを学園の水槽で育てる部員と一緒に、育成の記録とサンゴの学びを支える研究。写真から種を推定し、その根拠を示しながら見分け方を学べるアプリや、スマートフォンの LiDAR で 1 株ずつ 3D に記録する方法を作っている。
   With club members who raise corals from Ie Island, Okinawa, in the school's tanks, we support growth records and learning: an app that suggests the species from a photo and shows the evidence, and a way to record each colony in 3D with a smartphone's LiDAR.
+  使う技術 / Technologies: XR・計測 / XR & sensing
   共同研究サイト / Project site: https://brightwaltz.github.io/coral/
+
+### 鍼灸 / Acupuncture
+
+- **鍼灸院の症例データベースと、患者の実態調査** (A case database and patient surveys in acupuncture clinics) — 鍼灸師・鍼灸院との共同研究 / Joint research with acupuncturists and their clinics
+  鍼灸院を訪れた筋骨格痛の患者の症例を、電子システムで同じ形に記録して集め、臨床研究や教育に使える基盤を作っている。うつや不安の症状がある患者の実態も、鍼灸師と共同で、複数の鍼灸院で調べてきた（学会発表 2022〜2025 年、論文 2026 年）。将来は AI で症状を分類することも見据え、記録の形をそろえている。
+  We collect cases of musculoskeletal pain from acupuncture clinics in one shared electronic format, as a basis for clinical research and education. With acupuncturists we have also surveyed patients who have symptoms of depression and anxiety across several clinics (conference reports 2022–2025, paper 2026). The records are structured so that AI could classify symptoms in the future.
+  使う技術 / Technologies: パーソナルデータ / Personal data
+
+### 地域の見守り / Community care
+
+- **パーソナルデータを活用した、高齢者の見守り** (Watching over older people with personal data) — 南アルプス市での事例研究 / Case study in Minami-Alps City
+  地域で高齢者を見守る活動に、パーソナルデータのアプリを役立てる研究。南アルプス市での活動を事例研究としてまとめ、2026 年に論文にした。
+  We study how a personal-data app can help communities watch over their older residents. A case study of the activity in Minami-Alps City, Yamanashi, was published as a paper in 2026.
+  使う技術 / Technologies: パーソナルデータ / Personal data
+
+### 暮らしの支援 / Everyday life
+
+- **自分のデータを、自分で管理するアプリ** (An app for managing your own data) — iOS / Android / macOS 対応 / For iOS, Android and macOS
+  自分のデータを記録し、誰に、何のために見せるかを自分で決めるアプリ。読めるのは同意した相手だけで、いつ使われたかも後から確かめられる。将来は、パーソナル AI がこのデータをもとに手助けする形につなげる。実装は Flutter。
+  Record your own data and decide who may see it and for what. Only those you agreed to can read it, and you can check later when it was used. In the future, a Personal AI will draw on this data to help you. Built with Flutter.
+  使う技術 / Technologies: パーソナルデータ / Personal data
+- **パーソナル情報を活用した対話型の子育て支援** (Conversational parenting support using personal information) — 関連団体と連携 / With partner organizations
+  子どもの年齢や通っている園など、個別の状況に合わせた回答を 24 時間提供する対話型 AI システム。個人情報を守るため、ローカル LLM と RAG で実装。
+  A conversational AI that answers around the clock according to each family's situation, such as the child's age and nursery. To protect personal information it runs on a local LLM with RAG.
+  使う技術 / Technologies: パーソナル AI / Personal AI, パーソナルデータ / Personal data
+- **視覚障害者向けの買い物支援アプリ** (Shopping support for people with visual impairments) — 当事者の方々と連携 / With people who have visual impairments
+  買い物の前に、在庫の確認と買い物リストづくりを音声の対話だけで行うアプリ「LisTalk」を開発。店内での商品の購入を、物体認識（YOLO）と音声案内で支援するアプリも開発。
+  LisTalk checks what is at home and makes the shopping list by voice alone, before the trip. We also built an app that supports in-store shopping with object recognition (YOLO) and voice guidance.
+  使う技術 / Technologies: パーソナル AI / Personal AI
+- **気軽に相談できる共感型 AI ボット** (Empathetic conversational bot for everyday worries) — LINE 公式アカウント「ものわかりの良い上司」 / LINE bot “The Understanding Boss”
+  学生や利用者の悩みを柔らかく受け止め、共感的に返答する AI エージェント。LINE を窓口に ChatGPT で自然な対話を実現。公開アカウントとして配信中。
+  An always-on LINE bot that listens to small worries and responds empathetically. ChatGPT powers the conversation; deployed as a public LINE account.
+  使う技術 / Technologies: パーソナル AI / Personal AI
+
+### 仕事と地域 / Work and communities
+
+- **マルチモーダルセンシングによる人的資本エンゲージメント評価** (Engagement assessment via multimodal sensing for human-capital visualization) — 株式会社 HEROIC 共同研究 / Joint research with HEROIC, Inc.
+  企業の競争力と持続成長の源泉となる「人的資本」のエンゲージメントを、生体・行動・環境センシング情報から定量評価する手法を開発。人材戦略や投資判断に活用できる新しいフレームワークの構築を目指す。
+  Develops a method to quantitatively assess the engagement of human capital — a key driver of corporate competitiveness — by combining biometric, behavioral and environmental sensing into a single framework usable for HR strategy and investment decisions.
+  使う技術 / Technologies: XR・計測 / XR & sensing
 - **「さわるかたち みるかたち」展** (“Forms to Touch, Forms to See” exhibition) — 東京藝術大学 × 萩 × 筑波技術大学 × 玉川大学（2026） / Tokyo Univ. of the Arts × Hagi × Tsukuba Tech × Tamagawa (2026)
   地域中核事業 J-PEAKS「視覚・聴覚障がい × AI × アート」の一環として、山口県・萩市の明倫学舎で開催された展覧会に協力者として参画。3D プリント・センシングを用いた触れる造形を通じ、萩焼の新たな可能性と多様な人々のつながりを探った（2026.3.29–4.29）。
   Joined as a collaborator in the J-PEAKS regional initiative “Accessibility × AI × Art” exhibition at Meirin Gakusha, Hagi. Through 3D-printed and sensor-driven tactile pieces, the project explored new dimensions of Hagi-yaki ceramics with a diverse audience (29 Mar – 29 Apr 2026).
+  使う技術 / Technologies: XR・計測 / XR & sensing
 - **LINE × ChatGPT による現場トラブル即時解決** (On-site troubleshooting via LINE × ChatGPT) — ゲームセンター企業 連携アプリ / Arcade-operator collaboration
   店舗内 QR コードから LINE 経由で AI にアクセスし、ChatGPT がトラブルシュートを対話的に支援する仕組み。現場スタッフの負担を軽減しつつ、利用者の満足度を高める設計。
   QR codes in arcades open a LINE bot that walks users through troubleshooting via ChatGPT — reducing on-floor staff load while raising customer satisfaction.
 - **RAG × LINE による最適マッチング** (LINE-fronted matching with RAG) — 企業マッチング対話システム / Enterprise–user matching dialog
   LINE をフロントに、ChatGPT / Claude による推論を Azure AI Search の RAG で補強。企業情報とユーザ希望を文脈検索し、適合度の高い提案を生成することで人材・サービス・製品のマッチング効率を高める。
   A LINE-fronted dialog system that combines ChatGPT/Claude reasoning with Azure AI Search–based retrieval-augmented generation, surfacing high-fit matches across talent, services and products.
-- **電子システムで筋骨格痛症例を構造化** (Structured case records for musculoskeletal-pain clinics) — 鍼灸院 症例データベース（国内共同研究） / Acupuncture case database (domestic collaboration)
-  鍼灸院における症例情報を体系的に蓄積し、臨床研究や教育に資する基盤を構築。将来の自然言語処理・症状分類 AI を見据えた構造化と、現場の入力効率を両立する設計。
-  Designs and builds a case-record database for acupuncture clinics — balancing efficient on-site input with structuring that supports future NLP- and classification-driven analysis.
 
-### 人を支える AI アプリ / AI apps that support people
-生活の困りごと支援を、AI アプリとして形にする研究 / Turning support for everyday difficulties into working AI apps
+### 音楽 / Music
 
-- **個人に合わせた学習計画の支援** (Study planning for each learner) — 2025 年度 卒業研究 / Graduation research, FY2025
-  得意・不得意や集中しやすい時間帯などの個人特性と、カレンダーの予定を LLM が合わせて読み、「いつ、何をするか」を具体的な時間帯まで提案するシステム。
-  An LLM reads personal traits, such as strengths and hours of best focus, together with the calendar, and proposes what to do and when, down to the time slot.
-- **パーソナル情報を活用した対話型の子育て支援** (Conversational parenting support using personal information) — 関連団体と連携 / With partner organizations
-  子どもの年齢や通っている園など、個別の状況に合わせた回答を 24 時間提供する対話型 AI システム。個人情報を守るため、ローカル LLM と RAG で実装。
-  A conversational AI that answers around the clock according to each family's situation, such as the child's age and nursery. To protect personal information it runs on a local LLM with RAG.
-- **視覚障害者向けの買い物支援アプリ** (Shopping support for people with visual impairments) — 当事者の方々と連携 / With people who have visual impairments
-  買い物の前に、在庫の確認と買い物リストづくりを音声の対話だけで行うアプリ「LisTalk」を開発。店内での商品の購入を、物体認識（YOLO）と音声案内で支援するアプリも開発。
-  LisTalk checks what is at home and makes the shopping list by voice alone, before the trip. We also built an app that supports in-store shopping with object recognition (YOLO) and voice guidance.
-- **気軽に相談できる共感型 AI ボット** (Empathetic conversational bot for everyday worries) — LINE 公式アカウント「ものわかりの良い上司」 / LINE bot “The Understanding Boss”
-  学生や利用者の悩みを柔らかく受け止め、共感的に返答する AI エージェント。LINE を窓口に ChatGPT で自然な対話を実現。公開アカウントとして配信中。
-  An always-on LINE bot that listens to small worries and responds empathetically. ChatGPT powers the conversation; deployed as a public LINE account.
-- **iOS / Android / macOS 対応の PDS クライアント** (Cross-platform PDS client (Flutter)) — パーソナルデータ分散管理アプリ / Distributed personal-data management app
-  Flutter / Dart によるクロスプラットフォーム実装。ユーザ同意に基づくアクセス制御と利用履歴の可視化を備え、将来的なパーソナル AI（PAI）への接続を見据えた設計。
-  A Flutter/Dart cross-platform client (iOS / Android / macOS) that lets individuals record and govern their own data — consent-based access control plus a visible usage log, designed to plug into future Personal AI agents.
-
-### マルチモーダル・XR センシング / Multimodal and XR sensing
-VR やセンサを使って、人の状態や行動を理解し支援する研究 / Using VR and sensors to understand and support people's states and actions
-
-- **VR と AI を活用した、作業療法士のための住空間評価支援** (Home assessment for occupational therapists with VR and AI) — 作業療法士の大学教員と共同研究 / Joint research with an occupational therapy faculty member
-  LiDAR で 3D モデル化した住空間を VR で体験し、見ている場所について AI とマルチモーダルに対話できる支援ツールを開発。
-  A support tool for exploring a LiDAR-scanned home in VR while talking with a multimodal AI about what is in view.
-- **マルチモーダルセンシングによる人的資本エンゲージメント評価** (Engagement assessment via multimodal sensing for human-capital visualization) — 株式会社 HEROIC 共同研究 / Joint research with HEROIC, Inc.
-  企業の競争力と持続成長の源泉となる「人的資本」のエンゲージメントを、生体・行動・環境センシング情報から定量評価する手法を開発。人材戦略や投資判断に活用できる新しいフレームワークの構築を目指す。
-  Develops a method to quantitatively assess the engagement of human capital — a key driver of corporate competitiveness — by combining biometric, behavioral and environmental sensing into a single framework usable for HR strategy and investment decisions.
+- **イマーシブ作品『Nox』の音楽** (Music for the immersive work “Nox”) — XR 作品（2026） / XR work, 2026
+  ナカダリオ監督の XR 作品『Nox』で、柴田が brightwaltz の名義で音楽を担当した。第 83 回ヴェネチア国際映画祭の Venice Immersive Competition に正式選出された。
+  Shibata composed the music, as brightwaltz, for Rio Nakada's XR work “Nox”, an official selection of the Venice Immersive Competition at the 83rd Venice International Film Festival.
+  使う技術 / Technologies: XR・計測 / XR & sensing
 
 ## 業績 / Publications
 
@@ -156,6 +184,7 @@ https://researchmap.jp/brightwaltz
 
 ## 最近の更新 / Recent updates
 
+- 2026-12-30 — 最初の画面の 5 つの場面を新しくしました / The home page has five new scenes.
 - 2026-12-26 — トップページを新しくしました / The home page has a new first screen.
 - 2026-12-10 — サンゴの共同研究サイトを公開しました / The coral research site is open.
 - 2026-09-08 — トップの図解に「この図について」を追加しました / The hero diagram can now explain itself.
