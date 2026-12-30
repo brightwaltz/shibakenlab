@@ -65,9 +65,9 @@ function AskAI({ lang = "ja" }) {
   const digest = () => {
     const B = window.LAB_BIO, TH = window.LAB_THEMES || [], PR = window.LAB_PROJECTS_LIST || [];
     const j = lang === "ja";
-    const kw = [...new Set(TH.flatMap((t) => t.kw || []))].slice(0, 12).join(", ");
-    const themes = TH.map((t) => (j ? t.ja.title : t.en.title)).join(j ? "／" : " / ");
-    const projects = PR.slice(0, 4).map((p) => (j ? p.titleJa : p.titleEn)).join(j ? "／" : " / ");
+    const kw = [...new Set(TH.flatMap((t) => (t.kw || []).slice(0, 3)))].join(", ");   // どの技術も 3 語ずつ
+    const themes = TH.map((t) => (j ? t.ja.title : t.en.title)).join(j ? "／" : " / ").replaceAll("\u200B", "");   // 画面の折り返し用の見えない文字は渡さない
+    const projects = (window.LAB_LOOM_FIVE || []).map((f) => PR.find((p) => p.id === f.id)).map((p) => (j ? p.titleJa : p.titleEn)).join(j ? "／" : " / ");
     return j
       ? `${B.name.ja}（${B.title.ja}、${B.degree.ja}）。研究テーマ：${themes}。キーワード：${kw}。プロジェクト：${projects}。`
       : `${B.name.en} (${B.title.en}; ${B.degree.en}). Themes: ${themes}. Keywords: ${kw}. Projects: ${projects}.`;

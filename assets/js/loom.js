@@ -9,7 +9,7 @@
      5. 杼　：金の糸を引いて、経糸のあいだを走る
 
    window.createLoom(canvas, { dir, still, at, lost }) → { play, pause, on, next }
-     dir    型紙（bg.png と fig0〜4.png）のフォルダ
+     dir    型紙（人の連続コマと、小物の props.png）のフォルダ
      still  はじめの 1 コマだけ描いて止まる
      at     その秒の 1 コマだけを描く（画像を撮るとき）
      lost   描画が切れたときに呼ぶ
@@ -43,8 +43,8 @@ void main(){ float i=floor(gl_FragCoord.x), Y=gl_FragCoord.y/DH*NS-22./L; Y=mod(
  vec3 c=st[k*6].rgb; for(int s=1;s<6;s++){ vec4 a=st[k*6+s]; float q=float(s+k*7),f=.16*(vn(i/7.,q)-.5)+.16*(h1(i,q+40.)-.5)-.28*pow(h1(i,q+80.),7.); c=mix(c,a.rgb,smoothstep(a.w-.05,a.w+.05,y+f)); }
  c*=.90+.20*h1(i,17.); o=vec4(sqrt(c),1.); }`;
 // 図案（1 画素 = 1 目）。r=色番号＋場面の偶奇×64、g=緯糸の出る割合、b=組織＋厚み×4、a=調子
-const PAT = HD + `uniform float S0,LOW; uniform sampler2D figA,figB,bg; uniform vec4 bxA,bxB,orA,orB,cA,cB,kw,sp[44],sr[44]; uniform vec2 ns; layout(location=0) out vec4 o;
-struct C{ float id,d,w,t,h; };
+const PAT = HD + `uniform float S0,LOW; uniform sampler2D figA,figB,bg; uniform vec4 bxA,bxB,orA,orB,cA,cB,sp[44],sr[44]; uniform vec2 ns,ages,nw,kn; uniform vec4 eA0,eA1,eB0,eB1,nd[8],ne[8],wa[14],wb[14],mk; layout(location=0) out vec4 o;
+struct C{ float id,d,w,t,h; }; vec4 eA,eB; float age; // age：場面が始まってからの秒（染め替えの前の次の場面では負）
 const C NONE=C(0.,0.,0.,.5,0.);
 C full(float id,float h){ return C(id,1.,0.,.5,h); }
 float tx(sampler2D t,vec2 p){ return floor(texelFetch(t,ivec2(p),0).r*255./4.+.5); }
@@ -53,21 +53,12 @@ float fig(sampler2D t,vec4 b,vec4 o,vec2 p){ vec2 q=floor(p-o.xy); if(q.x<0.||q.
 float hat(vec2 p,float s){ float r=floor(p.y),l=9.+26.*h1(r,s); return h1(r+s*31.,floor((p.x+90.*h1(r,s+1.))/l)); }
 // 朝：大きな朝日
 C dawn(vec2 p,vec4 q){ C c=NONE; float r=length(p-q.xy),g=1.-smoothstep(0.,q.w,r-q.z); if(g>.02){ c.id=33.; c.d=.50*g*g; } if(r<q.z){ float f=.5+.5*dot(p-q.xy,vec2(.55,-.83))/q.z; c=full(hat(p,3.)<smoothstep(.30,.98,f)?36.:32.,.6); c.t=.5+.04*sin(r*.07-time*.8); } return c; }
-void grass(inout C c,vec2 p,float w){ float x=floor(p.x+w),y=p.y-33.5; if(y>12.) return; if(y<0.){ c=full(34.,.8); return; }
+void grass(inout C c,vec2 p){ float x=floor(p.x),y=p.y-33.5; if(y>12.) return; if(y<0.){ c=full(34.,.8); return; }
  float a=0.; for(int k=-3;k<4;k++){ float cx=x+float(k),r=h1(cx,41.); if(r<.42){ float hh=2.+7.*h1(cx,43.)*h1(cx,44.),ln=(h1(cx,45.)-.5)*5.; float bx=cx+ln*(y/hh)*(y/hh)+sin(time*1.7+cx*.21)*.5*y/hh; if(y<hh&&abs(x-bx)<.62) a=1.; } if(r>.955){ float hh=6.+3.*h1(cx,46.); if(y<hh-1.&&abs(x-cx)<.6) a=max(a,1.); if(length(vec2(x-cx,(y-hh)*1.1))<1.7) a=2.; } } if(a>.5) c=full(a>1.5?35.:34.,.8); }
-// 昼の市場：日よけの縞と、くだものの山
-C market(vec2 p,float w){ C c=NONE; float x=floor(p.x+w)+.5,y=p.y,s=floor(x/30.),u=(x-s*30.)/15.-1.,ed=207.-10.*sqrt(max(0.,1.-u*u)); if(y>ed&&y<300.){ c=full(mod(s,2.)<.5?36.:37.,.9); if(y<ed+2.6) c.id=38.; else if(abs(y-209.)<1.1) c.id=38.; return c; }
- float k=floor(x/112.),lx=x-k*112.-56.,ty=mod(k,3.); if(y<60.&&abs(lx)<53.){ c=full(39.,.9); if(y>57.||abs(lx)>51.||abs(y-50.)<.6) c.id=40.; return c; }
- for(int j=2;j>=0;j--){ float fj=float(j),n=5.-fj,sx=lx/19.6+(n-1.)*.5,i=clamp(floor(sx+.5),0.,n-1.); vec2 d=vec2((sx-i)*19.6,y-(69.-1.5+fj*16.2)); float r=length(d); if(r<9.5){ c=full(41.+ty,1.); if(length(d-vec2(-3.4,3.6))<2.2) c.id=44.; if(ty<1.5&&length(vec2(d.x-1.,d.y-7.)*vec2(.55,1.))<1.5) c.id=45.; if(r>8.4&&d.y<2.) c.t=.36; } }
- return c; }
-void paving(inout C c,vec2 p,float w){ if(p.y>=48.) return; c=full(34.,.5); if(p.y<46.5&&p.y>29.){ c=full(35.,.6); vec2 q=vec2(floor(p.x+w)+.5,p.y-29.5),g=mod(q,vec2(10.,8.5))-vec2(5.,4.25); float l=length(g); if(l<3.) c.id=l<1.3||g.y-g.x>2.?47.:46.; if(mod(q.x,50.)<1.) c.id=46.; } }
-// 午後の水槽：水の中の光の筋と泡
+// 水槽：水の中の光の筋と泡
 C tank(vec2 p,vec4 q){ C c=NONE; float y=p.y,a=p.x+y*.62; float ry=smoothstep(.30,1.,.5+.5*sin(a*.034+.6*sin(time*.19)+time*.13))*(.55+.45*sin(a*.091-time*.21))+.35*smoothstep(.5,1.,.5+.5*sin(a*.061-time*.17+2.)); c.id=33.; c.d=clamp(.50*ry*smoothstep(50.,215.,y)*(1.-.6*smoothstep(215.,300.,y)),0.,.7);
  for(int i=0;i<9;i++){ float f=float(i),t=mod(time*(15.+9.*h1(f,3.))+190.*h1(f,4.),205.),r=1.4+2.2*h1(f,5.)*(.6+.4*t/205.); vec2 d=p-vec2(q.y+190.*h1(floor(f/3.),6.)+7.*(h1(f,7.)-.5)+3.*sin(t*.09+f),46.+t); float l=length(d); if(l<r+.7&&(l>r-.7||r<1.8)) c=full(37.,1.); }
  return c; }
-void sill(inout C c,vec2 p,vec4 q){ float e=p.x-q.x; if(p.y<44.){ c=full(34.,.7); if(p.y>40.) c.id=35.; } else if(e<0.) c=full(34.,.7); else if(e<5.) c=full(35.,.9); }
-// 夕方の縁側
-void deck(inout C c,vec2 p){ float y=p.y; if(y>=44.){ float x=floor(p.x/3.+.5*mod(floor(y/2.),2.)),r=h1(x,floor(y/2.)+7.); if(y<44.+5.*vn(p.x*.045,61.)*(.4+h1(floor(p.x/4.),63.))) c=full(r<.45?37.:r<.85?38.:r<.95?39.:40.,.9); return; } c=full(35.,.7); float b=y>36.?0.:1.; if(y<29.){ c=full(34.,.5); if(mod(p.x+40.,150.)<13.) c=full(36.,.8); } else if(y<32.) c=full(43.,.9); else if(abs(y-38.)<.6||abs(y-34.)<.6||(mod(p.x+b*61.,170.)<1.)) c.id=43.; }
 // 夜：雪の街と、つり下げの灯り
 C night(vec2 p,vec4 q){ C c=NONE; float x=p.x-q.x,y=p.y,yl=q.y,lo=(yl-y)/(yl-34.),e=mix(q.w,q.z,clamp(lo,0.,1.))-abs(x);
  { float k=floor(p.x/37.),lx=p.x-k*37.-18.5,w=13.+4.*h1(k,51.),hh=62.+34.*h1(k,52.),rf=hh+(w+3.-abs(lx))*.72; if(y<rf&&abs(lx)<w+3.){ if(y>rf-4.5) c=full(37.,1.); else if(abs(lx)<w){ c=full(38.,.8); vec2 g=vec2(mod(lx+w,w)-w*.5,mod(y-hh+16.,17.)-6.); if(y<hh-3.&&abs(g.x)<2.6&&abs(g.y)<3.6&&h1(k*3.+floor((lx+w)/w),floor((y-hh+16.)/17.))>.38) c=full(39.,.9); } } }
@@ -76,11 +67,61 @@ C night(vec2 p,vec4 q){ C c=NONE; float x=p.x-q.x,y=p.y,yl=q.y,lo=(yl-y)/(yl-34.
  float dy=(y-yl)/24.; if(dy>-.02&&dy<1.&&abs(x)<33.*sqrt(max(0.,1.-dy*dy))){ c=full(41.,1.); if(y<yl+3.) c.id=42.; if(length(vec2(x+13.,(y-yl-11.)*1.2))<3.4) c.id=42.; } if(y>=yl+23.&&abs(x)<1.6) c=full(42.,1.); if(y>=yl+22.&&y<yl+28.&&abs(x)<5.) c=full(42.,1.); if(y<yl&&length(vec2(x,(y-yl)*1.1))<11.) c=full(37.,.6);
  return c; }
 void floorN(inout C c,vec2 p,vec4 q){ if(p.y>=35.) return; float e=q.z*1.06-abs(p.x-q.x)-(35.-p.y)*.9; c=full(e*.04+.5>hat(p,11.)?35.:34.,.6); if(p.y>32.&&c.id>34.5) c.id=36.; if(p.y<29.) c=full(p.y>27.5?24.:34.,.9); }
-C sky(float k,vec2 p,vec4 q,float w){ if(k<.5) return dawn(p,q); if(k<1.5) return market(p,w); if(k<2.5) return tank(p,q); if(k<3.5) return NONE; return night(p,q); }
-void land(float k,inout C c,vec2 p,vec4 q,float w){ if(k<.5) grass(c,p,w); else if(k<1.5) paving(c,p,w); else if(k<2.5) sill(c,p,q); else if(k<3.5) deck(c,p); else floorN(c,p,q); }
-void main(){ vec2 g=floor(gl_FragCoord.xy); float X=g.x+.5-ncol*.5,Yt=g.y+S0,k; vec2 p=vec2(X,Yt+.5-LOW),P=vec2(X,Yt+.5); bool b=ageW(g.x,Yt)>0.; k=b?1.:0.; vec4 q=b?cB:cA; float kd=b?kw.y:kw.x,w=b?kw.w:kw.z;
- C c=sky(kd,p,q,w); int i=0; for(;i<int(ns.x);i++){ vec2 d=floor(P-sp[i].xy); vec4 r=sr[i]; if(d.x<0.||d.y<0.||d.x>=r.z||d.y>=r.w||floor(sp[i].w)!=k) continue; if(sp[i].z>.5) d.x=r.z-1.-d.x; float m=tx(bg,vec2(r.x+d.x,r.y+r.w-1.-d.y)); if(m>.5) c=full(m,.9); }
- land(kd,c,p,q,w);
+// ── 計測した家：LiDAR の点が、高さごとに色を変えながら面になっていく。eA：左の壁・右の壁・軒・棟、eB：階段の左端・踏面・蹴上・段の数
+float rampH(float y){ return 50.+clamp(floor((y-34.)/18.+.5*(h1(floor(y),71.)-.5)),0.,6.); }
+void dots(inout C c,vec2 p,float D,float id){ if(h1(floor(p.x)+701.,floor(p.y))<D) c=full(id,.8); }
+void house(inout C c,vec2 p){ float x=p.x,y=p.y; if(y<34.) return; float mid=.5*(eA.x+eA.y),roof=mix(eA.w,eA.z,abs(x-mid)/(eA.y-mid)); float gr=smoothstep(0.,1.,(age-.25)*1.5-(x-eA.x)/(eA.y-eA.x)*.9),sc=mod(time*34.,330.)-10.; if(gr<=0.) return;
+ float o=min(min(abs(x-eA.x),abs(x-eA.y))+(y>eA.z?99.:0.),abs(y-roof)*.86+(x<eA.x-9.||x>eA.y+9.?99.:0.)); if(x>eA.x&&x<eA.y&&y<roof-2.){ float r=mod(floor(y),7.); if(r<1.) dots(c,p,.34*gr,58.); } // 壁の等高線
+ if(o<4.4) dots(c,p,gr*(o<3.?1.:.5),rampH(y)); else if(o<14.) dots(c,p,gr*.20*(1.-(o-4.)/10.),rampH(y));
+ { bool wide=eA.y>200.; vec2 h=wide?vec2(19.,25.):vec2(10.,12.),d=abs(p-(wide?vec2(eA.x+36.,132.):vec2(58.,176.))); if(eA.x>-240.&&d.x<h.x&&d.y<h.y){ bool bar=d.x>h.x-2.6||d.y>h.y-2.6||d.x<1.3||d.y<1.3; dots(c,p,gr,bar?52.:58.); } } // 窓
+ // 階段
+ float sx=x-eB.x,i=min(floor(sx/eB.y),eB.w-1.),top=34.+(i+1.)*eB.z; if(sx>=0.&&x<eA.y-2.){ if(y<top){ float a=gr*(.35+.65*smoothstep(0.,1.,(age-.7)*1.2-i*.10)); dots(c,p,a>.98?1.:a,rampH(y)); if(c.id>49.5&&c.id<58.){ if(top-y<3.) c.id=59.; else c.t=mod(floor(y),4.)<1.?.40:.5; } } }
+ if(abs(y-sc)<1.6&&c.id>49.5&&c.id<58.) c.id=60.; // 走査の帯
+}
+// 手すり：下から上へ伸びる朱の線。踊り場で水平になる。mk：手元と、手すりの上の確かめている所
+void rail(inout C c,vec2 p){ float x=p.x-eB.x,xm=eB.y*(eB.w-1.),L0=-eB.y*.45,L1=min(xm+64.,eA.y-26.-eB.x),g=mix(L0,L1,smoothstep(.9,2.4,age)); if(age<.9) return;
+ float s=x>0.&&x<xm?eB.z/eB.y:0.,yr=110.+eB.z*.5+clamp(x,0.,xm)*eB.z/eB.y,d=(p.y-yr)/sqrt(1.+s*s); if(x>=L0-3.&&x<=g){ if(abs(d)<2.7){ c=full(61.,1.); if(d<-1.2) c.id=57.; }
+  else { float k=floor((x-L0)/(eB.y*1.5)+.5),px=L0+k*eB.y*1.5,fl=px<0.?34.:34.+min(floor(px/eB.y)+1.,eB.w)*eB.z; if(abs(x-px)<1.3&&p.y<yr&&p.y>=fl) c=full(57.,1.); } }
+ if(age<2.3) return; float r=length(p-mk.zw); if(r<6.6){ c=full(r<3.4?61.:60.,1.); return; } vec2 v=mk.zw-mk.xy; float l=length(v),t=dot(p-mk.xy,v)/l; if(t>1.&&t<l-7.&&length(p-mk.xy-v*t/l)<1.25&&mod(t-time*9.,7.)<3.4) c=full(50.,1.); }
+void ground(inout C c,vec2 p){ if(p.y>=36.) return; c=full(34.,.8); if(p.y>33.) { c=full(59.,.9); return; } float r=floor(33.-p.y),n=floor(sqrt(r*3.)); if(r==ceil(n*n/3.)&&p.y>8.&&mod(floor(p.x)+n,3.)<1.) c.id=35.; }
+// ── グラフ文書：文の札を、金の糸で結ぶ。nd：札（中心・半分の幅と高さ）、ne：札の色と伸び、wa・wb：糸（両端・曲がり・伸び）
+float seg(vec2 p,vec2 a,vec2 b,out float t){ vec2 d=b-a; t=clamp(dot(p-a,d)/max(dot(d,d),1e-3),0.,1.); return length(p-a-d*t); }
+void web(inout C c,vec2 p){ for(int i=0;i<int(nw.y);i++){ vec4 a=wa[i],b=wb[i]; if(b.z<=0.) continue; vec2 lo=min(min(a.xy,a.zw),b.xy)-6.,hi=max(max(a.xy,a.zw),b.xy)+6.; if(any(lessThan(p,lo))||any(greaterThan(p,hi))) continue; float D=99.,T=0.; vec2 q=a.xy,e=q,dir=vec2(1.,0.); for(int k=1;k<=14;k++){ float s=b.z*float(k)/14.,t; vec2 r=mix(mix(a.xy,b.xy,s),mix(b.xy,a.zw,s),s); float d=seg(p,q,r,t); if(d<D){ D=d; T=(float(k)-1.+t)/14.; } dir=r-q; q=r; }
+  dir=normalize(dir+1e-4); vec2 z=p-q; float al=dot(z,dir),ac=abs(dot(z,vec2(-dir.y,dir.x))); if(b.w<0.){ if(D<.8) c=full(60.,.9); continue; } if(b.z>.99&&b.w>.5&&length(p-a.zw)<3.8){ c=full(61.,1.); continue; } if(D<1.9){ c=full(63.,1.); c.t=.5+.10*sin(T*90.); } else if(D<3.) c=full(59.,.9); } }
+// 1 枚の文書が織り込まれる、大きな円
+C orb(vec2 p,vec4 q){ C c=NONE; float r=length(p-q.xy),g=1.-smoothstep(0.,q.w,r-q.z); if(g>.02){ c.id=46.; c.d=.46*g*g; } if(r<q.z){ float f=.5+.5*dot(p-q.xy,vec2(-.45,.89))/q.z; c=full(hat(p,13.)<smoothstep(.25,1.,f)?49.:48.,.5); if(r>q.z-3.) c=full(63.,1.); } return c; }
+void cards(inout C c,vec2 p){ for(int i=0;i<int(nw.x);i++){ vec4 n=nd[i],m=ne[i]; vec2 d=abs(p-n.xy),h=n.zw*vec2(1.,min(1.,m.y*1.4)); if(m.y<=.02||d.x>h.x||d.y>h.y) continue; vec2 k=max(d-h+4.,0.); if(length(k)>4.3) continue; bool edge=d.x>h.x-1.6||d.y>h.y-1.6||length(k)>3.; c=full(edge?m.w:m.x,1.); if(edge) continue;
+  float ly=n.y+n.w-7.-p.y,r=floor(ly/6.),nr=floor((2.*n.w-8.)/6.); if(ly<0.||r>=nr||mod(ly,6.)>=2.2) continue; float w=(2.*n.z-13.)*(r>nr-1.5?.45+.25*h1(float(i),81.):.86+.14*h1(float(i)*7.+r,82.)),wr=clamp((m.y*1.5-.4)*nr-r,0.,1.); if(p.x-(n.x-n.z+6.5)>0.&&p.x-(n.x-n.z+6.5)<w*wr) c.id=m.z; } }
+// 点の並び（サンゴ・鍼灸・学習計画で使う）
+void beam(inout C c,vec2 p,vec2 a,vec2 b,float id){ vec2 v=b-a; float l=length(v),t=dot(p-a,v)/l; if(l>9.&&t>1.&&t<l-1.&&length(p-a-v*t/l)<1.25&&mod(t-time*9.,7.)<3.4) c=full(id,1.); }
+// 水槽の台。人は台の手前の床に立つ。eB.w：台の高さ
+void stand(inout C c,vec2 p,vec4 q){ float e=p.x-q.x,T=44.+eB.w; if(p.y<T){ c=full(34.,.7); if(p.y>T-4.) c.id=35.; else if(p.y<34.) c=full(34.,.4); else if(p.y<35.4||(mod(p.x+20.,96.)<1.2&&p.y<T-9.)||abs(p.y-T+9.)<.6) c.id=35.; } else if(e<0.) c=full(34.,.7); else if(e<5.) c=full(35.,.9); }
+// 見分けの枠：本物のサンゴを囲み、根拠にした枝先へ輪を付ける。eA：枠、eB：サンゴの型紙の左端、端末の右の縁 x y
+void aim(inout C c,vec2 p){ float g=smoothstep(.8,1.5,age); if(g<=0.) return; vec4 e=eA+(1.-g)*vec4(-16.,-12.,16.,12.); vec2 a=p-e.xy,b=e.zw-p; float ex=min(a.x,b.x),ey=min(a.y,b.y);
+ if(eA.z>99.) beam(c,p,eB.yz,vec2(e.x-4.,clamp(eB.z-30.,e.y+20.,e.w-12.)),37.);
+ if(ex>-1.3&&ey>-1.3&&(ex<4.3||ey<4.3)&&ex<20.3&&ey<18.3){ c=full(ex>=0.&&ey>=0.&&(ex<3.||ey<3.)&&ex<19.&&ey<17.?63.:47.,1.); }
+ for(int i=0;i<3;i++){ vec2 q=vec2(eB.x,32.+eB.w)+(i==0?vec2(95.,91.):i==1?vec2(145.,105.):vec2(176.,95.)); float s=smoothstep(0.,.35,age-1.8-.6*float(i)),r=length(p-q)-(1.-s)*9.; if(s<=0.) continue; if(r<8.2&&r>3.6) c=full(r<7.2&&r>4.6?63.:47.,1.); } }
+// 夕日の透ける障子。1 マスが 1 つの症例の記録。eA：マスの始まり x y と幅・高さ、eB：記録を書く端末 x y、施術の手 x y
+C shoji(vec2 p,vec4 q){ C c=dawn(p,q); if(p.y<eA.y-4.){ c=full(25.,.6); return c; } if(p.y<eA.y) return full(24.,1.);
+ vec2 g=p-eA.xy,n=floor(g/eA.zw),f=g-n*eA.zw; if(f.x<2.1||f.y<2.1||(mod(n.x,4.)>2.5&&f.x>eA.z-3.)) return full(24.,1.);
+ vec2 N=vec2(1.,1.); bool nw_=n==N,sm=n==vec2(0.,0.)||n==vec2(-1.,1.)||n==vec2(2.,0.)||n==vec2(3.,1.)||n==vec2(-4.,1.)||n==vec2(-1.,2.)||n==vec2(2.,2.); float at=sm?3.7+.35*mod(n.x+8.,5.):0.; bool has=sm||(h1(n.x+53.,n.y+97.)>.66&&n!=vec2(1.,0.)); if(nw_) has=age>2.; if(!has) return c;
+ vec2 d=abs(f-vec2(.5*eA.z+1.,.5*eA.w+1.))-vec2(.5*eA.z-4.6,.5*eA.w-4.); if(max(d.x,d.y)>0.) return c; bool ed=max(d.x,d.y)>-1.7,lit=sm&&age>at; float in_=nw_?smoothstep(2.,2.4,age):1.; if(nw_&&-d.y<(1.-in_)*(.5*eA.w-4.)) return c;
+ if(ed){ c=full(lit||nw_?63.:58.,1.); return c; } c=full(lit?59.:58.,1.); vec2 u=f-vec2(7.,0.); float r=floor((eA.w-7.-f.y)/5.4),ly=mod(eA.w-7.-f.y,5.4); if(r<0.||r>2.||ly>2.1) return c;
+ float w=(eA.z-14.)*(.55+.45*h1(n.x*3.+r,n.y+31.)),wr=nw_?clamp((age-2.4)*2.6-r,0.,1.):1.; if(u.x>0.&&u.x<w*wr) c.id=lit?63.:r<.5?61.:59.; return c; }
+void slate(inout C c,vec2 p){ vec2 d=abs(p-eB.xy); if(p.y<eB.y&&p.y>44.&&(d.x<1.4||p.y<47.5&&d.x<11.)) c=full(24.,1.); if(age>.4&&age<2.2) beam(c,p,eB.zw,eB.xy-vec2(18.,0.),63.); if(d.x<18.&&d.y<12.){ c=full(d.x>15.6||d.y>9.6?58.:59.,1.); float r=floor((p.y-eB.y+8.)/5.4); if(d.x<12.&&r>=0.&&r<3.&&mod(p.y-eB.y+8.,5.4)<2.2&&p.x-eB.x+12.<clamp((age-.9)*2.6-(2.-r),0.,1.)*(r==1.?24.:17.)) c.id=63.; } if(age>1.5&&age<3.7) beam(c,p,eB.xy+vec2(0.,13.),vec2(eA.x+1.5*eA.z,eA.y+eA.w+3.),59.); }
+void boards(inout C c,vec2 p){ float y=p.y; if(y>=44.) return; c=full(35.,.7); if(y<29.) c=full(34.,.5); else if(y<32.) c=full(43.,.9); else if(abs(y-38.)<.6||mod(p.x+(y>38.?0.:61.),170.)<1.) c.id=43.; }
+// 1 週間の予定。空いた所へ、学習の時間が金で入る。eA：紙、eB：列の数、端末 x y
+float gap0(float i){ return .35+.03*h1(i,21.); }
+void week(inout C c,vec2 p){ vec2 s=eA.zw-eA.xy,q=p-eA.xy; float cw=(s.x-8.)/eB.x,top=s.y-13.; float on=floor(clamp((age-1.1)/1.25,-1.,2.)); if(q.y>=s.y&&(abs(q.x-10.)<.8||abs(q.x-s.x+10.)<.8)) c=full(42.,1.); if(abs(q.y-s.y)<2.&&q.x>-5.&&q.x<s.x+5.) c=full(41.,1.);
+ if(q.x>-1.5&&q.y>-1.5&&q.x<s.x+1.5&&q.y<s.y-2.){ if(q.x<0.||q.y<0.||q.x>s.x||q.y>s.y){ c=full(47.,1.); } else { c=full(26.,1.); float i=floor((q.x-4.)/cw),x=q.x-4.-i*cw; if(i>=0.&&i<eB.x){ if(length(vec2(x-.5*cw,q.y-top-6.5))<2.7) c.id=i==5.||i==6.?41.:24.; if(q.y<top&&q.y>4.){ if(x<.9&&i>0.) c.id=25.; float t=(top-q.y)/(top-4.); if(x>2.&&x<cw-1.2){ float a0=.02+.08*h1(i,11.),a1=gap0(i)-.05-.06*h1(i,12.),b0=.71+.06*h1(i,13.),b1=.99-.16*h1(i,14.); float k=h1(i,15.),m=h1(i,16.); if(t>a0&&t<a1) c.id=k<.4?5.:k<.7?25.:41.; if(t>b0&&t<b1) c.id=m<.45?25.:m<.8?5.:41.;
+   float o=i==1.?0.:i==3.?1.:i==5.||(eB.x<5.&&i==2.)?2.:9.; float gr=smoothstep(0.,.7,age-1.5-1.25*o); if(gr>0.&&t>gap0(i)&&t<gap0(i)+(.66-gap0(i))*gr) c.id=63.; } } } } }
+ if(age>1.1){ float i=on<.5?1.:on<1.5?3.:(eB.x<5.?2.:5.); vec2 z=eA.xy+vec2(4.+(i+.5)*cw+.4,4.+(top-4.)*(1.-.5*(gap0(i)+.66))); if(age<5.3) beam(c,p,eB.yz,z-normalize(z-eB.yz)*7.,c.d>.5&&c.id<63.&&(c.id<36.5&&c.id>23.5||c.id<8.)?24.:63.); float r=length(p-z); if(age<5.3&&r<6.4) c=full(r>5.2?47.:r>2.6?30.:41.,1.); } }
+// 場面ごとの、人の後ろ（sky）と前（land）。k は SCN の順
+C sky(float k,vec2 p,vec4 q){ C c; if(k<.5){ c=dawn(p,q); house(c,p); } else if(k<1.5){ c=orb(p,q); web(c,p); cards(c,p); } else if(k<2.5) c=tank(p-vec2(0.,eB.w),q); else if(k<3.5){ c=shoji(p,q); slate(c,p); } else { c=night(p,q); week(c,p); } return c; }
+void land(float k,inout C c,vec2 p,vec4 q){ if(k<.5){ rail(c,p); ground(c,p); } else if(k<1.5) grass(c,p); else if(k<2.5){ stand(c,p,q); aim(c,p); } else if(k<3.5) boards(c,p); else floorN(c,p,q); }
+void main(){ vec2 g=floor(gl_FragCoord.xy); float X=g.x+.5-ncol*.5,Yt=g.y+S0,k; vec2 p=vec2(X,Yt+.5-LOW),P=vec2(X,Yt+.5); bool b=ageW(g.x,Yt)>0.; k=b?1.:0.; vec4 q=b?cB:cA; age=b?ages.y:ages.x; eA=b?eA1:eA0; eB=b?eB1:eB0; float kd=b?kn.y:kn.x;
+ C c=sky(kd,p,q); int i=0; for(;i<int(ns.x);i++){ vec2 d=floor(P-sp[i].xy); vec4 r=sr[i]; if(d.x<0.||d.y<0.||d.x>=r.z||d.y>=r.w||floor(sp[i].w)!=k) continue; if(sp[i].z>.5) d.x=r.z-1.-d.x; float m=tx(bg,vec2(r.x+d.x,r.y+r.w-1.-d.y)); if(m>.5) c=full(m,.9); }
+ land(kd,c,p,q);
  float m=b?fig(figB,bxB,orB,p):fig(figA,bxA,orA,p); if(m>.5){ c=full(m,1.); if((m>2.5&&m<6.5)||(m>14.5&&m<18.5)) c.w=1.; }
  for(;i<int(ns.y);i++){ vec2 d=floor(P-sp[i].xy); vec4 r=sr[i]; if(d.x<0.||d.y<0.||d.x>=r.z||d.y>=r.w||floor(sp[i].w)!=k) continue; if(sp[i].z>.5) d.x=r.z-1.-d.x; float m=tx(bg,vec2(r.x+d.x,r.y+r.w-1.-d.y)); if(m>.5) c=full(m,1.); }
  o=vec4((c.id+(b?64.:0.))/255.,c.d,(c.w+4.*floor(c.h*15.+.5))/255.,c.t); }`;
@@ -143,13 +184,15 @@ void main(){ vec2 p=gl_FragCoord.xy/px; vec4 h=texture(tH,p/size); vec2 q=p+h.yz
 
 // 型紙の中の位置（x, y, 幅, 高さ）
 const BG = {
-  tree: [0, 0, 330, 220],
   reef: [0, 220, 262, 128],
   anem: i => [...(i < 3 ? [262 + 64 * i, 220] : i < 11 ? [64 * (i - 3), 348] : [0, 386]), 64, 38],
-  leaf: i => [64 + 30 * i, 386, 30, 30],
   tang: i => [244 + 40 * i, 386, 40, 30],
   clown: i => [34 * i, 424, 34, 20],
-  blue: i => [204 + 30 * i, 424, 30, 18]
+  blue: i => [204 + 30 * i, 424, 30, 18],
+  hold: [0, 444, 140, 196],   // 札を持つ人
+  bed: [0, 640, 210, 100],    // 寝台と患者（横長の画面）
+  bedS: [210, 640, 160, 100], // 同じく縦長の画面
+  mini: i => [376 + 44 * (i % 3), 640 + 32 * (i > 2), 42, 31] // 端末に映るサンゴ
 };
 const TALL = 165,
   GOLD = 1,
@@ -160,247 +203,71 @@ const TALL = 165,
     62: '#E4533C',
     63: ['#F3A92B', GOLD]
   };
-// 5 つの場面。dye：経糸の染め（色と、画面の高さの中の位置）、pal：緯糸の色、fig・box・n：人の連続コマ、sec・adv：1 周の秒と、そのあいだに進む目
-// ph：開いた瞬間の歩きの位相。place(h) → 人の左下 ox、左右の反転、背景の寸法 c。sprites(時刻, h, 置く関数, 場面が始まってからの秒)。h は中央から端までの目の数で、小さければ縦の構図
+// 札と糸の置き場所。N：[x, y, 半分の幅, 半分の高さ, 出る秒, 色]、E：[どこから, どこへ, 曲がり, 出る秒, 細い糸なら -1]
+const NET = {
+  pc: { N: [[-16, 146, 38, 25, .6, 53], [-36, 207, 20, 11, .9, 54], [43, 206, 25, 14, 1.1, 55], [62, 148, 20, 12, 1.7, 53], [34, 92, 27, 15, 2.0, 54], [-46, 86, 22, 13, 2.5, 56]],
+    E: [[1, 2, 7, 1.3, -1], [2, 3, 7, 1.9, -1], [3, 4, 8, 2.4, -1], [4, 5, 9, 2.9, -1], [1, 0, 4, 1.3, 1], [2, 0, -7, 1.6, 1], [0, 3, 6, 2.0, 1], [0, 4, 7, 2.3, 1], [0, 5, -5, 2.8, 1]] },
+  sp: { N: [[37, 148, 28, 20, .6, 53], [37, 203, 21, 12, 1.0, 55], [15, 97, 19, 12, 1.6, 54], [55, 96, 14, 11, 2.1, 56]], E: [[1, 0, 4, 1.4, 1], [0, 2, 4, 1.9, 1], [0, 3, -4, 2.4, 1], [2, 3, 6, 2.8, -1]] }
+};
+// 札の縁までの点
+const rim = (n, to, gap = 2) => { const dx = to[0] - n[0], dy = to[1] - n[1], k = Math.min((n[2] + gap) / Math.max(Math.abs(dx), 1e-3), (n[3] + gap) / Math.max(Math.abs(dy), 1e-3)); return [n[0] + dx * k, n[1] + dy * k]; };
+function net(t, h, age, hand) { // hand：糸を持つ人の左端
+  const g = h < TALL ? NET.sp : NET.pc, N = g.N.map((n, i) => [n[0] + .8 * sin(t * .5 + i), n[1] + 1.2 * sin(t * .8 + i * 1.7), n[2], n[3], smooth(n[4], n[4] + .55, age), n[5]]);
+  const nd = [], ne = [], wa = [], wb = [], line = (a, b, bend, k, kind) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; wa.push(...a, ...b); wb.push((a[0] + b[0]) / 2 - dy / l * bend, (a[1] + b[1]) / 2 + dx / l * bend, k, kind); };
+  for (const n of N) { nd.push(n[0], n[1], n[2], n[3]); ne.push(n[5], n[4], n[5] === 55 ? 53 : 51, 63); }
+  for (const [a, b, bend, at, kind] of g.E) line(rim(N[a], N[b], kind < 0 ? -1 : 2), rim(N[b], N[a], kind < 0 ? -1 : 2), bend, smooth(at, at + .7, age), kind);
+  // 手に持った糸：糸巻きから、上げた手を通って、札へ
+  const w = .5 - .5 * Math.cos(t / 6 * TAU), up = [hand + 104, 205 + 3 * w], to = N[1];
+  line([hand + 103, 161 + 2 * w], up, -9, smooth(.3, .7, age), 0); line(up, rim(to, up, 0), 4 + 1.5 * sin(t * 1.3), smooth(.7, 1.1, age), 1);
+  return { nd, ne, wa, wb, n: [N.length, wa.length / 4] };
+}
+// 5 つの場面。fig・box・n：人の連続コマ（1 コマの大きさと枚数）、sec：1 周の秒、ph：開いた瞬間の位相
+// dye：経糸の染め（色と、画面の高さの中の位置）、pal：緯糸の色
+// place(h) → 人の左下 ox、背景の寸法 c・e・f（意味はシェーダの各関数。e は eA、f は eB）。h は中央から端までの目の数で、TALL より小さければ縦の構図
+// sprites(時刻, h, 置く関数, 場面が始まってからの秒)、mark：手元と確かめている所、net：札と糸
 const SCN = [{
-  fig: 'fig0.png',
-  box: [150, 196],
-  n: 108,
-  sec: 4.5,
-  adv: 385,
-  ph: .285,
-  place: h => h < TALL ? {
-    ox: -75,
-    c: [0, 150, clamp(h * .97, 72, 104), 62]
-  } : {
-    ox: -49,
-    c: [26, 152, 112, 84]
-  },
+  fig: 'xr.png', box: [150, 190], n: 72, sec: 7, ph: .36,
+  place: h => h < TALL ? { ox: -94, c: [-4, 150, clamp(h * .97, 72, 104), 62], e: [-176, 112, 172, 236], f: [22, 19, 15, 5] } : { ox: -122, c: [-14, 152, 112, 84], e: [-186, 218, 196, 292], f: [42, 28, 16, 4] },
+  mark(t, h, q) { const w = .5 - .5 * Math.cos((t / 7 + .36) * TAU), [x, a, b] = q.f, s = a * (h < TALL ? .75 : .25) + (h < TALL ? 1 : 1.5) * a * w; return [q.ox + 118 + 5 * w, 157 + 13 * w, x + s, 110 + b * .5 + s * b / a]; },
   dye: [['#FADCC6', 0], ['#F8C3A2', .16], ['#F0856A', .40], ['#CF4F56', .62], ['#1B488A', .80], ['#0F356B', .92]],
-  pal: {
-    1: '#141B33',
-    2: '#DD946F',
-    31: '#B96C4F',
-    3: '#14356B',
-    4: '#0F2850',
-    5: '#0D2145',
-    6: '#0A1935',
-    7: '#F6EFE0',
-    8: '#CFC4B0',
-    9: '#E4533C',
-    10: '#F6EFE0',
-    11: '#4C76B4',
-    13: '#2A1D2C',
-    14: '#E29D78',
-    15: '#E4533C',
-    16: '#B83C2D',
-    17: '#173C74',
-    18: '#102B57',
-    19: '#F6EFE0',
-    20: '#CFC4B0',
-    21: '#FBF5E6',
-    22: '#173C74',
-    23: '#FF9A80',
-    32: ['#F99C1C', GOLD],
-    33: ['#FFDC96', GOLD],
-    34: '#0F3063',
-    35: '#E4533C',
-    36: ['#FFC636', GOLD]
-  }
+  pal: { 1: '#141B33', 2: '#DD946F', 31: '#B96C4F', 3: '#14356B', 4: '#0F2850', 5: '#F6EFE0', 6: '#CFC4B0', 7: '#E4533C', 8: '#B83C2D', 9: '#E4533C', 11: '#4C76B4', 32: ['#F99C1C', GOLD], 33: ['#FFDC96', GOLD], 36: ['#FFC636', GOLD], 34: '#0F3063', 35: '#4A79B8',
+    40: '#FFFDF6', 41: '#C9CCD2', 42: '#F0EADC', 43: '#FFFDF6', 44: '#1B2A4A',
+    50: '#12356B', 51: '#17568A', 52: '#1B7C93', 53: '#2FA08F', 54: '#7CC79A', 55: '#CDE8B4', 56: '#FFF6DC', 57: '#B23A2A', 58: '#FFF3D6', 59: '#FFF6E2', 60: '#FFFFFF', 61: '#E4533C' }
 }, {
-  fig: 'fig1.png',
-  box: [170, 190],
-  n: 40,
-  sec: 1.6,
-  adv: 124,
-  place: h => ({
-    ox: h < TALL ? -78 : -96,
-    c: [0, 0, 0, 0]
-  }),
+  fig: 'tie.png', box: [150, 214], n: 72, sec: 6,
+  place: h => h < TALL ? { ox: -104, c: [6, 150, 76, 40] } : { ox: -176, c: [2, 148, 108, 70] },
+  sprites(t, h, put) { put(BG.hold, h < TALL ? 26 : 41, 28, 1, 1); },
+  net: (t, h, age) => net(t, h, age, h < TALL ? -104 : -176),
   dye: [['#DDE7C4', 0], ['#BFDDB4', .16], ['#69B78F', .40], ['#2A8A72', .62], ['#14605E', .80], ['#0E3D57', .92]],
-  pal: {
-    1: '#2A1D2C',
-    2: '#DD946F',
-    31: '#B96C4F',
-    3: '#FBF3E0',
-    4: '#D8CDB6',
-    5: '#12315F',
-    6: '#0E2347',
-    7: '#F6EFE0',
-    8: '#CFC4B0',
-    9: '#E4533C',
-    10: '#F2A93B',
-    11: '#EE8468',
-    24: '#F6C04A',
-    25: '#1C7A50',
-    26: '#F9F6EA',
-    27: '#FFFFFF',
-    28: '#D98F45',
-    29: '#12315F',
-    34: '#11434F',
-    35: '#F6C23E',
-    36: '#EE6B2D',
-    37: '#FBF1DC',
-    38: '#C24A1C',
-    39: '#EBCB97',
-    40: '#B77F48',
-    41: '#F58A1F',
-    42: '#FCC934',
-    43: '#D93A2C',
-    44: '#FFE9BC',
-    45: '#1C6B45',
-    46: '#CF8F1E',
-    47: '#FFE48A'
-  }
+  pal: { 1: '#2A1D2C', 2: '#DD946F', 3: '#FBF3E0', 4: '#D8CDB6', 5: '#E4533C', 6: '#B83C2D', 7: '#F6EFE0', 8: '#CFC4B0', 9: '#F6C23E', 10: '#E89A2C', 11: '#EE8468', 31: '#B96C4F',
+    12: '#B8691A', 13: '#141B33', 14: '#D08E68', 15: '#EFA032', 16: '#C67A1F', 17: '#14356B', 18: '#0F2850', 19: '#7A3526', 20: '#5A2420', 21: '#E4533C', 22: '#FFFDF6', 23: '#FFFDF6', 34: '#11434F', 35: '#FFD34F',
+    46: ['#FFE9B0', GOLD], 48: '#0F2C63', 49: '#1F5797',
+    51: '#12315F', 53: '#FFFBEF', 54: '#FFD34F', 55: '#E4533C', 56: '#9FD0EC', 59: '#0A1F4A', 60: ['#F0B848', GOLD], 61: ['#FFE9A8', GOLD], 63: ['#FFC636', GOLD] }
 }, {
-  fig: 'fig2.png',
-  box: [92, 184],
-  n: 72,
-  sec: 6,
-  adv: 0,
-  place: h => h < TALL ? {
-    ox: -78,
-    c: [-999, -40, 0, 0]
-  } : {
-    ox: -156,
-    c: [-196, -60, 0, 0]
-  },
+  fig: 'cam.png', box: [130, 184], n: 72, sec: 6,
   dye: [['#125A86', 0], ['#1A7E9C', .16], ['#38B4BC', .40], ['#2A9DBB', .62], ['#1A6299', .80], ['#0E3A78', .92]],
+  pal: { 1: '#141B33', 2: '#DD946F', 31: '#B96C4F', 3: '#FBF5E6', 4: '#D8D2C2', 5: '#12315F', 6: '#0C2145', 7: '#F6EFE0', 8: '#CFC4B0', 10: '#F0603F', 11: '#8FB6D2', 33: '#D5F5EC', 34: '#0D2B59', 35: '#3F7DB8', 36: '#F2654C', 37: '#FBE6D8', 38: '#C73558', 39: '#F2B441', 40: '#2E9C86', 41: '#1C6E62', 42: '#EADBB8', 43: '#FFF0BE', 44: '#CDB98F', 45: '#FBCB2E', 46: '#E39A1B', 47: '#101B33', 48: '#2150B0' },
+  place: h => h < TALL ? { ox: -84, c: [-999, -40, 0, 0], e: [-8, 56, 73, 151], f: [-111, 37, 168, 6] } : { ox: -160, c: [-200, -60, 0, 0], e: [28, 74, 178, 174], f: [-36, -37, 168, 24] },
   sprites(t, h, put, age) {
-    const tall = h < TALL,
-      x0 = tall ? -96 : -38,
-      xa = tall ? -94 : -76;
-    for (let i = 0; i < 7; i++) {
-      const a = -t * .20 - i * .36 - .16 * sin(i * 4.1);
-      put(BG.tang(fr(t * 5 + i * 1.7, 6)), (tall ? 62 : 132) + (tall ? 60 : 104) * Math.cos(a) - 20, (tall ? 190 : 172) + 25 * sin(a) + 9 * sin(i * 2.7) + 3 * sin(t * .8 + i), sin(a) > 0);
-    }
-    for (let i = 0; i < 6; i++) put(BG.blue(fr(t * 8 + i * 2.3, 6)), mod(t * 24 + i * 22 + 9 * sin(i * 3.1), 2 * h + 140) - h - 90, 212 + 9 * sin(i * 1.9) + 3 * sin(t * 1.3 + i));
-    put(BG.reef, x0 + 256, 32, 1);
-    put(BG.reef, x0, 32);
-    put(BG.anem(fr(t * 7, 12)), xa, 42);
-    put(BG.clown(fr(t * 6, 6)), xa + 6 + 9 * sin(t * .7), 84 + 4 * sin(t * 1.1), sin(t * .7 + 1.57) < 0);
-    put(BG.clown(fr(t * 6 + 3, 6)), xa + 22 + 7 * sin(t * .6 + 2), 68 + 3 * sin(t * .9 + 1), sin(t * .6 + 3.57) < 0);
-    put(BG.tang(fr(t * 4, 6)), (tall ? 18 : -52) + 4 * sin(t * .5) + 210 * Math.exp(-age * 1.15), 146 + 5 * sin(t * .9), 1);
-  },
-  pal: {
-    1: '#141B33',
-    2: '#DD946F',
-    31: '#B96C4F',
-    3: '#FBF5E6',
-    4: '#D8D2C2',
-    5: '#12315F',
-    6: '#0C2145',
-    7: '#F6EFE0',
-    8: '#CFC4B0',
-    10: '#F0603F',
-    11: '#8FB6D2',
-    33: '#D5F5EC',
-    34: '#0D2B59',
-    35: '#3F7DB8',
-    36: '#F2654C',
-    37: '#FBE6D8',
-    38: '#C73558',
-    39: '#F2B441',
-    40: '#2E9C86',
-    41: '#1C6E62',
-    42: '#EADBB8',
-    43: '#FFF0BE',
-    44: '#CDB98F',
-    45: '#FBCB2E',
-    46: '#E39A1B',
-    47: '#101B33',
-    48: '#2150B0'
+    const T = h < TALL, x0 = T ? -111 : -36;
+    for (let i = 0; i < 6; i++) put(BG.tang(fr(t * 5 + i * 1.7, 6)), (T ? -34 : -6) + 45 * i - 7 * age, (T ? 214 : 207) + 8 * sin(i * 2.7) + 3 * sin(t * .8 + i), 1);
+    for (let i = 0; i < 6; i++) put(BG.blue(fr(t * 8 + i * 2.3, 6)), mod(t * 24 + i * 22 + 9 * sin(i * 3.1), 2 * h + 140) - h - 90, 182 + 4 * sin(i * 1.9) + 3 * sin(t * 1.3 + i));
+    const y0 = T ? 38 : 56; put(BG.reef, x0 + 256, y0, 1); put(BG.reef, x0, y0); if (!T) { put(BG.anem(fr(t * 7, 12)), -84, 66); put(BG.clown(fr(t * 6, 6)), -78 + 9 * sin(t * .7), 108 + 4 * sin(t * 1.1), sin(t * .7 + 1.57) < 0); put(BG.clown(fr(t * 6 + 3, 6)), -62 + 7 * sin(t * .6 + 2), 92 + 3 * sin(t * .9 + 1), sin(t * .6 + 3.57) < 0); }
+    put(BG.mini((age > 1.8) + (age > 2.4) + (age > 3)), (T ? -84 : -160) + 77, 155, 0, 1);
   }
 }, {
-  fig: 'fig3.png',
-  box: [134, 172],
-  n: 96,
-  sec: 8,
-  adv: 0,
-  place: h => ({
-    ox: h < TALL ? -62 : 34,
-    flip: 1,
-    c: [0, 0, 0, 0]
-  }),
+  fig: 'acu.png', box: [130, 190], n: 72, sec: 6,
+  place: h => h < TALL ? { ox: -111, c: [36, 196, 60, 46], e: [-12, 156, 40, 32], f: [48, 140, -4, 140] } : { ox: -107, c: [96, 190, 94, 74], e: [31, 146, 50, 38], f: [106, 126, -2, 137] },
+  sprites(t, h, put) { h < TALL ? put(BG.bedS, -84, 34, 1, 1) : put(BG.bed, -126, 34, 1, 1); },
   dye: [['#FAEFD8', 0], ['#FBE6BE', .16], ['#F7CF8E', .40], ['#E9AC62', .62], ['#2B568C', .82], ['#0F356B', .92]],
-  sprites(t, h, put) {
-    const tall = h < TALL;
-    put(BG.tree, tall ? -176 : -h - 6, tall ? 38 : 18);
-    for (let i = 0; i < 11; i++) {
-      const p = mod(t * (.055 + .016 * sin(i * 5.1)) + i * .618, 1),
-        x = (tall ? -10 : -70) + (tall ? 70 : 150) * sin(i * 3.7 + 1) + 46 * p + 17 * sin(p * 13 + i * 2.4);
-      put(BG.leaf(fr(t * 2.6 * (.7 + .3 * sin(i)) + i, 6)), x, 205 - 180 * p, 0, i % 4 === 3);
-    }
-  },
-  pal: {
-    1: '#2A1D2C',
-    2: '#E2A27F',
-    31: '#BC7A5A',
-    3: '#28558A',
-    4: '#1D406C',
-    5: '#14305E',
-    6: '#0E2347',
-    7: '#3A2A2C',
-    8: '#2A1D1F',
-    9: '#EDA32B',
-    10: '#F6EFE0',
-    11: '#7FA6DD',
-    12: '#F6F3EA',
-    24: '#7A3526',
-    28: '#FFFFFF',
-    34: '#14305E',
-    35: '#DFA95D',
-    36: '#3A2430',
-    37: '#A32B3E',
-    38: '#DB3D27',
-    39: '#F26A3A',
-    40: '#F4AE32',
-    43: '#AF7439'
-  }
+  pal: { 2: '#D08E68', 31: '#A9674A', 3: '#1D6E72', 4: '#135054', 5: '#F3EAD6', 6: '#D3C5A8', 7: '#F6EFE0', 8: '#CFC4B0', 9: '#E4533C', 10: '#FBF3E0', 11: '#7CC3BE', 12: '#AEB6C8', 13: '#2A1D2C', 14: '#E9AB88', 15: '#A9674A', 16: '#C98360', 21: '#F6EFE0', 22: ['#FFC636', GOLD], 23: '#B83C2D',
+    24: '#5E2A20', 25: '#1F5688', 30: '#FBF3E0', 32: ['#F07A34', GOLD], 33: ['#FFD08A', GOLD], 36: ['#FFB648', GOLD], 34: '#0E2347', 35: '#C98A4A', 43: '#8A5428', 58: '#FFF6E2', 59: '#12315F', 61: '#D8452F' }
 }, {
-  fig: 'fig4.png',
-  box: [170, 186],
-  n: 96,
-  sec: 7,
-  adv: 0,
-  place: h => h < TALL ? {
-    ox: -84,
-    c: [4, 216, 96, 34]
-  } : {
-    ox: -84,
-    c: [8, 206, 146, 40]
-  },
+  fig: 'plan.png', box: [170, 186], n: 72, sec: 7.43, ph: .34, // 1 場面で 1 周：予定表に金が入るあいだ、顔を上げる
+  place: h => h < TALL ? { ox: -94, c: [-34, 214, 92, 34], e: [4, 146, 72, 222], f: [4, 42, 141, 0] } : { ox: -156, c: [-64, 206, 146, 40], e: [28, 96, 204, 216], f: [7, -22, 139, 0] },
   dye: [['#2A5C9E', 0], ['#24549A', .16], ['#1D478A', .40], ['#163B74', .62], ['#0F2E60', .80], ['#0B2652', .92]],
-  pal: {
-    1: '#151A30',
-    2: '#E09A76',
-    31: '#B96C4F',
-    3: '#E2553F',
-    4: '#B23C2F',
-    5: '#3A6BB0',
-    6: '#264E88',
-    7: '#F6EFE0',
-    8: '#CFC4B0',
-    9: '#E2553F',
-    10: '#FFFFFF',
-    11: '#FF9A80',
-    24: '#12305F',
-    25: '#8FB0DC',
-    26: '#FFFDF4',
-    28: '#F6EFE0',
-    29: '#17386F',
-    30: '#FFFFFF',
-    32: ['#FFC54E', GLOW],
-    33: ['#F09438', GLOW],
-    34: '#0A2148',
-    35: ['#D9822C', GLOW],
-    36: ['#FFE293', GLOW],
-    37: '#F4F3EC',
-    38: '#0E2A56',
-    39: ['#FFC65A', GLOW],
-    41: '#E2553F',
-    42: ['#FFF3D6', GLOW]
-  }
+  pal: { 1: '#151A30', 2: '#E09A76', 31: '#B96C4F', 3: '#E2553F', 4: '#B23C2F', 5: '#3A6BB0', 6: '#264E88', 7: '#F6EFE0', 8: '#CFC4B0', 9: '#E2553F', 10: '#FFFFFF', 11: '#FF9A80', 24: '#12305F', 25: '#8FB0DC', 26: '#FFFDF4', 28: '#F6EFE0', 29: '#17386F', 30: '#FFFFFF', 32: ['#FFC54E', GLOW], 33: ['#F09438', GLOW], 34: '#0A2148', 35: ['#D9822C', GLOW], 36: ['#FFE293', GLOW], 37: '#F4F3EC', 38: '#0E2A56', 39: ['#FFC65A', GLOW], 41: '#E2553F', 42: ['#FFF3D6', GLOW],
+    40: '#E8ECF4', 47: '#0A1F4A' }
 }];
 async function create(cv, o = {}) {
   const base = new URL(o.dir, location.href),
@@ -515,6 +382,10 @@ async function create(cv, o = {}) {
   const V = {
     fold: 2.3,
     sp: new Float32Array(MAX * 4),
+    nd: new Float32Array(32),
+    ne: new Float32Array(32),
+    wa: new Float32Array(56),
+    wb: new Float32Array(56),
     sr: new Float32Array(MAX * 4),
     bg: tex(1, 1, g.R8, g.RED, g.UNSIGNED_BYTE, new Uint8Array(1)),
     st: SCN.flatMap(s => s.dye.flatMap(([c, p]) => [...lin(c), p]))
@@ -536,7 +407,7 @@ async function create(cv, o = {}) {
   let ready = false;
   const first = load(SCN[0].fig),
     rest = async () => {
-      const [b, ...f] = await Promise.all([load('bg.png'), ...SCN.slice(1).map(s => load(s.fig))]);
+      const [b, ...f] = await Promise.all([load('props.png'), ...SCN.slice(1).map(s => load(s.fig))]);
       V.bg = b.t;
       f.forEach((s, i) => {
         SCN[i + 1].sheet = s;
@@ -685,8 +556,10 @@ async function create(cv, o = {}) {
   function scenes(two) {
     let n = 0;
     const list = [[], []];
-    V.kw = [0, 0, 0, 0];
     V.kn = [0, 0];
+    V.ages = [0, 0];
+    V.nw = [0, 0];
+    V.mk ||= [0, 0, 0, 0];
     V.dk = [0, 0];
     two.forEach((k, b) => {
       const i = mod(k, NS),
@@ -694,14 +567,22 @@ async function create(cv, o = {}) {
         c = 'AB'[b],
         q = s.place(half),
         sh = s.sheet || sheets[i];
-      V.kw[b] = V.kn[b] = i;
+      V.kn[b] = i;
+      V.ages[b] = clk - k * per;
       V.dk[b] = i * L;
       const u = wall / s.sec + (s.ph || 0);
-      V.kw[2 + b] = mod(u * s.adv, 8400);
       V['fig' + c] = sh.t;
       V['bx' + c] = [...s.box, Math.floor(sh.w / s.box[0]), s.n];
       V['or' + c] = [q.ox, 28, q.flip || 0, Math.floor(u * s.n) % s.n];
       V['c' + c] = q.c;
+      V['eA' + b] = q.e || [0, 0, 0, 0];
+      V['eB' + b] = q.f || [0, 0, 0, 0];
+      if (s.mark) V.mk = s.mark(wall, half, q);
+      if (s.net) {
+        const w = s.net(wall, half, clk - k * per);
+        for (const x of ['nd', 'ne', 'wa', 'wb']) V[x].set(w[x]);
+        V.nw = w.n;
+      }
       if (ready && (!b || V.tr[0] > -5)) s.sprites?.(wall, half, (r, x, y, flip = 0, front = 0) => list[+front].push([Math.round(x), LOW + Math.round(y), +flip, b, ...r]), clk - k * per);
     });
     for (const a of list.flat().slice(0, MAX)) {

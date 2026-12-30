@@ -248,8 +248,8 @@ function ResearchThemes({ lang }) {
   const i = t(lang).sections.research;
   const themes = window.LAB_THEMES;
   const projects = Array.isArray(window.LAB_PROJECTS_LIST) ? window.LAB_PROJECTS_LIST : [];
-  // First theme renders as a wider feature card with an SVG diagram.
-  const [feature, ...rest] = themes;
+  // 最後の技術は、データの流れの図が付いた幅広のカードにする。
+  const feature = themes[themes.length - 1], rest = themes.slice(0, -1);
   return (
     <section id="research" className="section">
       <div className="section__head reveal">
@@ -257,15 +257,25 @@ function ResearchThemes({ lang }) {
           <div className="section__kicker">{i.kicker}</div>
           <h2 className="section__title">{i.title}</h2>
         </div>
-        <p className="section__sub">
-          {lang === "ja"
-            ? "「本人主権のパーソナルデータ × 個人最適化」を軸に、下記のテーマで研究を進めています。"
-            : "All threads are rooted in user-sovereign personal data and individual optimization. Below: the active research."}
-        </p>
+        <p className="section__sub">{i.lead}</p>
       </div>
 
       <div className="themes">
-        {/* Feature card — Personal AI gets a wider footprint + diagram */}
+        {rest.map((th, idx) => (
+          <article key={th.id} id={`t-${th.id}`} data-theme-id={th.id} className="theme glass reveal" data-d={(idx % 4) + 1}
+                   onMouseEnter={onThemeHoverEnter(th.id)}
+                   onMouseLeave={onThemeHoverLeave}>
+            <div className="theme__no">{th.no}</div>
+            <div className="theme__icon"><Icon name={th.icon} /></div>
+            <h3 className="theme__title">{th[lang].title}</h3>
+            <p className="theme__sub">{th[lang].sub}</p>
+            <p className="theme__body">{th[lang].body}</p>
+            <div className="theme__kw">
+              {th.kw.map((k) => <span key={k}>{k}</span>)}
+            </div>
+          </article>
+        ))}
+
         <article id={`t-${feature.id}`} data-theme-id={feature.id} className="theme theme--feature glass reveal"
                  onMouseEnter={onThemeHoverEnter(feature.id)}
                  onMouseLeave={onThemeHoverLeave}>
@@ -281,36 +291,17 @@ function ResearchThemes({ lang }) {
           </div>
           <PaiDiagram lang={lang} />
         </article>
-
-        {/* Remaining themes — regular grid */}
-        {rest.map((th, idx) => (
-          <article key={th.id} id={`t-${th.id}`} data-theme-id={th.id} className="theme glass reveal" data-d={(idx % 4) + 1}
-                   onMouseEnter={onThemeHoverEnter(th.id)}
-                   onMouseLeave={onThemeHoverLeave}>
-            <div className="theme__no">{th.no}</div>
-            <div className="theme__icon"><Icon name={th.icon} /></div>
-            <h3 className="theme__title">{th[lang].title}</h3>
-            <p className="theme__sub">{th[lang].sub}</p>
-            <p className="theme__body">{th[lang].body}</p>
-            <div className="theme__kw">
-              {th.kw.map((k) => <span key={k}>{k}</span>)}
-            </div>
-          </article>
-        ))}
       </div>
 
       <div className="proj-list__head reveal">
         <h3 className="proj-list__title">{i.projects}</h3>
         <p className="proj-list__sub">{i.projectsSub}</p>
       </div>
-      {window.LAB_PILLARS.map((pl) => (
-        <div key={pl.id} className="pillar" data-pillar={pl.id}>
-          <div className="pillar__head reveal">
-            <h3 className="pillar__title">{pl[lang].title}</h3>
-            <p className="pillar__sub">{pl[lang].sub}</p>
-          </div>
-          <div className="pillar__list">
-            {projects.filter((p) => p.pillar === pl.id).map((p) => (
+      {window.LAB_PLACES.map((pl) => (
+        <div key={pl.id} className="place">
+          <h4 className="place__title reveal">{pl[lang]}</h4>
+          <div>
+            {projects.filter((p) => p.place === pl.id).map((p) => (
               <ProjectItem key={p.id} p={p} lang={lang} />
             ))}
           </div>
@@ -324,11 +315,20 @@ window.ResearchThemes = ResearchThemes;
 // 研究プロジェクト 1 件。左に題と相手、右に中身。
 function ProjectItem({ p, lang }) {
   const ja = lang === "ja";
+  const tech = window.LAB_THEMES.filter((th) => p.tech.includes(th.id));
   return (
     <article id={`p-${p.id}`} data-project-id={`p-${p.id}`} className="proj-item reveal">
       <div>
-        <h4 className="proj-item__title">{ja ? p.titleJa : p.titleEn}</h4>
+        <h5 className="proj-item__title">{ja ? p.titleJa : p.titleEn}</h5>
         <p className="proj-item__partner">{ja ? p.partnerJa : p.partnerEn}</p>
+        {tech.length > 0 && (
+          <p className="proj-item__tech">
+            {t(lang).sections.research.tech}{ja ? "：" : ": "}
+            {tech.map((th, n) => (
+              <React.Fragment key={th.id}>{n > 0 && (ja ? "、" : ", ")}<a href={`#t-${th.id}`}>{th.short[lang]}</a></React.Fragment>
+            ))}
+          </p>
+        )}
       </div>
       <div>
         <p className="proj-item__body">{ja ? p.bodyJa : p.bodyEn}</p>

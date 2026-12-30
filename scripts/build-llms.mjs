@@ -20,7 +20,7 @@ const win = {};
 new Function("window", readFileSync(join(ROOT, "assets/js/data.js"), "utf8"))(win);
 
 const { LAB_I18N: I18N, LAB_BIO: BIO, LAB_THEMES: THEMES,
-        LAB_PROJECTS_LIST: PROJECTS, LAB_PILLARS: PILLARS, LAB_NEWS: NEWS,
+        LAB_PROJECTS_LIST: PROJECTS, LAB_PLACES: PLACES, LAB_NEWS: NEWS,
         LAB_INFOGRAPHICS: INFOS, LAB_HEADLINE: HEADLINE } = win;
 
 const ja = I18N.ja.sections;
@@ -30,9 +30,9 @@ const put = (...lines) => L.push(...lines);
 
 put(`# サービス情報学研究室 / Service Informatics Lab (Shibata Lab)`, ``);
 put(`> ${BIO.title.ja}・${BIO.name.ja}（${BIO.name.en}）の研究室。`,
-    `> 本人主権のパーソナルデータと、暮らしに溶け込む小さな AI を研究しています。`,
-    `> Lab of ${BIO.name.en}, ${BIO.title.en}. We research user-sovereign personal data`,
-    `> and small AI that fits into everyday life.`, ``);
+    `> ${ja.research.lead}（${THEMES.map((t) => t.ja.title).join("、")}）`,
+    `> Lab of ${BIO.name.en}, ${BIO.title.en}.`,
+    `> ${I18N.en.sections.research.lead} (${THEMES.map((t) => t.en.title).join(", ")})`, ``);
 
 put(`- Site: ${SITE}`);
 put(`- PI: ${both(BIO.name)}（${BIO.nameSub.ja}）`);
@@ -70,12 +70,14 @@ THEMES.forEach((t) => {
 });
 
 put(`## プロジェクトの一覧 / Projects`, ``);
-PILLARS.forEach((pillar) => {
-  put(`### ${pillar.ja.title} / ${pillar.en.title}`, `${pillar.ja.sub} / ${pillar.en.sub}`, ``);
-  PROJECTS.filter((p) => p.pillar === pillar.id).forEach((p) => {
+PLACES.forEach((place) => {
+  put(`### ${both(place)}`, ``);
+  PROJECTS.filter((p) => p.place === place.id).forEach((p) => {
     put(`- **${p.titleJa}** (${p.titleEn}) — ${p.partnerJa} / ${p.partnerEn}`);
     put(`  ${p.bodyJa}`);
     put(`  ${p.bodyEn}`);
+    const tech = THEMES.filter((t) => p.tech.includes(t.id)).map((t) => both(t.short));
+    if (tech.length) put(`  ${ja.research.tech} / ${I18N.en.sections.research.tech}: ${tech.join(", ")}`);
     (p.links || []).forEach((l) => put(`  ${l.ja} / ${l.en}: ${l.hrefJa}`));
   });
   put(``);
