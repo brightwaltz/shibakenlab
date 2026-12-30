@@ -128,7 +128,8 @@ function ResearchMap({ lang }) {
       data.nodes.forEach((d) => {
         const padX = d.group === "theme" ? Math.max(pad, d.half) : pad;
         d.x = Math.max(padX, Math.min(W - padX, d.x));
-        d.y = Math.max(pad, Math.min(H - pad, d.y));
+        // テーマの名前は点の上に出るので、右上の凡例に重ならない高さまで下げる
+        d.y = Math.max(d.group === "theme" ? pad + 28 : pad, Math.min(H - pad, d.y));
       });
       linkSel
         .attr("x1", (d) => d.source.x)

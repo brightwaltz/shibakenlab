@@ -153,6 +153,15 @@ function About({ lang }) {
         <div className="reveal" data-d="1">
           <p className="about-bio">{bio.bio[lang]}</p>
 
+          <dl className="about-record">
+            {bio.record.map((r) => (
+              <div key={r.en}>
+                <dt>{r[lang]}</dt>
+                {r.items.map((it) => <dd key={it.en}>{it[lang]}</dd>)}
+              </div>
+            ))}
+          </dl>
+
           <div className="about-alt">
             <b>{lang === "ja" ? "Music" : "And, in parallel"}</b>
             {bio.altLife[lang]}

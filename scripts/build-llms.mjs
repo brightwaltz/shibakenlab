@@ -41,6 +41,7 @@ put(`- PI: ${both(BIO.name)}（${BIO.nameSub.ja}）`);
 put(`- Title: ${both(BIO.title)}`);
 BIO.affil.forEach((a) => put(`- Also: ${both(a)}`));
 put(`- Degree: ${both(BIO.degree)}`);
+BIO.record.forEach((r) => put(`- ${both(r)}: ${r.items.map((it) => it.ja).join("、")} / ${r.items.map((it) => it.en).join("; ")}`));
 put(`- Languages: Japanese (native), English`);
 put(`- Contact: 問い合わせ窓口のフォームから / via the contact page and its form (https://brightwaltz.github.io/contact/)`);
 put(``);

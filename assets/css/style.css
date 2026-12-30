@@ -737,6 +737,11 @@ html.menu-open .askai { visibility: hidden; }  /* 出現アニメーションが
 .about-degree { margin-top: 14px; color: var(--c-ink-3); font-size: var(--type-small); }
 
 .about-bio { font-size: clamp(15px, 1.15vw, 18px); line-height: 1.78; color: var(--c-ink-2); text-wrap: pretty; }
+.about-record { margin: 24px 0 0; display: grid; gap: 14px; font-size: var(--type-small); line-height: 1.7; }
+.about-record > div { display: grid; grid-template-columns: 5em 1fr; padding-top: 12px; border-top: 1px solid var(--c-line); }
+.about-record dt { grid-row: 1 / span 9; color: var(--c-ink); font-weight: 600; }
+.about-record dd { grid-column: 2; margin: 0; color: var(--c-ink-2); text-wrap: pretty; }
+.about-record dd + dd { margin-top: 6px; }
 .about-alt {
   margin-top: 20px; padding: 16px 18px; border-radius: var(--r-md);
   background: var(--c-bg);
