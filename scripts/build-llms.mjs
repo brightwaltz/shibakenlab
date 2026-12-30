@@ -21,7 +21,9 @@ new Function("window", readFileSync(join(ROOT, "assets/js/data.js"), "utf8"))(wi
 
 const { LAB_I18N: I18N, LAB_BIO: BIO, LAB_THEMES: THEMES,
         LAB_PROJECTS_LIST: PROJECTS, LAB_PLACES: PLACES, LAB_NEWS: NEWS,
-        LAB_INFOGRAPHICS: INFOS, LAB_HEADLINE: HEADLINE } = win;
+        LAB_INFOGRAPHICS: INFOS, LAB_HEADLINE: HEADLINE,
+        LAB_PUBLICATIONS: PUBS, LAB_PROJECTS: GRANTS } = win;
+const PICKS = PUBS.filter((p) => p.pick);
 
 const ja = I18N.ja.sections;
 const both = (o) => `${o.ja} / ${o.en}`;
@@ -54,6 +56,7 @@ put(HEADLINE.ja.join(""), HEADLINE.en.join(""), ``);
 
 const enPolicy = I18N.en.sections.policy;
 put(`## 研究方針 / ${enPolicy.title}`, ``, ja.policy.lead, ``, enPolicy.lead, ``);
+put(`### ${ja.policy.next.title} / ${enPolicy.next.title}`, ``, ja.policy.next.body, ``, enPolicy.next.body, ``);
 ja.policy.items.forEach((it, i) => {
   const en = enPolicy.items[i];
   put(`### ${it.title} / ${en.title}`, `- ${it.body}`, `- ${en.body}`);
@@ -84,9 +87,21 @@ PLACES.forEach((place) => {
 });
 
 put(`## 業績 / Publications`, ``);
-put(`業績の一次ソースは researchmap です。サイト内には再掲していません。`);
-put(`The authoritative list lives on researchmap; this site does not duplicate it.`);
+put(`全件の一次ソースは researchmap です。サイトには代表の成果だけを載せています。`);
+put(`The authoritative list lives on researchmap; this site shows selected work only.`);
 put(`https://researchmap.jp/brightwaltz`, ``);
+PICKS.forEach((p) => {
+  put(`- ${p.year} ${p.pick.ja.kind} / ${p.pick.en.kind}: [${p.title}](${p.link}) — ${p.venue}`);
+  put(`  ${p.pick.ja.note}`);
+  put(`  ${p.pick.en.note}`);
+});
+put(``);
+
+put(`## ${ja.pubs.projects} / ${I18N.en.sections.pubs.projects}`, ``);
+GRANTS.forEach((g) => {
+  put(`- ${g.ja.title} (${g.en.title}) — ${[g.ja.fund, g.ja.term, g.ja.role].filter(Boolean).join("、")}`);
+});
+put(``);
 
 put(`## 学生の卒業研究 / Student work`, ``);
 put(`卒業研究のインフォグラフィックを ${INFOS.length} 点公開しています（Gallery セクション）。`);

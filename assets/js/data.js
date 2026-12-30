@@ -114,6 +114,14 @@ window.LAB_I18N = {
           "柴田研究室では、社会に存在する多様なサービス（福祉サービスや教育サービスなど）を、ソフトウェアの力でアップデートするための研究に取り組んでいます。" +
           "近年の ICT の進展によって、多様で大量のパーソナルデータ（個人に関する情報）を柔軟に扱えるようになったことから、" +
           "人と環境に最適化した、現場で役立つ支援サービスの研究開発を進めています。",
+        // これからの方向。先生の「パーソナル AI と人間が共学する未来」（人工知能 41(1), 2026）から。
+        // 「共学」は男女共学と読まれるので、「一緒に学ぶ」と書く。
+        next: {
+          title: "これからの方向",
+          body:
+            "便利になるほど、人は考えることを AI に任せがちになる。目指すのは、正解を渡すのではなく、問いを引き出し、人と一緒に学ぶ AI だ。" +
+            "個人のデータは本人の手元に置き、小規模言語モデルで動かす。学校や医療、地域の現場で確かめながら作っていく。",
+        },
         worksLabel: "この方針で進めている研究",
         items: [
           {
@@ -177,6 +185,12 @@ window.LAB_I18N = {
         types: { paper: "論文", proc: "国際会議", misc: "解説/予稿", award: "受賞" },
         peer: "査読有",
         first: "筆頭",
+        co: "共著",
+        sub: "代表の成果と、関わっているプロジェクト。全件は researchmap にあります。",
+        picks: "代表の成果",
+        projects: "関わっているプロジェクト",
+        counts: { paper: "論文", misc: "MISC", award: "受賞", grant: "研究課題" },
+        asOf: "2026 年 11 月時点",
       },
       access: {
         kicker: "07 — Access",
@@ -333,6 +347,12 @@ window.LAB_I18N = {
           "We work on updating the many services that already exist in society, such as welfare and education, with software. " +
           "Now that large and varied personal data can be handled flexibly, we research and develop support services " +
           "that are optimized for people and their environments, and that are useful in the field.",
+        next: {
+          title: "Where we are heading",
+          body:
+            "The more convenient AI becomes, the easier it is to leave the thinking to it. We aim for AI that draws out questions and learns together with people, rather than handing over answers. " +
+            "Personal data stays with the person, and small language models do the work. We keep testing what we build in schools, in healthcare and in local communities.",
+        },
         worksLabel: "Research guided by this principle",
         items: [
           {
@@ -396,6 +416,12 @@ window.LAB_I18N = {
         types: { paper: "Journal", proc: "Conference", misc: "Article / preprint", award: "Award" },
         peer: "Peer-reviewed",
         first: "First author",
+        co: "Co-author",
+        sub: "Selected work and the projects we take part in. The full record is on researchmap.",
+        picks: "Selected work",
+        projects: "Projects we take part in",
+        counts: { paper: "Papers", misc: "MISC", award: "Awards", grant: "Grants" },
+        asOf: "As of November 2026",
       },
       access: {
         kicker: "07 — Access",
@@ -891,7 +917,56 @@ window.LAB_GRAPH = {
 // NOTE: 現バージョンでは researchmap への CTA カードに統一しているため、
 // このリストはサイト内ではレンダリングしていません。将来一覧表示に戻すなら、
 // sections.jsx の Publications() を旧版に差し戻してください。
+// pick を付けたものが「代表の成果」として、この並びのまま画面に出る。入れ替えは pick を付け外しする。
+//   pick.ja / pick.en = { kind: 種類, note: 何が分かったか（1 文）}。titleEn は公式の英題があるときだけ。
+//   学生が著者にいるものは authors を書かず、researchmap に任せる。
 window.LAB_PUBLICATIONS = [
+  {
+    year: 2026, type: "paper", peer: true,
+    title: "南アルプス市におけるパーソナルデータアプリを活用した高齢者見守り活動の事例研究",
+    titleEn: "A Study on Utilizing a Personal Data Application for Elderly Monitoring System in Minami Alps City",
+    authors: "津村 育子, 柴田 健一, 高橋 温志",
+    venue: "情報社会学会誌 21(1) 45–56",
+    tags: ["pai", "service"],
+    link: "https://infosocio.org/archives/paper/vol21no1-4",
+    pick: {
+      ja: { kind: "研究ノート", note: "51 人が参加した見守りの実証から、アプリに加えて、対面の機会と運営側からの声かけが要ることを示した。" },
+      en: { kind: "Research note", note: "A trial with 51 participants showed that an app needs face-to-face contact and active outreach alongside it." },
+    },
+  },
+  {
+    year: 2026, type: "paper", peer: true,
+    title: "Mental Health Profiles in Community Acupuncture Clinics in Japan: A Multicenter Exploratory Cross-Sectional Study",
+    venue: "Medical Acupuncture",
+    tags: ["sense"],
+    link: "https://doi.org/10.1177/19336586261489226",
+    pick: {
+      ja: { kind: "論文", note: "10 の鍼灸院に通う 470 人について、うつと不安の状態を調べた。" },
+      en: { kind: "Journal", note: "A survey of depression and anxiety among 470 patients at 10 acupuncture clinics." },
+    },
+  },
+  {
+    year: 2026, type: "proc", peer: true, first: true,
+    title: "Coral Reef Conservation and Science Education Through A School–university Partnership: Hands-on Aquaculture, AI-based Species Identification, and Digital Learning Support",
+    venue: "3rd Taiwan International Symposium on Coral Reefs",
+    tags: ["learn", "sense"],
+    link: "https://researchmap.jp/brightwaltz/published_papers/55000149",
+    pick: {
+      ja: { kind: "国際会議", note: "中学生と大学生が一緒に、サンゴの養殖と、AI を使った種の見分けの学習に取り組む。" },
+      en: { kind: "Conference", note: "Junior high and university students work together on coral aquaculture and AI-supported species identification." },
+    },
+  },
+  {
+    year: 2026, type: "misc", peer: true,
+    title: "VRとLiDARを活用した在宅環境評価および遠隔合意形成支援システムの構築",
+    venue: "第31回日本バーチャルリアリティ学会大会",
+    tags: ["sense"],
+    link: "https://researchmap.jp/brightwaltz/misc/55001619",
+    pick: {
+      ja: { kind: "学会発表", note: "LiDAR で写し取った家に VR で入り、離れた場所にいる人どうしで住まいを確かめ、話し合う。" },
+      en: { kind: "Talk", note: "People in different places enter a LiDAR scan of a home in VR, check it and discuss it together." },
+    },
+  },
   {
     year: 2025, type: "proc", peer: true, first: true,
     title: "Health Literacy, Privacy Concerns, and Digital-Recommendation Engagement in Forming Local Hobby Circles among Japanese Older Adults",
@@ -922,15 +997,24 @@ window.LAB_PUBLICATIONS = [
     authors: "柴田 健一, 松原 勇介, 橋田 浩一",
     venue: "人工知能 40(3) 337–344",
     tags: ["pai"],
-    link: "https://researchmap.jp/brightwaltz/published_papers/50111753",
+    link: "https://doi.org/10.11517/jjsai.40.3_337",
+    pick: {
+      ja: { kind: "解説", note: "手元で動く小規模言語モデルで、その人の文脈に合わせて支えるパーソナル AI を展望した。" },
+      en: { kind: "Review article", note: "An outlook on personal AI that runs on small local language models and works within each person's context." },
+    },
   },
   {
     year: 2024, type: "paper", peer: true,
     title: "作業療法的思考に基づく認知症支援者教育プログラムの構築に向けた学習者のつまづき評価システムの検証",
+    titleEn: "Validation of a Learner's Stumbling Assessment System in Constructing an Education Program for Experts of Dementia Care based on Occupational Therapy Thinking",
     authors: "川﨑 一平, 丸山 大智, 石川 翔吾, 柴田 健一, 寺村 晃, 桐山 伸也",
     venue: "ヒューマンインタフェース学会論文誌 26(4) 379–390",
     tags: ["learn", "sense"],
-    link: "https://researchmap.jp/brightwaltz/published_papers/48651669",
+    link: "https://www.jstage.jst.go.jp/article/his/26/4/26_379/_article/-char/ja",
+    pick: {
+      ja: { kind: "論文（学会論文賞）", note: "認知症ケアを学ぶ人がどこでつまずくかを、書いた文章から見つける仕組みを確かめた。" },
+      en: { kind: "Journal (Paper Award)", note: "Tested a way to find, from what learners write, where people studying dementia care stumble." },
+    },
   },
   {
     year: 2024, type: "proc", peer: true,
@@ -938,7 +1022,11 @@ window.LAB_PUBLICATIONS = [
     authors: "Kôiti Hasida, Zilian Zhang, Zifan Yao, V. V. Karilas, Shitao Fang, Kuanghuan Tan, Kenichi Shibata, Yusuke Matsubara",
     venue: "Lecture Notes in Computer Science 462–466",
     tags: ["graphdoc", "learn"],
-    link: "https://researchmap.jp/brightwaltz/published_papers/48651684",
+    link: "https://doi.org/10.1007/978-3-031-71291-3_39",
+    pick: {
+      ja: { kind: "国際会議", note: "グラフ文書を一緒に作ると、文章で作るより効率がよく、高校の授業では批判的思考力も高まった。" },
+      en: { kind: "Conference", note: "Writing graph documents together was more efficient than writing text, and improved critical thinking in high school classes." },
+    },
   },
   {
     year: 2024, type: "proc", peer: true,
@@ -1014,25 +1102,39 @@ window.LAB_PUBLICATIONS = [
   },
 ];
 
-// ── KAKENHI / funded projects ───────────────────────────────────────────────
-// window.LAB_PROJECTS = [
-//   {
-//     ja: { title: "リカレント教育のためのグラフ文書を用いたデータ駆動型の学習環境構築",
-//           role: "代表" },
-//     en: { title: "Data-driven recurrent-education environment with graph documents",
-//           role: "PI" },
-//     fund: "JSPS KAKENHI · 若手研究 / Grant-in-Aid for Early-Career Scientists",
-//     term: "2023.04 — 2026.03",
-//   },
-//   {
-//     ja: { title: "LiDAR によって 3 次元化した在宅環境情報の臨床利用に関する研究",
-//           role: "共同研究者" },
-//     en: { title: "Clinical use of 3-D in-home environment data captured by LiDAR",
-//           role: "Co-I" },
-//     fund: "JSPS KAKENHI · 基盤研究 (C) / Grant-in-Aid (C)",
-//     term: "2024.04 — 2027.03",
-//   },
-// ];
+// ── 関わっているプロジェクト ────────────────────────────────────────────────
+// 業績の節の下に並ぶ。科研費の題は KAKEN の正式な題に合わせる。
+window.LAB_PROJECTS = [
+  {
+    ja: { fund: "科研費 基盤研究 (C)", title: "LiDARによって3次元化した在宅環境情報の臨床利用に関する研究", term: "2024〜2026 年度", role: "研究分担者（代表：京都橘大学 川﨑一平）" },
+    en: { fund: "JSPS KAKENHI (C)", title: "Study on the Clinical Utilization of 3D-modeled Home Environment Information by LiDAR", term: "FY2024–2026", role: "Co-investigator (PI: Ippei Kawasaki, Kyoto Tachibana University)" },
+    href: "https://kaken.nii.ac.jp/grant/KAKENHI-PROJECT-24K14393/",
+  },
+  {
+    ja: { fund: "科研費 若手研究", title: "リカレント教育のためのグラフ文書を用いたデータ駆動型の学習環境構築", term: "2023〜2025 年度（終了）", role: "研究代表者" },
+    en: { fund: "JSPS KAKENHI, Early-Career Scientists", title: "A data-driven learning environment with graph documents for recurrent education", term: "FY2023–2025 (completed)", role: "Principal investigator" },
+    href: "https://kaken.nii.ac.jp/grant/KAKENHI-PROJECT-23K17020/",
+  },
+  {
+    ja: { fund: "小原國芳教育学術奨励基金", title: "サンゴ保全活動を高度化するための支援アプリ開発", term: "2025 年〜", role: "玉川学園中学部 サンゴ研究部と連携" },
+    en: { fund: "Kuniyoshi Obara Education and Research Fund, Tamagawa", title: "Support apps for advancing coral conservation", term: "2025–", role: "With the Tamagawa Gakuen Coral Research Club" },
+  },
+  {
+    ja: { fund: "共同研究", title: "開業鍼灸院の患者実態調査と、筋骨格痛の症例データベース", term: "2021 年〜", role: "鍼灸師・鍼灸院と共同" },
+    en: { fund: "Joint research", title: "Patient surveys and a musculoskeletal pain case database at acupuncture clinics", term: "2021–", role: "With acupuncturists and their clinics" },
+  },
+  {
+    ja: { fund: "共同研究", title: "人的資本可視化のためのマルチモーダルセンシング", role: "株式会社 HEROIC と共同" },
+    en: { fund: "Joint research", title: "Multimodal sensing to visualize human capital", role: "With HEROIC, Inc." },
+  },
+  {
+    ja: { fund: "理化学研究所 革新知能統合研究センター", title: "個人が自分で管理する、分散型パーソナルデータの研究", term: "2023 年〜", role: "客員研究員" },
+    en: { fund: "RIKEN Center for Advanced Intelligence Project", title: "Decentralized personal data managed by each person", term: "2023–", role: "Visiting scientist" },
+  },
+];
+
+// researchmap の件数。直すときは i18n の pubs.asOf の年月も合わせる。
+window.LAB_RECORD_COUNTS = { paper: 26, misc: 88, award: 4, grant: 6 };
 
 // ── Infographics gallery ────────────────────────────────────────────────────
 // Each item belongs to a 年度 (FY).  Items are grouped by year in the UI;

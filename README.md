@@ -180,7 +180,7 @@ window.LAB_NEWS = [
 
 ### 2) Publications（業績）について
 
-業績一覧は **researchmap が一次ソース** のため、サイト内では再掲しません。代わりに、Publications セクションでは researchmap への大きな CTA カードを表示しています（`assets/js/sections.jsx` の `Publications()` で実装）。新しい論文を追加した際は researchmap 側を更新するだけで十分です。
+全件は **researchmap が一次ソース** です。サイトには、`window.LAB_PUBLICATIONS` のうち `pick` を付けた代表の成果だけを、研究課題（`window.LAB_PROJECTS`）と一緒に出します。件数は `window.LAB_RECORD_COUNTS`、その年月は i18n の `pubs.asOf` で直します。その間に researchmap への大きな CTA カードを表示しています（`assets/js/sections.jsx` の `Publications()` で実装）。新しい論文を追加した際は researchmap 側を更新するだけで十分です。
 
 > 参考: サイト内に旧版の「種別フィルタ＋検索＋年フィルタ付き業績リスト」を復活させたい場合は、`window.LAB_PUBLICATIONS` のデータが残っているので、`Publications()` を従来版に差し戻すだけで動きます。
 
