@@ -113,17 +113,13 @@ We work on updating the many services that already exist in society, such as wel
 
 ### 地域の見守り / Community care
 
-- **パーソナルデータを活用した、高齢者の見守り** (Watching over older people with personal data) — 南アルプス市での事例研究 / Case study in Minami-Alps City
-  地域で高齢者を見守る活動に、パーソナルデータのアプリを役立てる研究。南アルプス市での活動を事例研究としてまとめ、2026 年に論文にした。
-  We study how a personal-data app can help communities watch over their older residents. A case study of the activity in Minami-Alps City, Yamanashi, was published as a paper in 2026.
+- **自分のデータを自分で管理し、地域の見守りに役立てるアプリ** (An app for managing your own data, to support community care) — 南アルプス市での事例研究（iOS・Android・macOS 対応） / Case study in Minami-Alps City (iOS, Android, macOS)
+  自分のデータを記録し、誰に、何のために見せるかを自分で決めるアプリ。読めるのは同意した相手だけで、いつ使われたかも後から確かめられる。地域で高齢者を見守る活動に役立てる研究を進め、南アルプス市での活動を事例研究として 2026 年に論文にした。将来は、パーソナル AI がこのデータをもとに手助けする形につなげる。
+  Record your own data and decide who may see it and for what. Only those you agreed to can read it, and you can check later when it was used. We study how the app can help communities watch over their older residents, and a case study of the activity in Minami-Alps City, Yamanashi, was published as a paper in 2026. In the future, a Personal AI will draw on this data to help you.
   使う技術 / Technologies: パーソナルデータ / Personal data
 
 ### 暮らしの支援 / Everyday life
 
-- **自分のデータを、自分で管理するアプリ** (An app for managing your own data) — iOS / Android / macOS 対応 / For iOS, Android and macOS
-  自分のデータを記録し、誰に、何のために見せるかを自分で決めるアプリ。読めるのは同意した相手だけで、いつ使われたかも後から確かめられる。将来は、パーソナル AI がこのデータをもとに手助けする形につなげる。実装は Flutter。
-  Record your own data and decide who may see it and for what. Only those you agreed to can read it, and you can check later when it was used. In the future, a Personal AI will draw on this data to help you. Built with Flutter.
-  使う技術 / Technologies: パーソナルデータ / Personal data
 - **パーソナル情報を活用した対話型の子育て支援** (Conversational parenting support using personal information) — 関連団体と連携 / With partner organizations
   子どもの年齢や通っている園など、個別の状況に合わせた回答を 24 時間提供する対話型 AI システム。個人情報を守るため、ローカル LLM と RAG で実装。
   A conversational AI that answers around the clock according to each family's situation, such as the child's age and nursery. To protect personal information it runs on a local LLM with RAG.
