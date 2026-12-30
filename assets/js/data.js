@@ -1151,8 +1151,8 @@ window.LAB_PROJECTS = [
     href: "https://kaken.nii.ac.jp/grant/KAKENHI-PROJECT-24K14393/",
   },
   {
-    ja: { fund: "科研費 若手研究", title: "リカレント教育のためのグラフ文書を用いたデータ駆動型の学習環境構築", term: "2023〜2025 年度（終了）", role: "研究代表者" },
-    en: { fund: "JSPS KAKENHI, Early-Career Scientists", title: "A data-driven learning environment with graph documents for recurrent education", term: "FY2023–2025 (completed)", role: "Principal investigator" },
+    ja: { fund: "科研費 若手研究", title: "リカレント教育のためのグラフ文書を用いたデータ駆動型の学習環境構築", term: "2023〜2025 年度", role: "研究代表者" },
+    en: { fund: "JSPS KAKENHI, Early-Career Scientists", title: "A data-driven learning environment with graph documents for recurrent education", term: "FY2023–2025", role: "Principal investigator" },
     href: "https://kaken.nii.ac.jp/grant/KAKENHI-PROJECT-23K17020/",
   },
   {
