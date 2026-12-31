@@ -674,7 +674,7 @@ html.menu-open .askai { visibility: hidden; }  /* 出現アニメーションが
 }
 /* 上の帯に題が隠れないように、行き先の上を空ける（ページ内のリンクも、app.jsx がこの値を読んで送る） */
 :is(.section, #contact) { scroll-margin-top: 64px; }
-:is(.proj-item, .policy__item, [data-theme-id]) { scroll-margin-top: 96px; }
+:is(.proj-item, [data-theme-id]) { scroll-margin-top: 96px; }
 .section__head {
   display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
   align-items: end; margin-bottom: clamp(40px, 6vw, 80px);
@@ -766,7 +766,7 @@ html.menu-open .askai { visibility: hidden; }  /* 出現アニメーションが
 .chip:hover { color: var(--c-ink); border-color: var(--c-line-strong); transform: translateY(-2px); }
 .chip svg { width: 12px; height: 12px; }
 
-/* ── Policy（研究方針）：見出し、5 枚の布、3 つの原則 ───────────────────────── */
+/* ── Policy（研究方針）：見出し、5 枚の布、リード、これからの方向 ───────────────────────── */
 .policy { padding-top: clamp(72px, 9vw, 140px); }
 .policy__h1 {
   margin: 0 0 clamp(36px, 5vw, 72px); text-align: center;
@@ -783,18 +783,14 @@ html.menu-open .askai { visibility: hidden; }  /* 出現アニメーションが
   margin: 0; max-width: 42em;
   font-size: clamp(16px, 1.3vw, 19px); line-height: 1.9; text-wrap: pretty;
 }
-.policy__next {
-  display: grid; grid-template-columns: 1fr 1.6fr; gap: 12px clamp(28px, 5vw, 80px);
-  margin: 0 0 clamp(48px, 6vw, 88px);
-}
-.policy__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 clamp(28px, 4vw, 64px); }
-.policy__item { padding: clamp(24px, 2.6vw, 36px) 0; border-top: 1px solid var(--c-line-strong); }
+.policy__lead p { margin: 0; }
+.policy__lead p + p { margin-top: 1.1em; }
+.policy__next { display: grid; grid-template-columns: 1fr 1.6fr; gap: 12px clamp(28px, 5vw, 80px); }
 .policy__title {
   margin: 0 0 12px; font-size: clamp(20px, 1.8vw, 26px); font-weight: 600; line-height: 1.35;
   letter-spacing: -0.005em; text-wrap: balance;
 }
-.policy__body { margin: 0; color: var(--c-ink-2); line-height: 1.85; text-wrap: pretty; }
-@media (max-width: 880px) { .policy__head, .policy__next, .policy__list { grid-template-columns: 1fr; } }
+@media (max-width: 880px) { .policy__head, .policy__next { grid-template-columns: 1fr; } }
 
 /* ── Research theme cards ─────────────────────────────────────────────────── */
 .themes {

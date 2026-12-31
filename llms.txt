@@ -33,30 +33,23 @@ We research AI that understands you and blends into everyday life.
 
 ## 研究方針 / Our approach
 
-柴田研究室では、社会に存在する多様なサービス（福祉サービスや教育サービスなど）を、ソフトウェアの力でアップデートするための研究に取り組んでいます。近年の ICT の進展によって、多様で大量のパーソナルデータ（個人に関する情報）を柔軟に扱えるようになったことから、人と環境に最適化した、現場で役立つ支援サービスの研究開発を進めています。
+一人ひとりに合う支援をつくるには、その人をよく知る必要があります。けれども、その人のすべてが見えている人はいません。認知症の人の様子を家族にたずねても、一緒に暮らす人と離れて暮らす人とでは、答えが違うことがあります。本人にしか分からないこともありますし、どれほど大きな AI にも、見えているのは一部だけです。
 
-We work on updating the many services that already exist in society, such as welfare and education, with software. Now that large and varied personal data can be handled flexibly, we research and develop support services that are optimized for people and their environments, and that are useful in the field.
+柴田研究室が研究しているのは、一つの見方だけで決めずに、違う見方を見比べながら、本人がよりよく選べるようにする「個人最適化」の支援サービスです。
+
+現場は、住まいや学び、鍼灸、地域の見守りから、サンゴの水槽までさまざまです。サンゴも、写真と重さだけでは枝の伸び方が分からないので、3D で記録する方法を作っています。分野は違っても、見えているのはいつも一部だという前提は同じです。見方の違う人どうしをつなぐ役割を、AI が担えないかと考えています。
+
+To build support that fits each person, we need to know that person well. But no one sees the whole of a person. When we ask a family about a relative with dementia, those who live with them and those who live apart may give different answers. Some things only the person knows, and even the largest AI sees only part of the picture.
+
+We research personalized support services that compare different points of view instead of deciding from just one, so that people can make better choices for themselves.
+
+Our fields range from homes, learning, acupuncture and community care to coral tanks. Corals are no exception: photos and weight alone do not show how the branches have grown, so we are building a way to record them in 3D. The fields differ, but the premise is the same: what we see is always only part of the picture. We are asking whether AI can take on the role of connecting people who see things differently.
 
 ### これからの方向 / Where we are heading
 
 便利になるほど、人は考えることを AI に任せがちになる。目指すのは、正解を渡すのではなく、問いを引き出し、人と一緒に学ぶ AI だ。個人のデータは本人の手元に置き、小規模言語モデルで動かす。学校や医療、地域の現場で確かめながら作っていく。
 
 The more convenient AI becomes, the easier it is to leave the thinking to it. We aim for AI that draws out questions and learns together with people, rather than handing over answers. Personal data stays with the person, and small language models do the work. We keep testing what we build in schools, in healthcare and in local communities.
-
-### 本人主権の、データへ。 / Data, returned to the person.
-- 誰のものでもなかったパーソナルデータを、本人の手に戻す。分散 PDS と同意設計を、研究の前提条件にする。
-- Personal data shouldn't belong to anyone but the person it's about. We make distributed PDS and consent design the precondition of every research thread.
-- この方針で進めている研究 / Research guided by this principle: パーソナルデータ分散管理アプリ、手元の LLM で答える子育て相談 / Distributed personal-data app, Parenting support on a local LLM
-
-### 個人最適化を、現場で。 / Personalization, in the field.
-- 実験室の中ではなく、教育・介護・地域コミュニティ。実際に人が暮らす場所で、Personal AI を機能させる。
-- Not in the lab, but in classrooms, eldercare homes, and local communities. We make Personal AI work in the places where people actually live.
-- この方針で進めている研究 / Research guided by this principle: 個人に合わせた学習計画の支援、視覚障害者向けの買い物支援、作業療法士のための住空間評価 / Study planning for each learner, Shopping support for people with visual impairments, Home assessment for occupational therapists
-
-### 見える思考、再利用できる知。 / Thinking made visible, knowledge made reusable.
-- Graph-Document による思考の構造化と協働編集。学んだことが消えずに残り、次の学びの足場になる環境を。
-- Graph-Documents as a substrate for visible reasoning and shared learning. What was thought once should remain — to scaffold what comes next.
-- この方針で進めている研究 / Research guided by this principle: グラフ文書を一緒に作る学習、見分ける根拠を示すサンゴの学習 / Learning by composing graph documents together, Coral identification that shows its evidence
 
 ## 研究テーマ / Research themes
 

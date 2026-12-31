@@ -56,13 +56,8 @@ if (BIO.altLife) {
 put(HEADLINE.ja.join(""), HEADLINE.en.join(""), ``);
 
 const enPolicy = I18N.en.sections.policy;
-put(`## 研究方針 / ${enPolicy.title}`, ``, ja.policy.lead, ``, enPolicy.lead, ``);
+put(`## 研究方針 / ${enPolicy.title}`, ``, ja.policy.lead.join("\n\n"), ``, enPolicy.lead.join("\n\n"), ``);
 put(`### ${ja.policy.next.title} / ${enPolicy.next.title}`, ``, ja.policy.next.body, ``, enPolicy.next.body, ``);
-ja.policy.items.forEach((it, i) => {
-  const en = enPolicy.items[i];
-  put(`### ${it.title} / ${en.title}`, `- ${it.body}`, `- ${en.body}`);
-  put(`- ${ja.policy.worksLabel} / ${enPolicy.worksLabel}: ${it.works.map((w) => w.t).join("、")} / ${en.works.map((w) => w.t).join(", ")}`, ``);
-});
 
 put(`## 研究テーマ / Research themes`, ``);
 THEMES.forEach((t) => {
