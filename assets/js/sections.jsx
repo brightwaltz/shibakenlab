@@ -212,7 +212,7 @@ function About({ lang }) {
 window.About = About;
 
 // ─────────────────────────────────────────────────────────────────────────
-// Policy — 研究方針。3 つの原則を、その方針で進めている研究と並べて置く
+// Policy — 研究方針。見出し、5 枚の布、リード（3 段落）、これからの方向
 // ─────────────────────────────────────────────────────────────────────────
 function Policy({ lang }) {
   const i = t(lang).sections.policy;
@@ -227,19 +227,13 @@ function Policy({ lang }) {
           <div className="section__kicker">{i.kicker}</div>
           <h2 className="section__title">{i.title}</h2>
         </div>
-        <p className="policy__lead">{i.lead}</p>
+        <div className="policy__lead">
+          {i.lead.map((p, n) => <p key={n}>{p}</p>)}
+        </div>
       </div>
       <div className="policy__next reveal">
         <h3 className="policy__title">{i.next.title}</h3>
         <p className="policy__lead">{i.next.body}</p>
-      </div>
-      <div className="policy__list">
-        {i.items.map((it) => (
-          <article key={it.id} id={`policy-${it.id}`} className="policy__item reveal">
-            <h3 className="policy__title">{it.title}</h3>
-            <p className="policy__body">{it.body}</p>
-          </article>
-        ))}
       </div>
     </section>
   );

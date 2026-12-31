@@ -105,15 +105,21 @@ window.LAB_I18N = {
       },
     },
     sections: {
-      // 研究方針。リードは研究室紹介（2026-06-14）の先生の文。works は、その方針で進めている研究
-      // （画面には出さず、llms.txt に載る）。
+      // 研究方針。リードは 3 段落（誰に見えているのも一部であること、そのために研究していること、
+      // 分野が違っても前提は同じこと）。家族の答えの違いは、先生の 2017 年の論文「介護関係者の多視点観察情報に
+      // 基づく認知症評価システム」から。サンゴの 3D の記録は、サンゴの共同研究サイトの文に合わせている。
       policy: {
         kicker: "01 — Approach",
         title: "研究方針",
-        lead:
-          "柴田研究室では、社会に存在する多様なサービス（福祉サービスや教育サービスなど）を、ソフトウェアの力でアップデートするための研究に取り組んでいます。" +
-          "近年の ICT の進展によって、多様で大量のパーソナルデータ（個人に関する情報）を柔軟に扱えるようになったことから、" +
-          "人と環境に最適化した、現場で役立つ支援サービスの研究開発を進めています。",
+        lead: [
+          "一人ひとりに合う支援をつくるには、その人をよく知る必要があります。けれども、その人のすべてが見えている人はいません。" +
+            "認知症の人の様子を家族にたずねても、一緒に暮らす人と離れて暮らす人とでは、答えが違うことがあります。" +
+            "本人にしか分からないこともありますし、どれほど大きな AI にも、見えているのは一部だけです。",
+          "柴田研究室が研究しているのは、一つの見方だけで決めずに、違う見方を見比べながら、本人がよりよく選べるようにする「個人最適化」の支援サービスです。",
+          "現場は、住まいや学び、鍼灸、地域の見守りから、サンゴの水槽までさまざまです。" +
+            "サンゴも、写真と重さだけでは枝の伸び方が分からないので、3D で記録する方法を作っています。" +
+            "分野は違っても、見えているのはいつも一部だという前提は同じです。見方の違う人どうしをつなぐ役割を、AI が担えないかと考えています。",
+        ],
         // これからの方向。先生の「パーソナル AI と人間が共学する未来」（人工知能 41(1), 2026）から。
         // 「共学」は男女共学と読まれるので、「一緒に学ぶ」と書く。
         next: {
@@ -122,37 +128,6 @@ window.LAB_I18N = {
             "便利になるほど、人は考えることを AI に任せがちになる。目指すのは、正解を渡すのではなく、問いを引き出し、人と一緒に学ぶ AI だ。" +
             "個人のデータは本人の手元に置き、小規模言語モデルで動かす。学校や医療、地域の現場で確かめながら作っていく。",
         },
-        worksLabel: "この方針で進めている研究",
-        items: [
-          {
-            id: "sovereign",
-            title: "本人主権の、データへ。",
-            body: "誰のものでもなかったパーソナルデータを、本人の手に戻す。分散 PDS と同意設計を、研究の前提条件にする。",
-            works: [
-              { t: "パーソナルデータ分散管理アプリ", href: "#p-pds-app" },
-              { t: "手元の LLM で答える子育て相談", href: "#p-parenting" },
-            ],
-          },
-          {
-            id: "personal",
-            title: "個人最適化を、現場で。",
-            body: "実験室の中ではなく、教育・介護・地域コミュニティ。実際に人が暮らす場所で、Personal AI を機能させる。",
-            works: [
-              { t: "個人に合わせた学習計画の支援", href: "#p-study" },
-              { t: "視覚障害者向けの買い物支援", href: "#p-shopping" },
-              { t: "作業療法士のための住空間評価", href: "#p-housing" },
-            ],
-          },
-          {
-            id: "visible",
-            title: "見える思考、再利用できる知。",
-            body: "Graph-Document による思考の構造化と協働編集。学んだことが消えずに残り、次の学びの足場になる環境を。",
-            works: [
-              { t: "グラフ文書を一緒に作る学習", href: "#p-graphdoc" },
-              { t: "見分ける根拠を示すサンゴの学習", href: "#p-coral" },
-            ],
-          },
-        ],
       },
       research: {
         kicker: "02 — Research",
@@ -343,47 +318,23 @@ window.LAB_I18N = {
       policy: {
         kicker: "01 — Approach",
         title: "Our approach",
-        lead:
-          "We work on updating the many services that already exist in society, such as welfare and education, with software. " +
-          "Now that large and varied personal data can be handled flexibly, we research and develop support services " +
-          "that are optimized for people and their environments, and that are useful in the field.",
+        lead: [
+          "To build support that fits each person, we need to know that person well. But no one sees the whole of a person. " +
+            "When we ask a family about a relative with dementia, those who live with them and those who live apart may give different answers. " +
+            "Some things only the person knows, and even the largest AI sees only part of the picture.",
+          "We research personalized support services that compare different points of view instead of deciding from just one, " +
+            "so that people can make better choices for themselves.",
+          "Our fields range from homes, learning, acupuncture and community care to coral tanks. " +
+            "Corals are no exception: photos and weight alone do not show how the branches have grown, so we are building a way to record them in 3D. " +
+            "The fields differ, but the premise is the same: what we see is always only part of the picture. " +
+            "We are asking whether AI can take on the role of connecting people who see things differently.",
+        ],
         next: {
           title: "Where we are heading",
           body:
             "The more convenient AI becomes, the easier it is to leave the thinking to it. We aim for AI that draws out questions and learns together with people, rather than handing over answers. " +
             "Personal data stays with the person, and small language models do the work. We keep testing what we build in schools, in healthcare and in local communities.",
         },
-        worksLabel: "Research guided by this principle",
-        items: [
-          {
-            id: "sovereign",
-            title: "Data, returned to the person.",
-            body: "Personal data shouldn't belong to anyone but the person it's about. We make distributed PDS and consent design the precondition of every research thread.",
-            works: [
-              { t: "Distributed personal-data app", href: "#p-pds-app" },
-              { t: "Parenting support on a local LLM", href: "#p-parenting" },
-            ],
-          },
-          {
-            id: "personal",
-            title: "Personalization, in the field.",
-            body: "Not in the lab, but in classrooms, eldercare homes, and local communities. We make Personal AI work in the places where people actually live.",
-            works: [
-              { t: "Study planning for each learner", href: "#p-study" },
-              { t: "Shopping support for people with visual impairments", href: "#p-shopping" },
-              { t: "Home assessment for occupational therapists", href: "#p-housing" },
-            ],
-          },
-          {
-            id: "visible",
-            title: "Thinking made visible, knowledge made reusable.",
-            body: "Graph-Documents as a substrate for visible reasoning and shared learning. What was thought once should remain — to scaffold what comes next.",
-            works: [
-              { t: "Learning by composing graph documents together", href: "#p-graphdoc" },
-              { t: "Coral identification that shows its evidence", href: "#p-coral" },
-            ],
-          },
-        ],
       },
       research: {
         kicker: "02 — Research",
